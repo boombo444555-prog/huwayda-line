@@ -414,6 +414,12 @@ body:before{background:radial-gradient(ellipse at 8% 12%,var(--glow),transparent
 }
 </style>
 
+
+<style id="huwayda-location-button">
+.share-location-btn{margin-top:8px;border:1px solid rgba(255,105,70,.35);background:rgba(255,90,61,.09);color:var(--accent);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:900}
+.share-location-btn:disabled{opacity:.6;cursor:wait}
+</style>
+
 </head>
 <body>
 <div class="topline"></div>
@@ -435,13 +441,13 @@ body:before{background:radial-gradient(ellipse at 8% 12%,var(--glow),transparent
 <div class="marquee"><div class="marquee-track"><span>HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b> HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b></span></div></div>
 <main>
 <section class="story-strip" id="storeStories" aria-label="قصص المتجر"></section><section class="section" id="shop"><div class="section-head reveal"><div><div class="kicker">THE COLLECTION</div><h2>اختاري إطلالتك <span class="gradient-text">المفضلة</span></h2><p class="section-sub">قطع مختارة بعناية، لتكوني دائماً على ذوقك.</p></div><div class="muted">HUWAYDA LINE / 01</div></div>
-<div class="category-grid reveal" id="categoryGrid"><button class="category-tile" data-cat="shoes"><span class="category-tile-image"></span><span class="category-tile-label">أحذية</span></button><button class="category-tile" data-cat="sport"><span class="category-tile-image"></span><span class="category-tile-label">ملابس رياضية</span></button><button class="category-tile" data-cat="tools"><span class="category-tile-image"></span><span class="category-tile-label">أدوات رياضية</span></button><button class="category-tile" data-cat="casual"><span class="category-tile-image"></span><span class="category-tile-label">كاجوال</span></button><button class="category-tile" data-cat="dress"><span class="category-tile-image"></span><span class="category-tile-label">فساتين</span></button><button class="category-tile" data-cat="used"><span class="category-tile-image"></span><span class="category-tile-label">Pre-Loved</span></button><button class="category-tile" data-cat="swim"><span class="category-tile-image"></span><span class="category-tile-label">ملابس سباحة</span></button><button class="category-tile" data-cat="lingerie"><span class="category-tile-image"></span><span class="category-tile-label">لانجري</span></button></div><div class="filters reveal" id="filters"><button class="active" data-cat="all"><span class="category-thumb">🛍️</span><span>كل القطع</span></button><button data-cat="shoes"><span class="category-thumb">👠</span><span>أحذية</span></button><button data-cat="sport"><span class="category-thumb">🏃</span><span>Sport Wear</span></button><button data-cat="tools"><span class="category-thumb">🏋️</span><span>أدوات رياضية</span></button><button data-cat="casual"><span class="category-thumb">🧥</span><span>Casual Wear</span></button><button data-cat="dress"><span class="category-thumb">👗</span><span>Dresses</span></button><button data-cat="used"><span class="category-thumb">♻️</span><span>Pre-Loved</span></button><button data-cat="swim"><span class="category-thumb">🩱</span><span>Swimwear</span></button><button data-cat="lingerie"><span class="category-thumb">🎀</span><span>Lingerie</span></button></div>
+<div class="category-grid reveal" id="categoryGrid"><button class="category-tile" data-cat="shoes"><span class="category-tile-image"></span><span class="category-tile-label">أحذية</span></button><button class="category-tile" data-cat="boots"><span class="category-tile-image"></span><span class="category-tile-label">بوت</span></button><button class="category-tile" data-cat="sport"><span class="category-tile-image"></span><span class="category-tile-label">ملابس رياضية</span></button><button class="category-tile" data-cat="tools"><span class="category-tile-image"></span><span class="category-tile-label">أدوات رياضية</span></button><button class="category-tile" data-cat="casual"><span class="category-tile-image"></span><span class="category-tile-label">كاجوال</span></button><button class="category-tile" data-cat="dress"><span class="category-tile-image"></span><span class="category-tile-label">فساتين</span></button><button class="category-tile" data-cat="used"><span class="category-tile-image"></span><span class="category-tile-label">Pre-Loved</span></button><button class="category-tile" data-cat="swim"><span class="category-tile-image"></span><span class="category-tile-label">ملابس سباحة</span></button><button class="category-tile" data-cat="lingerie"><span class="category-tile-image"></span><span class="category-tile-label">لانجري</span></button></div><div class="filters reveal" id="filters"><button class="active" data-cat="all"><span class="category-thumb">🛍️</span><span>كل القطع</span></button><button data-cat="shoes"><span class="category-thumb">👠</span><span>أحذية</span></button><button data-cat="boots"><span class="category-thumb">🥾</span><span>بوت</span></button><button data-cat="sport"><span class="category-thumb">🏃</span><span>Sport Wear</span></button><button data-cat="tools"><span class="category-thumb">🏋️</span><span>أدوات رياضية</span></button><button data-cat="casual"><span class="category-thumb">🧥</span><span>Casual Wear</span></button><button data-cat="dress"><span class="category-thumb">👗</span><span>Dresses</span></button><button data-cat="used"><span class="category-thumb">♻️</span><span>Pre-Loved</span></button><button data-cat="swim"><span class="category-thumb">🩱</span><span>Swimwear</span></button><button data-cat="lingerie"><span class="category-thumb">🎀</span><span>Lingerie</span></button></div>
 <div class="shop-tools reveal"><label class="searchbox"><input id="productSearch" type="search" placeholder="دوري على القطعة اللي ببالك..." aria-label="ابحثي عن منتج"></label><select class="sortbox" id="productSort" aria-label="ترتيب المنتجات"><option value="new">الترتيب الحالي</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="az">الاسم: أ - ي</option></select><span class="results-count" id="resultsCount"></span></div>
 <div class="products" id="products"><div class="empty">لحظات وبنجهزلك التشكيلة… ✨</div></div></section>
 <section class="promo reveal"><div class="promo-inner"><div><h2>قطعتك الجاية ممكن تكون هون 💫</h2><p>تصفحي القطع واختاري اللي بناسبك — الطلب سهل وبخطوات بسيطة.</p></div><a class="btn" href="#shop">يلا نتسوق ←</a></div></section>
 <section class="section" id="order-section" aria-label="سلة التسوق"><div class="section-head"><div><div class="kicker">YOUR BAG</div><h2>سلتك <span class="gradient-text">الحلوة</span></h2><p class="section-sub">راجعي اختياراتك وكمّلي طلبك بكل سهولة.</p></div><button class="btn btn-ghost" type="button" id="cartClose">إغلاق ×</button></div><div class="cart-panel">
 <div class="glass-panel reveal"><h3>🛍️ القطع المختارة</h3><div id="cart">السلة فاضية حالياً، اختاري القطع اللي حبيتيها 💗</div><div class="total"><span>المجموع</span><span id="total">0 ₪</span></div></div>
-<div class="glass-panel reveal"><h3>📦 تفاصيل التوصيل</h3><form id="order"><div class="formgrid"><div class="field full"><label>الاسم الكامل</label><input name="name" required placeholder="اسمك الكامل"></div><div class="field"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx"></div><div class="field"><label>رقم بديل (اختياري)</label><input name="alt" inputmode="tel" placeholder="رقم إضافي"></div><div class="field full"><label>عنوان التوصيل</label><textarea name="address" required rows="3" placeholder="المدينة، المنطقة، وأقرب علامة…"></textarea></div></div><button class="btn btn-primary submit" type="submit">إرسال الطلب عبر واتساب <span>↗</span></button></form></div>
+<div class="glass-panel reveal"><h3>📦 تفاصيل التوصيل</h3><form id="order"><div class="formgrid"><div class="field full"><label>الاسم الكامل</label><input name="name" required placeholder="اسمك الكامل"></div><div class="field"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx"></div><div class="field"><label>رقم بديل (اختياري)</label><input name="alt" inputmode="tel" placeholder="رقم إضافي"></div><div class="field full"><label>عنوان التوصيل</label><textarea name="address" required rows="3" placeholder="المدينة، المنطقة، وأقرب علامة…"></textarea><button class="share-location-btn" id="shareLocation" type="button">📍 مشاركة موقعي الحالي</button></div></div><button class="btn btn-primary submit" type="submit">إرسال الطلب عبر واتساب <span>↗</span></button></form></div>
 </div></section>
 <section class="section" id="contact"><div class="section-head reveal"><div><div class="kicker">STAY CONNECTED</div><h2>خلينا <span class="gradient-text">على تواصل</span></h2><p class="section-sub">تابعينا أو ابعتي لنا، بنكون مبسوطين نساعدك.</p></div></div><div class="contact reveal"><a href="https://www.instagram.com/huwayda_line/" target="_blank" rel="noopener"><span class="contact-icon">◎</span><span><strong>Instagram</strong><small>@huwayda_line</small></span></a><a href="https://wa.me/972546082009" target="_blank" rel="noopener"><span class="contact-icon">☏</span><span><strong>WhatsApp</strong><small>0546082009</small></span></a><a href="https://www.snapchat.com/add/d.821" target="_blank" rel="noopener"><span class="contact-icon">👻</span><span><strong>Snapchat</strong><small>d.821</small></span></a></div></section>
 </main>
@@ -704,6 +710,29 @@ strip.addEventListener('click',e=>{const b=e.target.closest('[data-story-index]'
  setInterval(rotate,5500);
  const observer=new MutationObserver(()=>{if(active<0)rotate()});
  observer.observe(root,{subtree:true,attributes:true,attributeFilter:["src","style"]});
+})();
+</script>
+
+
+<script id="huwayda-share-location">
+(function(){
+ const button=document.getElementById("shareLocation");
+ const address=document.querySelector('#order textarea[name="address"]');
+ if(!button||!address)return;
+ button.addEventListener("click",()=>{
+  if(!navigator.geolocation){address.focus();button.textContent="الموقع غير مدعوم — اكتبي العنوان يدوياً";return}
+  button.disabled=true;button.textContent="جاري تحديد موقعك...";
+  navigator.geolocation.getCurrentPosition(pos=>{
+   const lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);
+   const link="https://maps.google.com/?q="+lat+","+lon;
+   const marker="الموقع على الخريطة: "+link;
+   address.value=address.value.trim()?address.value.trim()+"\n"+marker:marker;
+   button.disabled=false;button.textContent="✓ تمت إضافة موقعك للطلب";
+  },err=>{
+   button.disabled=false;
+   button.textContent=err.code===1?"لم تسمحي بمشاركة الموقع — اكتبي العنوان يدوياً":"تعذر تحديد الموقع — حاولي مرة ثانية";
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+ });
 })();
 </script>
 
