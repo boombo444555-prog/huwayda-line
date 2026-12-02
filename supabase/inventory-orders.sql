@@ -4,6 +4,8 @@
 alter table public.products
   add column if not exists variants jsonb not null default '[]'::jsonb,
   add column if not exists track_inventory boolean not null default true;
+-- Existing catalog items have no per-size quantities yet; keep them sellable without stock tracking.
+update public.products set track_inventory=false where variants='[]'::jsonb;
 
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
