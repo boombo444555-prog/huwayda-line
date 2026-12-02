@@ -1068,8 +1068,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         // Create a reel poster from the uploaded MP4 when the admin did not provide a cover.
         async function createAutomaticReelCover(videoFile, videoTargetId, coverTargetOverride = null) {
-            const coverTargetId = videoTargetId === 'reel-video-url' ? 'reel-cover'
-                : videoTargetId === 'fb-reel-video-url' ? 'fb-reel-cover' : null;
+            const coverTargetId = coverTargetOverride || (videoTargetId === 'reel-video-url' ? 'reel-cover'
+                : videoTargetId === 'fb-reel-video-url' ? 'fb-reel-cover' : null);
             if (!coverTargetId) return;
             const coverInput = document.getElementById(coverTargetId);
             if (!coverInput || coverInput.value.trim()) return coverInput?.value || '';
