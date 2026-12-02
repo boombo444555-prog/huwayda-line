@@ -5,7 +5,7 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function renderDraft() {
     const host = $('product-color-images-list'); if (!host) return;
-    host.innerHTML = draft.map((x,i) => '<div class="flex items-center gap-3 bg-dark-900 border border-dark-600 rounded-xl p-2"><img src="'+esc(x.url)+'" class="w-16 h-16 rounded-lg object-cover"><div class="flex-1 min-w-0"><input data-i="'+i+'" class="color-name w-full bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-xs text-white" value="'+esc(x.color)+'" placeholder="اسم اللون"><label class="text-[11px] text-gray-400 flex items-center gap-2"><input type="radio" name="color-cover" data-cover="'+i+'" '+(x.cover?'checked':'')+'> صورة اللون المصغّرة</label></div><button type="button" data-remove="'+i+'" class="text-red-400 px-2">حذف</button></div>').join('');
+    host.innerHTML = draft.map((x,i) => '<div class="flex items-center gap-3 bg-dark-900 border border-dark-600 rounded-xl p-2"><img src="'+esc(x.url)+'" class="w-16 h-16 rounded-lg object-cover"><div class="flex-1 min-w-0"><input data-i="'+i+'" class="color-name w-full bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-xs text-white" value="'+esc(x.color)+'" placeholder="اسم اللون"><label class="text-[11px] text-gray-400 flex items-center gap-2"><input type="checkbox" data-cover="'+i+'" '+(x.cover?'checked':'')+'> صورة اللون المصغّرة</label></div><button type="button" data-remove="'+i+'" class="text-red-400 px-2">حذف</button></div>').join('');
     host.querySelectorAll('.color-name').forEach(el => el.addEventListener('input',()=>draft[+el.dataset.i].color=el.value));
     host.querySelectorAll('[data-cover]').forEach(el => el.addEventListener('change',()=>{const i=+el.dataset.cover,k=(draft[i].color||'').trim().toLowerCase();draft.forEach((x,j)=>{if((x.color||'').trim().toLowerCase()===k)x.cover=j===i});renderDraft()}));
     host.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{draft.splice(+el.dataset.remove,1);renderDraft()}));
@@ -33,7 +33,7 @@
     renderDraft();input.value='';showToast('تم رفع الصور. اكتب لون كل صورة وحدد صورة مصغّرة لكل لون.');
   }
   function paintVariant(productId,variant) {
-    const main=$('modal-main-img'),gallery=$('product-color-gallery');if(main)main.src=(variant.images||[])[0]||variant.thumbnail;
+    const main=$('modal-main-img'),gallery=$('product-color-gallery');if(main)main.src=variant.thumbnail||(variant.images||[])[0];
     if(gallery){gallery.innerHTML=(variant.images||[]).map((url,i)=>'<img data-img="'+esc(url)+'" src="'+esc(url)+'" class="w-20 h-20 rounded-xl object-cover border '+(i===0?'border-fire-red':'border-dark-600')+' cursor-pointer">').join('');gallery.querySelectorAll('[data-img]').forEach(el=>el.addEventListener('click',()=>{if(main)main.src=el.dataset.img}))}
     const picker=$('product-color-picker');if(picker)picker.querySelectorAll('button').forEach(btn=>{const yes=btn.dataset.color===variant.color;btn.querySelector('img').classList.toggle('border-fire-red',yes);btn.querySelector('img').classList.toggle('border-dark-600',!yes)});
   }
