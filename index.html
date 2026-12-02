@@ -1562,11 +1562,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const selectedReviewCards = appState.reviews.filter(review =>
                 review.status === 'approved' && review.featuredHome &&
                 (review.media || []).some(file => file.type === 'video' && file.url)
-            ).map(review => {
-                const video = review.media.find(file => file.type === 'video' && file.url);
+            ).flatMap(review => review.media.filter(file => file.type === 'video' && file.url).map((video, mediaIndex) => {
                 const cover = review.media.find(file => file.type === 'image' && file.url);
                 return `
-                    <div onclick="openCustomerReviewReelModal('${review.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-950">
+                    <div onclick="openCustomerReviewReelModal('${review.id}:${mediaIndex}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-950">
                         ${cover ? `<img src="${escapeReviewText(cover.url)}" alt="تجربة عميلة" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : '<div class="absolute inset-0 bg-gradient-to-br from-dark-800 to-black"></div>'}
                         <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
                         <div class="absolute top-3 right-3 bg-black/70 px-2 py-1 rounded-full text-yellow-400 text-xs">${'★'.repeat(review.rating)}</div>
@@ -1797,8 +1796,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         function getReelViewerItems(type) {
             if (type === 'customer-review') {
                 return appState.reviews.filter(review => review.status === 'approved' && review.featuredHome)
-                    .flatMap(review => (review.media || []).filter(file => file.type === 'video' && file.url).map(file => ({
-                        id: review.id, videoUrl:file.url, cover:(review.media || []).find(media => media.type === 'image')?.url || '',
+                    .flatMap(review => (review.media || []).map((file, mediaIndex) => ({file,mediaIndex})).filter(entry => entry.file.type === 'video' && entry.file.url).map(({file,mediaIndex}) => ({
+                        id: review.id + ':' + mediaIndex, videoUrl:file.url, cover:(review.media || []).find(media => media.type === 'image')?.url || '',
                         customer:review.author, quote:review.comment, rating:review.rating, productId:review.productId
                     })));
             }
@@ -2726,7 +2725,6 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
                 const {data: authData} = await supabaseClient.auth.getSession();
                 updateMediaAuthUI(authData.session);
-                await loadCustomerReviews();
                 const {data, error} = await supabaseClient
                     .from('storefront_state')
                     .select('state')
@@ -2751,6 +2749,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
                 }
             }
+            if (supabaseClient) await loadCustomerReviews();
             if (!appState.whatsapp) appState.whatsapp = JSON.parse(JSON.stringify(DEFAULT_STATE.whatsapp));
             if (!supabaseClient) appState.reviews = appState.reviews || [];
             renderAll();
