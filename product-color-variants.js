@@ -100,7 +100,7 @@
     });
     return Array.from(map.values()).map(v=>{const st=colorStock[key(v.color)];if(st){v.stockMode=st.mode||'common';v.commonQuantity=Number(st.commonQuantity||0);v.stockBySize={...(st.bySize||{})}}return v});
   }
-  function quantityFor(v,size){if(!v)return 0;return v.stockMode==='perSize'?Math.max(0,Number(v.stockBySize&&v.stockBySize[size]||0)):Math.max(0,Number(v.commonQuantity||0))}
+  function quantityFor(v,size){if(!v)return Infinity;return v.stockMode==='perSize'?Math.max(0,Number(v.stockBySize&&v.stockBySize[size]||0)):Math.max(0,Number(v.commonQuantity||0))}
   function currentVariant(p){const c=activeColors[p.id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'';return (p.colorVariants||[]).find(v=>v.color===c)||null}
   function paintVariant(id,v){
     const main=$('modal-main-img'),gallery=$('product-color-gallery');
@@ -187,8 +187,8 @@
     window.addToCart=function(id){
       const p=appState.products.find(x=>x.id===id);if(!p)return;
       const color=activeColors[id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'',v=(p.colorVariants||[]).find(x=>x.color===color),size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';
-      if(isShoe(p)&&(!v||quantityFor(v,size)<1)){showToast('هذه النمرة غير متوفرة بهذا اللون حالياً.','error');return}
-      const image=v&&(v.thumbnail||(v.images||[])[0])||p.image,found=cart.find(x=>x.productId===id&&x.size===size&&(x.color||'')===color),available=isShoe(p)?quantityFor(v,size):Infinity;
+      if(isShoe(p)&&(p.colorVariants&&p.colorVariants.length>0)&&(!v||quantityFor(v,size)<1)){showToast('هذه النمرة غير متوفرة بهذا اللون حالياً.','error');return}
+      const image=v&&(v.thumbnail||(v.images||[])[0])||p.image,found=cart.find(x=>x.productId===id&&x.size===size&&(x.color||'')===color),available=isShoe(p)&&p.colorVariants&&p.colorVariants.length>0?quantityFor(v,size):Infinity;
       if(found){if(found.qty+1>available){showToast('الكمية المطلوبة أكبر من المخزون المتوفر لهذا اللون والنمرة.','error');return}found.qty++}
       else cart.push({productId:p.id,sku:p.sku,title:p.title+(color?' - '+color:''),price:p.price,image,size,color,qty:1});
       saveCart();showToast('تمت إضافة "'+p.title+'"'+(color?' - '+color:'')+'، نمرة '+size+' إلى السلة.');
