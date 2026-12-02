@@ -27,6 +27,12 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 #storiesPanel .grid{gap:16px}
 @media(max-width:700px){header{align-items:flex-start!important}main{padding:0 12px!important}.panel{padding:17px!important}}
 
+
+.category-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 18px}
+.category-choices button{min-height:52px;padding:10px 8px;border:1px solid #ded5df;border-radius:13px;background:#fff;color:#302638;font-weight:800;font-size:13px}
+.category-choices button.active{border:2px solid #bd6ca7;background:#faedf5;color:#8d3975;box-shadow:0 5px 16px rgba(189,108,167,.15)}
+@media(max-width:600px){.category-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.category-choices button{font-size:12px;min-height:48px}}
+
 </style><style>
 .image-manager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
 .image-field{min-width:0;border:1px solid #e5e0d8;border-radius:6px;padding:12px;background:#fff}
@@ -42,7 +48,7 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 <section id="login" class="panel"><h2>دخول الإدارة</h2><p class="muted">هذه الصفحة مخصصة لحساب الإدارة الوحيد.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" class="btn">دخول</button></section>
 <section id="dashboard" class="hidden">
 <div class="panel"><h2 id="formTitle">إضافة منتج جديد</h2><form id="productForm">
-<input id="productId" type="hidden"><div class="grid"><div><label>رقم القطعة (تلقائي)</label><input id="code" required readonly placeholder="SH-000001"></div><div><label>اسم القطعة (عربي)</label><input id="name" required></div><div><label>اسم القطعة (עברית)</label><input id="nameHe" required></div><div><label>اسم القطعة (English)</label><input id="nameEn" required></div><div><label>السعر (₪)</label><input id="price" type="number" min="0" step="0.01" required></div><div><label>التصنيف</label><select id="category"><option value="sport">ملابس رياضية</option><option value="shoes">أحذية</option><option value="tools">أدوات رياضية</option><option value="casual">Casual Wear</option><option value="dress">Dresses</option><option value="used">Pre-Loved</option><option value="swim">Swimwear / ملابس سباحة</option><option value="lingerie">Lingerie / ملابس داخلية</option></select></div><div style="grid-column:1/-1"><label>المقاسات والمخزون (اختاري المقاسات وحددي كمية كل مقاس)</label><div id="variantEditor" class="grid"></div><label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="trackInventory" type="checkbox" checked style="width:auto;margin:0"> تفعيل متابعة المخزون وخصم الكمية عند تأكيد الاستلام</label></div><div><label>الألوان</label><input id="colors" placeholder="أسود، وردي"></div></div><label>الوصف (عربي)</label><textarea id="description" rows="3"></textarea><label>الوصف (עברית)</label><textarea id="descriptionHe" rows="2"></textarea><label>الوصف (English)</label><textarea id="descriptionEn" rows="2"></textarea><label>صورة المنتج</label><input id="photo" type="file" accept="image/png,image/jpeg,image/webp"><img id="productPhotoPreview" class="image-preview" alt="معاينة صورة المنتج"><div id="currentImage" class="muted"></div><label><input id="active" type="checkbox" checked style="width:auto;margin-left:8px">عرض المنتج في المتجر</label><p><button class="btn" type="submit">حفظ المنتج</button> <button class="btn secondary" type="button" id="reset">تفريغ الحقول</button></p></form><div id="message"></div></div>
+<input id="productId" type="hidden"><div class="grid"><div><label>رقم القطعة (تلقائي)</label><input id="code" required readonly placeholder="SH-000001"></div><div><label>اسم القطعة (عربي)</label><input id="name" required></div><div><label>اسم القطعة (עברית)</label><input id="nameHe" required></div><div><label>اسم القطعة (English)</label><input id="nameEn" required></div><div><label>السعر (₪)</label><input id="price" type="number" min="0" step="0.01" required></div><div style="grid-column:1/-1"><label>اختاري نوع القطعة (اختيار واحد)</label><div id="categoryChoices" class="category-choices"><button type="button" data-value="sport">🏃 ملابس سبور</button><button type="button" data-value="casual">👚 ملابس</button><button type="button" data-value="shoes">👟 أحذية</button><button type="button" data-value="boots">🥾 بوت</button><button type="button" data-value="lingerie">🎀 لانجري</button><button type="button" data-value="dress">👗 فساتين</button><button type="button" data-value="swim">🩱 سباحة</button><button type="button" data-value="tools">🏋️ أدوات رياضية</button><button type="button" data-value="used">♻️ مستعمل</button></div><select id="category" style="display:none"><option value="sport">ملابس رياضية</option><option value="shoes">أحذية</option><option value="boots">بوت</option><option value="tools">أدوات رياضية</option><option value="casual">Casual Wear</option><option value="dress">Dresses</option><option value="used">Pre-Loved</option><option value="swim">Swimwear / ملابس سباحة</option><option value="lingerie">Lingerie / ملابس داخلية</option></select></div><div style="grid-column:1/-1"><label>المقاسات والمخزون (اختاري المقاسات وحددي كمية كل مقاس)</label><div id="variantEditor" class="grid"></div><label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="trackInventory" type="checkbox" checked style="width:auto;margin:0"> تفعيل متابعة المخزون وخصم الكمية عند تأكيد الاستلام</label></div><div><label>الألوان</label><input id="colors" placeholder="أسود، وردي"></div></div><label>الوصف (عربي)</label><textarea id="description" rows="3"></textarea><label>الوصف (עברית)</label><textarea id="descriptionHe" rows="2"></textarea><label>الوصف (English)</label><textarea id="descriptionEn" rows="2"></textarea><label>صورة المنتج</label><input id="photo" type="file" accept="image/png,image/jpeg,image/webp"><img id="productPhotoPreview" class="image-preview" alt="معاينة صورة المنتج"><div id="currentImage" class="muted"></div><label><input id="active" type="checkbox" checked style="width:auto;margin-left:8px">عرض المنتج في المتجر</label><p><button class="btn" type="submit">حفظ المنتج</button> <button class="btn secondary" type="button" id="reset">تفريغ الحقول</button></p></form><div id="message"></div></div>
 <div class="panel"><h2>المنتجات الحالية</h2><div id="products" class="grid">جاري التحميل...</div></div>
 <div class="panel" id="salesPanel"><h2>الإحصائيات والمبيعات</h2><p class="muted">تُحتسب المبيعات والقطع فقط بعد تأكيد استلام الطلب.</p><div id="salesStats" class="grid">جاري تحميل الإحصائيات...</div><h3>المبيعات حسب القسم</h3><div id="categoryStats" class="grid"></div><h3>الطلبات</h3><div id="ordersList" class="grid">جاري تحميل الطلبات...</div></div>
 
@@ -74,16 +80,135 @@ $("storyFile").addEventListener("change",()=>{const f=$("storyFile").files[0];co
 function msg(t){$('message').textContent=t}
 function showDash(on){$('login').classList.toggle('hidden',on);$('dashboard').classList.toggle('hidden',!on);$('logout').classList.toggle('hidden',!on)}
 
-const categoryCodes={shoes:"SH",sport:"SD",lingerie:"LI",tools:"ST",casual:"CA",dress:"DR",used:"US",swim:"SW"};
-const sizePresets={shoes:["36","37","38","39","40","41","42","43","44","45"],sport:["XS","S","M","L","XL","XXL"],casual:["XS","S","M","L","XL","XXL"],dress:["XS","S","M","L","XL","XXL"],swim:["XS","S","M","L","XL"],lingerie:["S","M","L","XL","70A","70B","75A","75B","75C","80A","80B","80C","85B","85C"],tools:["بدون مقاس"],used:["XS","S","M","L","XL","بدون مقاس"]};
+const categoryCodes={shoes:"SH",boots:"BT",sport:"SD",lingerie:"LI",tools:"ST",casual:"CA",dress:"DR",used:"US",swim:"SW"};
+const sizePresets={shoes:["36","37","38","39","40","41","42","43","44","45"],boots:["36","37","38","39","40","41","42"],sport:["XS","S","M","L","XL","XXL"],casual:["XS","S","M","L","XL","XXL"],dress:["XS","S","M","L","XL","XXL"],swim:["XS","S","M","L","XL"],lingerie:["S","M","L","XL","70A","70B","75A","75B","75C","80A","80B","80C","85B","85C"],tools:["بدون مقاس"],used:["XS","S","M","L","XL","بدون مقاس"]};
 function buildVariantEditor(saved=[]){
  const cat=$('category').value,opts=sizePresets[cat]||sizePresets.sport,box=$('variantEditor');
  box.innerHTML=opts.map((size,i)=>{const old=saved.find(v=>String(v.size)===size);const checked=old||(!saved.length&&(cat==="tools"?i===0:i<5));const stock=old?.stock??(cat==="tools"?0:0);return '<label class="image-field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="variant-check" value="'+esc(size)+'" '+(checked?'checked':'')+' style="width:auto;margin:0"><span>'+esc(size)+'</span><input class="variant-stock" type="number" min="0" step="1" value="'+stock+'" aria-label="الكمية" style="width:82px;margin:0" '+(checked?'':'disabled')+'></label>'}).join('');
  box.querySelectorAll('.variant-check').forEach(c=>c.addEventListener('change',()=>{c.parentElement.querySelector('.variant-stock').disabled=!c.checked}));
 }
 function collectVariants(){return [...$('variantEditor').querySelectorAll('.variant-check:checked')].map(c=>({size:c.value,stock:Math.max(0,Number(c.parentElement.querySelector('.variant-stock').value)||0)}))}
-function makeCode(){const prefix=categoryCodes[$('category').value]||'HL';return prefix+'-'+Date.now().toString().slice(-6)}
-$('category').addEventListener('change',()=>{if(!$('productId').value)$('code').value=makeCode();buildVariantEditor()});
+function makeCode(){const prefix=categoryCodes[$('category').value]||'HL';const nums=current.map(p=>String(p.code||'').match(new RegExp('^'+prefix+'-(\\d+)
+$('trackInventory').addEventListener('change',()=>{$('variantEditor').style.opacity=$('trackInventory').checked?'1':'.5'});
+buildVariantEditor();paintCategoryChoices();$('code').value=makeCode();
+async function refresh(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false}).range(0,39);if(error){$('products').textContent=error.message;return}current=data||[];hasMoreProducts=current.length===40;renderProducts()}
+async function loadMoreProducts(){const start=current.length;const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false}).range(start,start+39);if(error){msg('تعذر تحميل المزيد: '+error.message);return}const page=data||[];current=current.concat(page);hasMoreProducts=page.length===40;renderProducts()}
+function renderProducts(){$('products').innerHTML=current.map(p=>'<article class="product">'+(p.image_url?'<img src="'+p.image_url+'" alt="">':'<div style="width:76px">🐱</div>')+'<div style="min-width:0"><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.code)+' · '+Number(p.price).toFixed(2)+' ₪</div><div class="muted">'+(p.active?'ظاهر':'مخفي')+'</div><button class="btn secondary" onclick="editProduct(\''+p.id+'\')">تعديل</button> <button class="btn danger" onclick="deleteProduct(\''+p.id+'\')">حذف</button></div></article>').join('')||'لا توجد منتجات بعد.';if(hasMoreProducts){const more=document.createElement('button');more.className='btn secondary';more.textContent='تحميل المزيد من المنتجات';more.onclick=loadMoreProducts;$('products').appendChild(more)}if(window.applyAdminLanguage)window.applyAdminLanguage();if(!window.__huwaydaEditorLoaded){window.__huwaydaEditorLoaded=true;loadEditorData()}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.editProduct=id=>{const p=current.find(x=>x.id===id);if(!p)return;$('productId').value=p.id;$('code').value=p.code;$('name').value=p.name;$('nameHe').value=p.name_he||'';$('nameEn').value=p.name_en||'';$('price').value=p.price;$('category').value=p.category;paintCategoryChoices();buildVariantEditor(Array.isArray(p.variants)?p.variants:[]);$('trackInventory').checked=p.track_inventory!==false;$('colors').value=p.colors||'';$('description').value=p.description||'';$('descriptionHe').value=p.description_he||'';$('descriptionEn').value=p.description_en||'';$('active').checked=p.active;$('currentImage').textContent=p.image_url?'الصورة الحالية محفوظة.':'';if(p.image_url){$('productPhotoPreview').src=p.image_url;$('productPhotoPreview').style.display='block'}else{$('productPhotoPreview').style.display='none'};$('formTitle').textContent='تعديل المنتج';window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteProduct=async id=>{if(!confirm('متأكد من حذف المنتج؟'))return;const {error}=await client.from('products').delete().eq('id',id);if(error)alert(error.message);else refresh()};
+$('loginBtn').onclick=async()=>{if(!ready){alert('لازم إعداد Supabase أولاً: أضف الرابط والمفتاح في config.js وشغّل schema.sql.');return}const {error}=await client.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){alert('تعذر تسجيل الدخول: '+error.message);return}showDash(true);refresh();loadSalesDashboard()};
+$('logout').onclick=async()=>{await client.auth.signOut();showDash(false)};
+$('reset').onclick=()=>{$('productForm').reset();$('productId').value='';$('code').value=makeCode();$('trackInventory').checked=true;buildVariantEditor();$('currentImage').textContent='';$('productPhotoPreview').style.display='none';$('formTitle').textContent='إضافة منتج جديد'};
+$('productForm').onsubmit=async e=>{e.preventDefault();if(!client)return;msg('جاري الحفظ...');let imageUrl=current.find(p=>p.id===$('productId').value)?.image_url||'';const file=$('photo').files[0];if(file){if(file.size>5*1024*1024){msg('حجم الصورة أكبر من 5 ميغابايت.');return}const ext=file.name.split('.').pop().toLowerCase();const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const up=await client.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(up.error){msg('فشل رفع الصورة: '+up.error.message);return}imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl}
+const item={code:$('code').value.trim(),name:$('name').value.trim(),name_he:$('nameHe').value.trim(),name_en:$('nameEn').value.trim(),price:Number($('price').value),category:$('category').value,variants:collectVariants(),track_inventory:$('trackInventory').checked,sizes:collectVariants().map(v=>v.size).join(' / '),colors:$('colors').value.trim(),description:$('description').value.trim(),description_he:$('descriptionHe').value.trim(),description_en:$('descriptionEn').value.trim(),active:$('active').checked,image_url:imageUrl,updated_at:new Date().toISOString()};
+const id=$('productId').value;if(!id){item.code=makeCode();$('code').value=item.code}const result=id?await client.from('products').update(item).eq('id',id):await client.from('products').insert(item);if(result.error){msg('تعذر حفظ المنتج: '+result.error.message);return}msg('تم حفظ المنتج بنجاح.');$('productForm').reset();$('productId').value='';$('code').value=makeCode();$('trackInventory').checked=true;buildVariantEditor();$('currentImage').textContent='';$('productPhotoPreview').style.display='none';$('formTitle').textContent='إضافة منتج جديد';refresh()};
+
+async function loadSalesDashboard(){
+ if(!client)return;
+ const [ordersResult,productsResult]=await Promise.all([
+  client.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(100),
+  client.from('products').select('id,category,variants,track_inventory')
+ ]);
+ if(ordersResult.error){$('ordersList').textContent='شغّلي ملف inventory-orders.sql في Supabase أولاً. '+ordersResult.error.message;return}
+ const orders=ordersResult.data||[],products=productsResult.data||[];
+ const received=orders.filter(o=>o.status==='received');
+ const units=received.reduce((n,o)=>n+(o.order_items||[]).reduce((a,x)=>a+Number(x.quantity||0),0),0);
+ const revenue=received.reduce((n,o)=>n+Number(o.total||0),0);
+ const stock=products.reduce((n,p)=>n+(p.track_inventory?(p.variants||[]).reduce((a,v)=>a+Number(v.stock||0),0):0),0);
+ $('salesStats').innerHTML=[['القطع المباعة',units],['الطلبات المستلمة',received.length],['إجمالي المبيعات',revenue.toFixed(2)+' ₪'],['المخزون المتوفر',stock]].map(x=>'<article class="image-field"><div class="muted">'+x[0]+'</div><h2>'+x[1]+'</h2></article>').join('');
+ const catNames={shoes:'أحذية',sport:'ملابس رياضية',lingerie:'لانجري',tools:'أدوات رياضية',casual:'كاجوال',dress:'فساتين',used:'مستعمل',swim:'ملابس سباحة'};
+ const totals={};received.forEach(o=>(o.order_items||[]).forEach(x=>{totals[x.category]=(totals[x.category]||0)+Number(x.quantity||0)}));
+ $('categoryStats').innerHTML=Object.keys(catNames).map(k=>'<article class="image-field"><b>'+catNames[k]+'</b><h3>'+Number(totals[k]||0)+' قطعة مباعة</h3></article>').join('');
+ const statusNames={pending:'طلب جديد',confirmed:'مؤكد',received:'تم الاستلام',cancelled:'ملغي'};
+ $('ordersList').innerHTML=orders.map(o=>'<article class="image-field"><b>'+esc(o.customer_name)+'</b><div class="muted">'+new Date(o.created_at).toLocaleString('ar')+' · '+esc(o.phone)+' · '+Number(o.total).toFixed(2)+' ₪</div><div style="margin:8px 0">'+(o.order_items||[]).map(x=>esc(x.product_name)+' · '+esc(x.size||'بدون مقاس')+' × '+x.quantity).join('<br>')+'</div><b>'+statusNames[o.status]+'</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'+(o.status==='pending'?'<button class="btn secondary" onclick="setOrderStatus(\''+o.id+'\',\'confirmed\')">تأكيد الطلب</button>':'')+(o.status==='confirmed'?'<button class="btn" onclick="setOrderStatus(\''+o.id+'\',\'received\')">تأكيد الاستلام وخصم المخزون</button>':'')+(o.status!=='cancelled'?'<button class="btn danger" onclick="setOrderStatus(\''+o.id+'\',\'cancelled\')">إلغاء</button>':'')+'</div></article>').join('')||'لا توجد طلبات بعد.';
+}
+window.setOrderStatus=async(id,status)=>{const label=status==='received'?'تأكيد استلام الطلب وخصم المخزون؟':status==='cancelled'?'إلغاء الطلب؟':'تأكيد الطلب؟';if(!confirm(label))return;const {error}=await client.rpc('admin_set_order_status',{p_order_id:id,p_status:status});if(error){alert('تعذر تحديث الطلب: '+error.message);return}await Promise.all([loadSalesDashboard(),refresh()])};
+(async()=>{if(!ready){$('login').insertAdjacentHTML('beforeend','<p class="muted">الإعداد التقني لم يكتمل بعد. بعد ربط قاعدة البيانات سنفعّل الدخول.</p>');return}const {data}=await client.auth.getSession();if(data.session){showDash(true);refresh();loadSalesDashboard()}})();
+</script>
+<script>
+(function(){
+const dict={
+en:{
+"لوحة إدارة المتجر":"Store Admin","عرض المتجر":"View Store","تسجيل خروج":"Log out","دخول الإدارة":"Admin Login","هذه الصفحة مخصصة لحساب الإدارة الوحيد.":"This page is for the single admin account.",
+"البريد الإلكتروني":"Email address","كلمة المرور":"Password","دخول":"Sign in","إضافة منتج جديد":"Add New Product","رقم القطعة":"Item code","اسم القطعة":"Product name","اسم القطعة (عربي)":"Product name (Arabic)","اسم القطعة (עברית)":"Product name (Hebrew)","اسم القطعة (English)":"Product name (English)","الوصف (عربي)":"Description (Arabic)","الوصف (עברית)":"Description (Hebrew)","الوصف (English)":"Description (English)","السعر (₪)":"Price (₪)","التصنيف":"Category","المقاسات":"Sizes","الألوان":"Colors","الوصف":"Description","صورة المنتج":"Product image","عرض المنتج في المتجر":"Show product in store","حفظ المنتج":"Save product","تفريغ الحقول":"Clear form","المنتجات الحالية":"Current products","Sport Wear":"Sport Wear","Casual Wear":"Casual Wear","Dresses":"Dresses","Pre-Loved":"Pre-Loved","Swimwear / ملابس سباحة":"Swimwear","Lingerie / ملابس داخلية":"Lingerie"
+},
+he:{
+"لوحة إدارة المتجر":"ניהול החנות","عرض المتجر":"צפייה בחנות","تسجيل خروج":"התנתקות","دخول الإدارة":"כניסת מנהלת","هذه الصفحة مخصصة لحساب الإدارة الوحيد.":"עמוד זה מיועד לחשבון מנהלת יחיד.",
+"البريد الإلكتروني":"כתובת אימייל","كلمة المرور":"סיסמה","دخول":"כניסה","إضافة منتج جديد":"הוספת מוצר חדש","رقم القطعة":"מספר פריט","اسم القطعة":"שם המוצר","اسم القطعة (عربي)":"שם המוצר (ערבית)","اسم القطعة (עברית)":"שם המוצר (עברית)","اسم القطعة (English)":"שם המוצר (אנגלית)","الوصف (عربي)":"תיאור (ערבית)","الوصف (עברית)":"תיאור (עברית)","الوصف (English)":"תיאור (אנגלית)","السعر (₪)":"מחיר (₪)","التصنيف":"קטגוריה","المقاسات":"מידות","الألوان":"צבעים","الوصف":"תיאור","صورة المنتج":"תמונת מוצר","عرض المنتج في المتجر":"הצגת המוצר בחנות","حفظ المنتج":"שמירת מוצר","تفريغ الحقول":"ניקוי הטופס","المنتجات الحالية":"המוצרים הקיימים","Sport Wear":"בגדי ספורט","Casual Wear":"בגדי יום-יום","Dresses":"שמלות","Pre-Loved":"יד שנייה","Swimwear / ملابس سباحة":"בגדי ים","Lingerie / ملابس داخلية":"הלבשה תחתונה"
+}};
+const original=new WeakMap();
+function apply(lang){
+document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;while(n=walk.nextNode()){if(!original.has(n))original.set(n,n.nodeValue);const raw=original.get(n),key=raw.trim(),v=dict[lang]?.[key];if(v){const next=raw.replace(key,v);if(n.nodeValue!==next)n.nodeValue=next}}
+document.title=lang==="ar"?"إدارة Huwayda Line":lang==="he"?"ניהול Huwayda Line":"Huwayda Line Admin";
+}
+const select=document.getElementById("adminLanguage");const saved=localStorage.getItem("huwayda-language")||"ar";select.value=saved;select.addEventListener("change",()=>{localStorage.setItem("huwayda-language",select.value);apply(select.value)});
+window.applyAdminLanguage=apply;apply(saved);select.addEventListener("change",()=>apply(select.value));
+})();
+</script>
+<script>
+const settingsDefaults={hero:{ar:"",en:"",he:""},intro:{ar:"",en:"",he:""},design:{accent:"#c34d96",secondary:"#a78bfa",catVisible:true,theme:"light"}};
+let siteSettings={...settingsDefaults,images:{hero:"",categories:{}}};
+// Storefront image manager with local previews and Supabase Storage uploads.
+const storeImageFields=[
+ {key:"heroSlide1",input:"heroSlide1File",preview:"heroSlide1Preview"},
+ {key:"heroSlide2",input:"heroSlide2File",preview:"heroSlide2Preview"},
+ {key:"heroSlide3",input:"heroSlide3File",preview:"heroSlide3Preview"},
+ {key:"heroSlide4",input:"heroSlide4File",preview:"heroSlide4Preview"},
+ {key:"heroSlide5",input:"heroSlide5File",preview:"heroSlide5Preview"},
+ {key:"sport",input:"categorySportFile",preview:"categorySportPreview"},
+ {key:"shoes",input:"categoryShoesFile",preview:"categoryShoesPreview"},
+ {key:"tools",input:"categoryToolsFile",preview:"categoryToolsPreview"},
+ {key:"casual",input:"categoryCasualFile",preview:"categoryCasualPreview"},
+ {key:"dress",input:"categoryDressFile",preview:"categoryDressPreview"},
+ {key:"used",input:"categoryUsedFile",preview:"categoryUsedPreview"},
+ {key:"swim",input:"categorySwimFile",preview:"categorySwimPreview"},
+ {key:"lingerie",input:"categoryLingerieFile",preview:"categoryLingeriePreview"}
+];
+function setStoreImagePreview(field,url){const img=$(field.preview);if(img){img.src=url||"";img.style.display=url?"block":"none"}}
+storeImageFields.forEach(field=>$(field.input)?.addEventListener("change",()=>{
+ const file=$(field.input).files[0];if(!file)return;
+ if(file.size>8*1024*1024){$("imagesMsg").textContent="حجم الصورة يجب أن يكون أقل من 8MB.";$(field.input).value="";return}
+ setStoreImagePreview(field,URL.createObjectURL(file));
+}));
+async function saveStoreImages(){
+ if(!client)return;
+ $("imagesMsg").textContent="جاري رفع الصور...";
+ siteSettings.images=siteSettings.images||{categories:{}};
+ siteSettings.images.categories=siteSettings.images.categories||{};
+ siteSettings.images.heroSlides=Array.isArray(siteSettings.images.heroSlides)?siteSettings.images.heroSlides:["","","","",""];
+ for(const field of storeImageFields){
+  const file=$(field.input).files[0];if(!file)continue;
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path="storefront/"+field.key+"-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+  const up=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){$("imagesMsg").textContent="فشل رفع "+field.key+": "+up.error.message;return}
+  const url=client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  if(field.key.startsWith("heroSlide")){const slideIndex=Number(field.key.replace("heroSlide",""))-1;siteSettings.images.heroSlides[slideIndex]=url}else siteSettings.images.categories[field.key]=url;
+  setStoreImagePreview(field,url);$(field.input).value="";
+ }
+ const {error}=await client.from("site_settings").upsert({id:"storefront",value:siteSettings,updated_at:new Date().toISOString()});
+ $("imagesMsg").textContent=error?"فشل حفظ الصور: "+error.message:"تم حفظ الصور. افتحي المعاينة لتشاهدي شكل المتجر.";
+ const frame=$("visualPreview");
+ if(frame&&frame.style.display!=="none")frame.src="./?preview="+Date.now();
+}
+$("saveStoreImages").addEventListener("click",saveStoreImages);
+
+async function loadEditorData(){if(!client)return;const s=await client.from('site_settings').select('value').eq('id','storefront').maybeSingle();if(s.data?.value){siteSettings={...settingsDefaults,...s.data.value,images:s.data.value.images||{hero:'',categories:{}}};$('heroAr').value=siteSettings.hero?.ar||'';$('heroEn').value=siteSettings.hero?.en||'';$('heroHe').value=siteSettings.hero?.he||'';$('introAr').value=siteSettings.intro?.ar||'';$('introEn').value=siteSettings.intro?.en||'';$('introHe').value=siteSettings.intro?.he||'';$('accentColor').value=siteSettings.design?.accent||settingsDefaults.design.accent;$('secondaryColor').value=siteSettings.design?.secondary||settingsDefaults.design.secondary;$('catVisible').value=String(siteSettings.design?.catVisible!==false);$('defaultTheme').value=siteSettings.design?.theme||'light'}for(const field of storeImageFields){const url=field.key.startsWith('heroSlide')?siteSettings.images?.heroSlides?.[Number(field.key.replace('heroSlide',''))-1]:siteSettings.images?.categories?.[field.key];if(url)setStoreImagePreview(field,url)}await loadStories()}
+async function saveSettings(){siteSettings={...siteSettings,images:siteSettings.images||{hero:'',categories:{}},overrides:siteSettings.overrides||{},hero:{ar:$('heroAr').value,en:$('heroEn').value,he:$('heroHe').value},intro:{ar:$('introAr').value,en:$('introEn').value,he:$('introHe').value},design:{accent:$('accentColor').value,secondary:$('secondaryColor').value,catVisible:$('catVisible').value==='true',theme:$('defaultTheme').value}};const {error}=await client.from('site_settings').upsert({id:'storefront',value:siteSettings,updated_at:new Date().toISOString()});$('settingsMsg').textContent=error?'فشل الحفظ: '+error.message:'تم حفظ الإعدادات ونشرها. حدّثي المتجر لمشاهدة التغييرات.'}
+async function loadStories(){const {data,error}=await client.from('stories').select('*').order('created_at',{ascending:false}).limit(30);if(error){$('storiesList').textContent=error.message;return}const now=Date.now();const rows=(data||[]).filter(x=>x.featured||!x.expires_at||new Date(x.expires_at).getTime()>now);$('storiesList').innerHTML=rows.map(x=>'<article class="product"><img src="'+esc(x.media_url)+'" alt="" style="width:72px;height:90px;object-fit:cover;border-radius:10px"><div><b>'+esc(x.title)+'</b><div class="muted">'+(x.featured?'مميزة':x.expires_at?'تنتهي '+new Date(x.expires_at).toLocaleString('ar'):'بدون انتهاء')+'</div><button class="btn danger" onclick="removeStory(\''+x.id+'\')">حذف</button></div></article>').join('')||'لا توجد قصص منشورة.';if(window.applyAdminLanguage)window.applyAdminLanguage()}
+window.removeStory=async id=>{if(!confirm('حذف القصة؟'))return;const {error}=await client.from('stories').delete().eq('id',id);if(error)alert(error.message);else loadStories()};
+$('saveSettings').onclick=saveSettings;$('saveDesign').onclick=saveSettings;$('previewStore').onclick=()=>{const frame=$('visualPreview');frame.style.display=frame.style.display==='none'?'block':'none';if(frame.dataset.ready==='1')return;frame.onload=()=>{frame.dataset.ready='1';try{const doc=frame.contentDocument;doc.querySelectorAll('.hero h1,.hero-copy p,.section h2,.section-sub,.promo h2,.promo p').forEach((el,i)=>{el.style.cursor='pointer';el.title='اضغطي للتعديل';el.dataset.hlEditorKey=el.tagName.toLowerCase()+'-'+i;el.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const key=el.dataset.hlEditorKey;const value=prompt('عدّلي النص:',el.innerText);if(value!==null){el.innerText=value;siteSettings.overrides=siteSettings.overrides||{};siteSettings.overrides[key]=value;$('settingsMsg').textContent='تم تعديل المعاينة. اضغطي حفظ ونشر الإعدادات لتثبيت التغيير.'}})})}catch(e){$('settingsMsg').textContent='تعذّر تفعيل التعديل داخل المعاينة.'}};if(!frame.src.includes('preview='))frame.src='./?preview='+Date.now()};
+$('storyForm').onsubmit=async e=>{e.preventDefault();const file=$('storyFile').files[0];if(!file)return;if(file.size>35*1024*1024){$('storiesMsg').textContent='الحد الأقصى 35MB.';return}const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const up=await client.storage.from('story-media').upload(path,file,{contentType:file.type,upsert:false});if(up.error){$('storiesMsg').textContent='فشل الرفع: '+up.error.message;return}const url=client.storage.from('story-media').getPublicUrl(path).data.publicUrl;const hours=Number($('storyDuration').value),featured=$('storyFeatured').checked;const {error}=await client.from('stories').insert({title:$('storyTitle').value.trim(),media_url:url,media_type:file.type.startsWith('video/')?'video':'image',featured,expires_at:featured||hours===0?null:new Date(Date.now()+hours*3600000).toISOString(),active:true});$('storiesMsg').textContent=error?'فشل نشر القصة: '+error.message:'تم نشر القصة بنجاح.';if(!error){$('storyForm').reset();loadStories()}};
+
+</script>
+</body></html>))).filter(Boolean).map(m=>Number(m[1]));return prefix+'-'+String(Math.max(0,...nums)+1).padStart(4,'0')}
+function paintCategoryChoices(){document.querySelectorAll('#categoryChoices button').forEach(b=>b.classList.toggle('active',b.dataset.value===$('category').value))}
+document.querySelectorAll('#categoryChoices button').forEach(b=>b.addEventListener('click',()=>{$('category').value=b.dataset.value;paintCategoryChoices();if(!$('productId').value)$('code').value=makeCode();buildVariantEditor()}));
+$('category').addEventListener('change',()=>{paintCategoryChoices();if(!$('productId').value)$('code').value=makeCode();buildVariantEditor()});
+paintCategoryChoices();
 $('trackInventory').addEventListener('change',()=>{$('variantEditor').style.opacity=$('trackInventory').checked?'1':'.5'});
 buildVariantEditor();$('code').value=makeCode();
 async function refresh(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false}).range(0,39);if(error){$('products').textContent=error.message;return}current=data||[];hasMoreProducts=current.length===40;renderProducts()}
