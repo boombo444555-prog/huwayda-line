@@ -1572,7 +1572,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></span></div>
                         <div class="absolute bottom-3 inset-x-3"><p class="text-xs text-white font-bold line-clamp-2">${escapeReviewText(review.comment || 'تجربة عميلة')}</p><span class="text-[11px] text-gray-200">${escapeReviewText(review.author)}</span></div>
                     </div>`;
-            }).join('');
+            })).join('');
             container.innerHTML = adminCards + selectedReviewCards;
         }
 
