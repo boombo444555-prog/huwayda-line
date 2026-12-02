@@ -6,6 +6,7 @@
     <title>Huwayda Line | المتجر الرياضي</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Font: Cairo -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
@@ -536,13 +537,17 @@
                         </div>
 
                         <div class="md:col-span-2">
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">رابط الصورة الرئيسية للمنتج *</label>
-                            <input type="url" id="prod-image" required placeholder="https://images.unsplash.com/..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">صورة المنتج الرئيسية *</label>
+                            <input type="file" id="prod-image-file" accept="image/*" required onchange="uploadSelectedMedia(this,'prod-image','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            <input type="hidden" id="prod-image">
+                            <img id="prod-image-preview" class="hidden mt-2 h-24 w-24 rounded-xl object-cover border border-dark-600" alt="معاينة صورة المنتج">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">رابط صورة إضافية (زاوية ثانية - اختياري)</label>
-                            <input type="url" id="prod-image2" placeholder="https://images.unsplash.com/..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">صورة إضافية (اختياري)</label>
+                            <input type="file" id="prod-image2-file" accept="image/*" onchange="uploadSelectedMedia(this,'prod-image2','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                            <input type="hidden" id="prod-image2">
+                            <img id="prod-image2-preview" class="hidden mt-2 h-20 w-20 rounded-xl object-cover border border-dark-600" alt="معاينة الصورة الإضافية">
                         </div>
 
                         <div class="md:col-span-3">
@@ -599,6 +604,19 @@
 
             <!-- TAB 3: HERO & REELS MANAGER -->
             <div id="admin-tab-hero-reels" class="admin-tab-content hidden space-y-8">
+                <div class="bg-dark-800 border border-fire-orange/40 rounded-2xl p-5">
+                    <h3 class="font-black text-base mb-2"><i class="fa-solid fa-cloud-arrow-up text-fire-orange ml-2"></i>تسجيل دخول التخزين لرفع الصور والفيديوهات</h3>
+                    <p class="text-xs text-gray-400 mb-3">سجّل بحساب الإدارة الموجود في Supabase Auth. هذا الحساب وحده يستطيع رفع وحذف ملفات المتجر.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="email" id="media-admin-email" placeholder="بريد الإدارة" autocomplete="username" class="bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
+                        <input type="password" id="media-admin-password" placeholder="كلمة مرور Supabase" autocomplete="current-password" class="bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 mt-3">
+                        <button type="button" onclick="signInMediaAdmin()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">تسجيل الدخول</button>
+                        <button type="button" onclick="signOutMediaAdmin()" class="bg-dark-700 border border-dark-600 text-gray-200 px-4 py-2 rounded-xl text-xs font-bold">تسجيل الخروج</button>
+                        <span id="media-auth-status" class="text-xs text-amber-400">غير مسجل الدخول</span>
+                    </div>
+                </div>
                 <!-- Hero Banner Editor -->
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 class="text-lg font-black mb-4 flex items-center gap-2">
@@ -610,9 +628,36 @@
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">العنوان الرئيسي</label>
                             <input type="text" id="admin-hero-title" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">رابط صورة الخلفية</label>
-                            <input type="url" id="admin-hero-bg" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-400 mb-2">صور الواجهة الرئيسية (5 صور — تتبدل تلقائياً كل 5 ثوانٍ)</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
+                                    <img id="admin-hero-preview-1" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 1">
+                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-1','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="hidden" id="admin-hero-image-1">
+                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 1</p>
+                                </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
+                                    <img id="admin-hero-preview-2" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 2">
+                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-2','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="hidden" id="admin-hero-image-2">
+                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 2</p>
+                                </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
+                                    <img id="admin-hero-preview-3" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 3">
+                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-3','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="hidden" id="admin-hero-image-3">
+                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 3</p>
+                                </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
+                                    <img id="admin-hero-preview-4" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 4">
+                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-4','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="hidden" id="admin-hero-image-4">
+                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 4</p>
+                                </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
+                                    <img id="admin-hero-preview-5" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 5">
+                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-5','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="hidden" id="admin-hero-image-5">
+                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 5</p>
+                                </div>
+                            </div>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">النص الفرعي</label>
@@ -630,8 +675,14 @@
                     <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                         <h3 class="text-base font-black mb-4 text-fire-red">إضافة ريل تسويقي (Shoppable Reel)</h3>
                         <form onsubmit="addShoppableReel(event)" class="space-y-3">
-                            <input type="text" id="reel-title" required placeholder="عنوان الريل (مثال: تجربة حذاء السرعة)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <input type="url" id="reel-cover" required placeholder="رابط صورة الغلاف أو الفيديو (URL)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white" dir="ltr">
+                            <input type="text" id="reel-title" required placeholder="عنوان الريل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
+                            <input type="url" id="reel-instagram-url" placeholder="رابط Instagram Reel (اختياري)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white" dir="ltr">
+                            <label class="block text-xs text-gray-400">أو ارفع فيديو من جهازك</label>
+                            <input type="file" accept="video/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="hidden" id="reel-video-url">
+                            <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
+                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="hidden" id="reel-cover">
                             <select id="reel-product-select" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                                 <!-- Populated with products -->
                             </select>
@@ -644,9 +695,14 @@
                     <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                         <h3 class="text-base font-black mb-4 text-fire-orange">إضافة ريل تجربة عميل (Feedback Reel)</h3>
                         <form onsubmit="addFeedbackReel(event)" class="space-y-3">
-                            <input type="text" id="fb-reel-customer" required placeholder="اسم العميل (مثال: كابتن أحمد)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <input type="text" id="fb-reel-quote" required placeholder="ملخص رأي العميل (مثال: خامة خيالية وثبات ممتاز)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <input type="url" id="fb-reel-cover" required placeholder="رابط صورة / فيديو العميل (URL)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white" dir="ltr">
+                            <input type="text" id="fb-reel-customer" required placeholder="اسم العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
+                            <input type="text" id="fb-reel-quote" required placeholder="ملخص رأي العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
+                            <label class="block text-xs text-gray-400">ارفع فيديو تجربة العميل</label>
+                            <input type="file" accept="video/*" onchange="uploadSelectedMedia(this,'fb-reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="hidden" id="fb-reel-video-url">
+                            <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
+                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="hidden" id="fb-reel-cover">
                             <button type="submit" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">إضافة إلى تجارب العملاء</button>
                         </form>
                         <div id="admin-feedback-reels-list" class="mt-4 space-y-2 max-h-60 overflow-y-auto"></div>
@@ -674,7 +730,14 @@
             hero: {
                 title: 'أشعل طاقتك وتفوق بأداء <span class="text-fire-gradient">ناري</span> لا يُقهر',
                 subtitle: 'تشكيلة متكاملة من الملابس الرياضية، الأحذية الاحترافية، اللانجري الرياضي، وأدوات التمرين المصممة بأعلى معايير الجودة والمرونة.',
-                bgImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80'
+                bgImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80',
+                images: [
+                    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80',
+                    'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1600&q=80',
+                    'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=1600&q=80',
+                    'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=1600&q=80',
+                    'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1600&q=80'
+                ]
             },
             categories: [
                 { id: 'ملابس رياضية', name: 'ملابس رياضية', prefix: 'SD', visible: true, icon: 'fa-shirt' },
@@ -848,8 +911,20 @@
         };
 
         // --- 2. STATE & STORAGE MANAGEMENT ---
+        const SUPABASE_URL = 'https://gncspfvtskehsofsoity.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Yl0lZQeNjUDNK7e7uyZJhg_8wJVgvsZ';
+        const supabaseClient = window.supabase?.createClient
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+        appState.hero = appState.hero || JSON.parse(JSON.stringify(DEFAULT_STATE.hero));
+        appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
+            ? appState.hero.images.slice(0, 5)
+            : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
         let cart = JSON.parse(localStorage.getItem('huwayda_line_cart')) || [];
+        let heroSlideTimer = null;
+        let heroSlideIndex = 0;
         let activeCategory = 'الكل';
         let searchQuery = '';
         let selectedProductSizes = {}; // Tracks selected size per product card
@@ -862,6 +937,80 @@
         function saveCart() {
             localStorage.setItem('huwayda_line_cart', JSON.stringify(cart));
             renderCart();
+        }
+
+        // --- SUPABASE STORAGE: authenticated media uploads ---
+        async function signInMediaAdmin() {
+            if (!supabaseClient) return showToast('تعذر تحميل مكتبة Supabase.', 'error');
+            const email = document.getElementById('media-admin-email').value.trim();
+            const password = document.getElementById('media-admin-password').value;
+            if (!email || !password) return showToast('أدخل بريد وكلمة مرور حساب الإدارة.', 'error');
+            const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
+            if (error) return showToast('فشل تسجيل الدخول: ' + error.message, 'error');
+            document.getElementById('media-auth-status').textContent = 'مسجل: ' + data.user.email;
+            document.getElementById('media-admin-password').value = '';
+            showToast('تم تسجيل الدخول ويمكنك رفع الملفات.');
+        }
+
+        async function signOutMediaAdmin() {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            const status = document.getElementById('media-auth-status');
+            if (status) status.textContent = 'غير مسجل الدخول';
+            showToast('تم تسجيل الخروج.');
+        }
+
+        async function uploadSelectedMedia(input, targetId, kind) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!supabaseClient) return showToast('تعذر الاتصال بخدمة التخزين.', 'error');
+            const isVideo = kind === 'video';
+            const allowed = isVideo ? file.type.startsWith('video/') : file.type.startsWith('image/');
+            const maxBytes = isVideo ? 50 * 1024 * 1024 : 12 * 1024 * 1024;
+            if (!allowed) return showToast(isVideo ? 'اختر ملف فيديو صالح.' : 'اختر صورة بصيغة مدعومة.', 'error');
+            if (file.size > maxBytes) return showToast(isVideo ? 'حجم الفيديو يجب ألا يتجاوز 50MB.' : 'حجم الصورة يجب ألا يتجاوز 12MB.', 'error');
+            const {data: sessionData} = await supabaseClient.auth.getSession();
+            if (!sessionData.session) {
+                showToast('سجّل دخول حساب الإدارة من أعلى تبويب الصور والريلز أولاً.', 'error');
+                input.value = '';
+                return;
+            }
+            const extension = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || (isVideo ? 'mp4' : 'jpg');
+            const objectPath = `${kind}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.${extension}`;
+            const {data, error} = await supabaseClient.storage.from('huwayda-media').upload(objectPath, file, {
+                cacheControl: '3600', upsert: false, contentType: file.type
+            });
+            if (error) {
+                showToast('فشل رفع الملف: ' + error.message, 'error');
+                input.value = '';
+                return;
+            }
+            const {data: publicData} = supabaseClient.storage.from('huwayda-media').getPublicUrl(data.path);
+            const url = publicData.publicUrl;
+            document.getElementById(targetId).value = url;
+            const previewId = targetId + '-preview';
+            const preview = document.getElementById(previewId);
+            if (preview && kind === 'image') {
+                preview.src = url;
+                preview.classList.remove('hidden');
+            }
+            if (targetId.startsWith('admin-hero-image-')) {
+                const n = targetId.split('-').pop();
+                const heroPreview = document.getElementById('admin-hero-preview-' + n);
+                if (heroPreview) heroPreview.src = url;
+            }
+            showToast(isVideo ? 'تم رفع الفيديو بنجاح.' : 'تم رفع الصورة بنجاح.');
+        }
+
+        function getInstagramEmbedUrl(rawUrl) {
+            try {
+                const parsed = new URL(rawUrl);
+                if (!/(^|\\.)instagram\\.com$/i.test(parsed.hostname)) return '';
+                const match = parsed.pathname.match(/^\\/(?:reel|p|tv)\\/([A-Za-z0-9_-]+)/i);
+                if (!match) return '';
+                const kind = parsed.pathname.split('/').filter(Boolean)[0] || 'reel';
+                return `https://www.instagram.com/${kind}/${match[1]}/embed`;
+            } catch (error) { return ''; }
         }
 
         // --- 3. TOAST NOTIFICATIONS ---
@@ -897,7 +1046,17 @@
         function renderHero() {
             document.getElementById('hero-title').innerHTML = appState.hero.title;
             document.getElementById('hero-subtitle').textContent = appState.hero.subtitle;
-            document.getElementById('hero-bg').style.backgroundImage = `url('${appState.hero.bgImage}')`;
+            const slides = (appState.hero.images || [appState.hero.bgImage]).filter(Boolean);
+            if (!slides.length) return;
+            if (heroSlideTimer) clearInterval(heroSlideTimer);
+            heroSlideIndex = Math.min(heroSlideIndex, slides.length - 1);
+            const paint = () => {
+                const image = slides[heroSlideIndex % slides.length];
+                document.getElementById('hero-bg').style.backgroundImage = `url("${image}")`;
+                heroSlideIndex = (heroSlideIndex + 1) % slides.length;
+            };
+            paint();
+            if (slides.length > 1) heroSlideTimer = setInterval(paint, 5000);
         }
 
         function renderNavigationAndTabs() {
@@ -1298,11 +1457,17 @@
             const reel = appState.shoppableReels.find(r => r.id === reelId);
             if (!reel) return;
             const prod = appState.products.find(p => p.id === reel.productId);
+            const instagramEmbed = reel.instagramUrl ? getInstagramEmbedUrl(reel.instagramUrl) : '';
+            const mediaLayer = instagramEmbed
+                ? `<iframe src="${instagramEmbed}" class="absolute inset-0 w-full h-full border-0 bg-black" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
+                : reel.videoUrl
+                    ? `<video src="${reel.videoUrl}" class="absolute inset-0 w-full h-full object-cover" controls autoplay playsinline></video>`
+                    : `<img src="${reel.cover}" class="absolute inset-0 w-full h-full object-cover">`;
 
             const body = document.getElementById('reel-modal-body');
             body.innerHTML = `
-                <img src="${reel.cover}" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/60"></div>
+                ${mediaLayer}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-transparent to-black/40 pointer-events-none"></div>
                 
                 <div class="relative z-10 p-5 flex items-center gap-2">
                     <span class="bg-fire-red text-white text-xs font-extrabold px-3 py-1 rounded-full animate-pulse">LIVE REEL</span>
@@ -1344,9 +1509,12 @@
             if (!fb) return;
 
             const body = document.getElementById('reel-modal-body');
+            const feedbackMedia = fb.videoUrl
+                ? `<video src="${fb.videoUrl}" class="absolute inset-0 w-full h-full object-cover" controls autoplay playsinline></video>`
+                : `<img src="${fb.cover}" class="absolute inset-0 w-full h-full object-cover">`;
             body.innerHTML = `
-                <img src="${fb.cover}" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/50"></div>
+                ${feedbackMedia}
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/50 pointer-events-none"></div>
                 
                 <div class="relative z-10 p-5">
                     <span class="bg-fire-orange text-dark-950 text-xs font-black px-3 py-1 rounded-full">تجربة عميل موثقة</span>
@@ -1587,7 +1755,7 @@
             document.getElementById('prod-sku').value = `${prefix}-${maxNum + 1}`;
         }
 
-        function saveProduct(e) {
+        async function saveProduct(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-product-id').value;
             const category = document.getElementById('prod-category').value;
@@ -1599,6 +1767,10 @@
             const image = document.getElementById('prod-image').value.trim();
             const image2 = document.getElementById('prod-image2').value.trim();
             const description = document.getElementById('prod-desc').value.trim();
+            if (!image) {
+                showToast('ارفع صورة المنتج الرئيسية أولاً.', 'error');
+                return;
+            }
 
             if (editId) {
                 const idx = appState.products.findIndex(p => p.id === editId);
@@ -1640,6 +1812,12 @@
             document.getElementById('prod-badge').value = prod.badge || '';
             document.getElementById('prod-image').value = prod.image;
             document.getElementById('prod-image2').value = prod.image2 || '';
+            document.getElementById('prod-image-preview').src = prod.image;
+            document.getElementById('prod-image-preview').classList.remove('hidden');
+            if (prod.image2) {
+                document.getElementById('prod-image2-preview').src = prod.image2;
+                document.getElementById('prod-image2-preview').classList.remove('hidden');
+            }
             document.getElementById('prod-desc').value = prod.description || '';
 
             document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: ${prod.title}</span>`;
@@ -1723,7 +1901,19 @@
         function renderAdminHeroAndReels() {
             document.getElementById('admin-hero-title').value = appState.hero.title;
             document.getElementById('admin-hero-subtitle').value = appState.hero.subtitle;
-            document.getElementById('admin-hero-bg').value = appState.hero.bgImage;
+            const heroImages = appState.hero.images || [appState.hero.bgImage];
+            for (let n = 1; n <= 5; n++) {
+                const url = heroImages[n - 1] || '';
+                document.getElementById(`admin-hero-image-${n}`).value = url;
+                const preview = document.getElementById(`admin-hero-preview-${n}`);
+                preview.src = url || 'https://placehold.co/600x300/13161f/ff6b00?text=Upload+Image';
+            }
+            if (supabaseClient) {
+                supabaseClient.auth.getSession().then(({data}) => {
+                    const status = document.getElementById('media-auth-status');
+                    if (status) status.textContent = data.session ? `مسجل: ${data.session.user.email}` : 'غير مسجل الدخول';
+                });
+            }
 
             // Populate Product Dropdown for Shoppable Reels
             const prodSelect = document.getElementById('reel-product-select');
@@ -1733,7 +1923,7 @@
             document.getElementById('admin-shoppable-reels-list').innerHTML = appState.shoppableReels.map(r => `
                 <div class="bg-dark-900 border border-dark-600 p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${r.cover}" class="w-10 h-14 rounded-lg object-cover shrink-0">
+                        <img src="${r.cover || 'https://placehold.co/120x180/13161f/ff2a2a?text=REEL'}" class="w-10 h-14 rounded-lg object-cover shrink-0">
                         <span class="text-xs font-bold truncate">${r.title}</span>
                     </div>
                     <button onclick="deleteShoppableReel('${r.id}')" class="text-red-400 hover:text-red-300 px-2 text-xs font-bold">حذف</button>
@@ -1744,7 +1934,7 @@
             document.getElementById('admin-feedback-reels-list').innerHTML = appState.feedbackReels.map(f => `
                 <div class="bg-dark-900 border border-dark-600 p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${f.cover}" class="w-10 h-14 rounded-lg object-cover shrink-0">
+                        <img src="${f.cover || 'https://placehold.co/120x180/13161f/ff6b00?text=VIDEO'}" class="w-10 h-14 rounded-lg object-cover shrink-0">
                         <div class="min-w-0">
                             <p class="text-xs font-bold truncate">${f.customer}</p>
                             <p class="text-[11px] text-gray-400 truncate">${f.quote}</p>
@@ -1759,19 +1949,38 @@
             e.preventDefault();
             appState.hero.title = document.getElementById('admin-hero-title').value;
             appState.hero.subtitle = document.getElementById('admin-hero-subtitle').value;
-            appState.hero.bgImage = document.getElementById('admin-hero-bg').value;
+            appState.hero.images = Array.from({length: 5}, (_, i) =>
+                document.getElementById(`admin-hero-image-${i + 1}`).value.trim()
+            ).filter(Boolean);
+            if (!appState.hero.images.length) {
+                showToast('ارفع صورة واحدة على الأقل للواجهة الرئيسية.', 'error');
+                return;
+            }
+            appState.hero.bgImage = appState.hero.images[0];
             saveState();
-            showToast('تم تحديث صورة ونصوص الواجهة الرئيسية بنجاح!');
+            showToast('تم حفظ صور الواجهة. ستتبدل تلقائياً كل 5 ثوانٍ.');
         }
 
         function addShoppableReel(e) {
             e.preventDefault();
+            const instagramUrl = document.getElementById('reel-instagram-url').value.trim();
+            const videoUrl = document.getElementById('reel-video-url').value.trim();
+            if (!instagramUrl && !videoUrl) {
+                showToast('أضف رابط ريل إنستغرام أو ارفع فيديو.', 'error');
+                return;
+            }
+            if (instagramUrl && !getInstagramEmbedUrl(instagramUrl)) {
+                showToast('رابط إنستغرام غير صحيح. استخدم رابط Reel عام.', 'error');
+                return;
+            }
             appState.shoppableReels.unshift({
                 id: 'sr_' + Date.now(),
                 title: document.getElementById('reel-title').value.trim(),
                 cover: document.getElementById('reel-cover').value.trim(),
+                instagramUrl,
+                videoUrl,
                 productId: document.getElementById('reel-product-select').value,
-                views: '1.2K'
+                views: 'ريل'
             });
             e.target.reset();
             saveState();
@@ -1787,11 +1996,18 @@
 
         function addFeedbackReel(e) {
             e.preventDefault();
+            const videoUrl = document.getElementById('fb-reel-video-url').value.trim();
+            const cover = document.getElementById('fb-reel-cover').value.trim();
+            if (!videoUrl && !cover) {
+                showToast('ارفع فيديو التجربة أو صورة الغلاف على الأقل.', 'error');
+                return;
+            }
             appState.feedbackReels.unshift({
                 id: 'fr_' + Date.now(),
                 customer: document.getElementById('fb-reel-customer').value.trim(),
                 quote: document.getElementById('fb-reel-quote').value.trim(),
-                cover: document.getElementById('fb-reel-cover').value.trim(),
+                cover,
+                videoUrl,
                 rating: 5
             });
             e.target.reset();
