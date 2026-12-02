@@ -88,7 +88,11 @@ function buildVariantEditor(saved=[]){
  box.querySelectorAll('.variant-check').forEach(c=>c.addEventListener('change',()=>{c.parentElement.querySelector('.variant-stock').disabled=!c.checked}));
 }
 function collectVariants(){return [...$('variantEditor').querySelectorAll('.variant-check:checked')].map(c=>({size:c.value,stock:Math.max(0,Number(c.parentElement.querySelector('.variant-stock').value)||0)}))}
-function makeCode(){const prefix=categoryCodes[$('category').value]||'HL';const nums=current.map(p=>String(p.code||'').match(new RegExp('^'+prefix+'-(\\d+)
+function makeCode(){const prefix=categoryCodes[$('category').value]||'HL';const nums=current.map(p=>{const code=String(p.code||'');if(!code.startsWith(prefix+'-'))return 0;const n=Number(code.slice(prefix.length+1));return Number.isFinite(n)?n:0});return prefix+'-'+String(Math.max(0,...nums)+1).padStart(4,'0')}
+function paintCategoryChoices(){document.querySelectorAll('#categoryChoices button').forEach(b=>b.classList.toggle('active',b.dataset.value===$('category').value))}
+document.querySelectorAll('#categoryChoices button').forEach(b=>b.addEventListener('click',()=>{$('category').value=b.dataset.value;paintCategoryChoices();if(!$('productId').value)$('code').value=makeCode();buildVariantEditor()}));
+$('category').addEventListener('change',()=>{paintCategoryChoices();if(!$('productId').value)$('code').value=makeCode();buildVariantEditor()});
+paintCategoryChoices();
 $('trackInventory').addEventListener('change',()=>{$('variantEditor').style.opacity=$('trackInventory').checked?'1':'.5'});
 buildVariantEditor();paintCategoryChoices();$('code').value=makeCode();
 async function refresh(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false}).range(0,39);if(error){$('products').textContent=error.message;return}current=data||[];hasMoreProducts=current.length===40;renderProducts()}
