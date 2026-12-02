@@ -1180,8 +1180,9 @@
                 return `
                     <div onclick="openShoppableReelModal('${reel.id}')" 
                          class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                        <img src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=INSTAGRAM+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda Line+REEL'"
-                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        ${reel.videoUrl
+                            ? `<video src="${reel.videoUrl}" ${reel.cover ? `poster="${reel.cover}"` : ''} muted autoplay loop playsinline preload="auto" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"></video>`
+                            : `<img src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=INSTAGRAM+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda Line+REEL'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">`}
                         <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
                         
                         <!-- Top Views & Play Icon -->
@@ -1326,8 +1327,9 @@
             container.innerHTML = appState.feedbackReels.map(fb => `
                 <div onclick="openFeedbackReelModal('${fb.id}')" 
                      class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                    <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${fb.customer}" onerror="this.src='https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+REVIEW'"
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    ${fb.videoUrl
+                        ? `<video src="${fb.videoUrl}" ${fb.cover ? `poster="${fb.cover}"` : ''} muted autoplay loop playsinline preload="auto" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"></video>`
+                        : `<img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${fb.customer}" onerror="this.src='https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+REVIEW'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">`}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
                     
                     <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">
