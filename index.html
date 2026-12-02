@@ -731,12 +731,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                         <h3 class="text-base font-black mb-4 text-fire-red">إضافة ريل تسويقي (Shoppable Reel)</h3>
                         <form onsubmit="addShoppableReel(event)" class="space-y-3">
-                            <input type="text" id="reel-title" required placeholder="عنوان الريل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <label class="block text-xs text-gray-400">ارفع فيديو من جهازك (MP4 موصى به)</label>
-                            <input type="file" accept="video/mp4,.mp4" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-xs text-gray-400">ارفع عدة فيديوهات MP4 دفعة واحدة</label>
+                            <input type="file" accept="video/mp4,.mp4" multiple onchange="uploadReelBatch(this,'shoppable')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <div id="shoppable-reel-upload-queue" class="space-y-2"></div>
                             <input type="hidden" id="reel-video-url">
-                            <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
-                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-xs text-gray-400">غلاف موحد اختياري لكل الفيديوهات (اتركه فارغاً لإنشاء غلاف تلقائي لكل فيديو)</label>
+                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-cover">
                             <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه الريل</label>
                             <select id="reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
@@ -752,13 +752,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                         <h3 class="text-base font-black mb-4 text-fire-orange">إضافة ريل تجربة عميل (Feedback Reel)</h3>
                         <form onsubmit="addFeedbackReel(event)" class="space-y-3">
-                            <input type="text" id="fb-reel-customer" required placeholder="اسم العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <input type="text" id="fb-reel-quote" required placeholder="ملخص رأي العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <label class="block text-xs text-gray-400">ارفع فيديو تجربة العميل</label>
-                            <input type="file" accept="video/mp4,.mp4" onchange="uploadSelectedMedia(this,'fb-reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-xs text-gray-400">ارفع عدة فيديوهات تجارب عملاء MP4 دفعة واحدة</label>
+                            <input type="file" accept="video/mp4,.mp4" multiple onchange="uploadReelBatch(this,'feedback')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <div id="feedback-reel-upload-queue" class="space-y-2"></div>
                             <input type="hidden" id="fb-reel-video-url">
-                            <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
-                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-xs text-gray-400">غلاف موحد اختياري لكل الفيديوهات (اتركه فارغاً لإنشاء غلاف تلقائي لكل فيديو)</label>
+                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-cover">
                             <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه رأي العميل</label>
                             <select id="fb-reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
@@ -1068,12 +1067,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Create a reel poster from the uploaded MP4 when the admin did not provide a cover.
-        async function createAutomaticReelCover(videoFile, videoTargetId) {
+        async function createAutomaticReelCover(videoFile, videoTargetId, coverTargetOverride = null) {
             const coverTargetId = videoTargetId === 'reel-video-url' ? 'reel-cover'
                 : videoTargetId === 'fb-reel-video-url' ? 'fb-reel-cover' : null;
             if (!coverTargetId) return;
             const coverInput = document.getElementById(coverTargetId);
-            if (!coverInput || coverInput.value.trim()) return;
+            if (!coverInput || coverInput.value.trim()) return coverInput?.value || '';
 
             const objectUrl = URL.createObjectURL(videoFile);
             let video;
@@ -1123,7 +1122,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 }
             } catch (error) {
                 console.warn('Automatic reel cover generation failed:', error);
-                showToast('تعذر إنشاء الغلاف تلقائياً. يمكنك رفع صورة غلاف يدوياً.', 'warning');
+                if (!coverTargetOverride) showToast('تعذر إنشاء الغلاف تلقائياً. يمكنك رفع صورة غلاف يدوياً.', 'warning');\n                return '';
             } finally {
                 if (video) {
                     video.pause();
@@ -2282,26 +2281,106 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             showToast('تم حفظ إعدادات وصور الثيم المحدد بشكل مستقل.');
         }
 
+        // Multi-file reel upload queue (separate drafts for each reel).
+        const pendingReelUploads = {shoppable: [], feedback: []};
+
+        function renderReelUploadQueue(type) {
+            const list = pendingReelUploads[type];
+            const container = document.getElementById(type === 'shoppable' ? 'shoppable-reel-upload-queue' : 'feedback-reel-upload-queue');
+            if (!container) return;
+            container.innerHTML = list.map((item, index) => `
+                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <img src="${item.cover || 'https://placehold.co/80x120/13161f/ff2a2a?text=VIDEO'}" class="w-12 h-16 object-cover rounded-lg" alt="">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-white truncate">${item.fileName}</p>
+                            <p class="text-[10px] text-green-400">تم رفع الفيديو</p>
+                        </div>
+                        <button type="button" onclick="removePendingReel('${type}',${index})" class="text-red-400 text-xs font-bold">إزالة</button>
+                    </div>
+                    <input type="text" value="${escapeReelField(item.title || '')}" oninput="updatePendingReel('${type}',${index},'title',this.value)" placeholder="عنوان اختياري — اكتب لاحقاً إذا بتحب" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white">
+                    ${type === 'feedback' ? `
+                        <input type="text" value="${escapeReelField(item.customer || '')}" oninput="updatePendingReel('${type}',${index},'customer',this.value)" placeholder="اسم العميل (اختياري)" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white">
+                        <input type="text" value="${escapeReelField(item.quote || '')}" oninput="updatePendingReel('${type}',${index},'quote',this.value)" placeholder="ملخص الرأي (اختياري)" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white">
+                    ` : ''}
+                </div>
+            `).join('');
+            if (list.length) container.insertAdjacentHTML('beforeend', `<p class="text-xs text-gray-400">تم تجهيز ${list.length} فيديو. اكتب العناوين إذا رغبت، ثم اضغط زر الإضافة.</p>`);
+        }
+
+        function escapeReelField(value) {
+            return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+        }
+
+        function updatePendingReel(type, index, key, value) {
+            if (pendingReelUploads[type][index]) pendingReelUploads[type][index][key] = value;
+        }
+
+        function removePendingReel(type, index) {
+            pendingReelUploads[type].splice(index, 1);
+            renderReelUploadQueue(type);
+        }
+
+        async function uploadReelBatch(input, type) {
+            const files = Array.from(input.files || []);
+            if (!files.length) return;
+            if (!supabaseClient) { showToast('تعذر الاتصال بخدمة التخزين.', 'error'); input.value=''; return; }
+            const {data: sessionData} = await supabaseClient.auth.getSession();
+            if (!sessionData.session) { showToast('سجّل دخول الإدارة أولاً.', 'error'); input.value=''; return; }
+            const videoTargetId = type === 'shoppable' ? 'reel-video-url' : 'fb-reel-video-url';
+            const manualCover = document.getElementById(type === 'shoppable' ? 'reel-cover' : 'fb-reel-cover').value.trim();
+            let uploaded = 0;
+            for (const file of files) {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                if (ext !== 'mp4' || (file.type && file.type !== 'video/mp4')) {
+                    showToast(`تم تخطي ${file.name}: المطلوب MP4.`, 'warning'); continue;
+                }
+                if (file.size > 50 * 1024 * 1024) {
+                    showToast(`تم تخطي ${file.name}: الحد الأقصى 50MB.`, 'warning'); continue;
+                }
+                const path = `video/${Date.now()}-${Math.random().toString(36).slice(2,10)}.mp4`;
+                const {data, error} = await supabaseClient.storage.from('huwayda-media').upload(path, file, {
+                    cacheControl:'3600', upsert:false, contentType:'video/mp4'
+                });
+                if (error) { showToast(`فشل رفع ${file.name}: ${error.message}`, 'error'); continue; }
+                const {data: publicData} = supabaseClient.storage.from('huwayda-media').getPublicUrl(data.path);
+                let cover = manualCover;
+                if (!cover) {
+                    const temp = document.createElement('input');
+                    temp.type = 'hidden';
+                    temp.id = 'reel-cover-temp-' + Date.now() + '-' + Math.random().toString(36).slice(2,6);
+                    document.body.appendChild(temp);
+                    cover = await createAutomaticReelCover(file, videoTargetId, temp.id);
+                    temp.remove();
+                }
+                pendingReelUploads[type].push({
+                    videoUrl: publicData.publicUrl, cover: cover || '',
+                    fileName: file.name, title: '', customer: '', quote: ''
+                });
+                uploaded++;
+                renderReelUploadQueue(type);
+            }
+            input.value = '';
+            if (uploaded) showToast(`تم رفع وتجهيز ${uploaded} فيديو. اكتب العناوين اختيارياً ثم أضفها.`);
+        }
+
         function addShoppableReel(e) {
             e.preventDefault();
-            const videoUrl = document.getElementById('reel-video-url').value.trim();
-            if (!videoUrl) {
-                showToast('ارفع فيديو من جهازك أولاً قبل إضافة الريل.', 'error');
-                return;
-            }
-            appState.shoppableReels.unshift({
-                id: 'sr_' + Date.now(),
-                theme: document.getElementById('reel-theme-target').value || 'both',
-                title: document.getElementById('reel-title').value.trim(),
-                cover: document.getElementById('reel-cover').value.trim(),
-                videoUrl,
-                productId: document.getElementById('reel-product-select').value,
-                views: 'ريل'
-            });
+            const drafts = pendingReelUploads.shoppable;
+            if (!drafts.length) return showToast('ارفع فيديو واحداً على الأقل أولاً.', 'error');
+            const productId = document.getElementById('reel-product-select').value;
+            const theme = document.getElementById('reel-theme-target').value || 'both';
+            const records = drafts.map((draft, index) => ({
+                id: 'sr_' + Date.now() + '_' + index, theme,
+                title: draft.title.trim(), cover: draft.cover, videoUrl: draft.videoUrl,
+                productId, views: 'ريل'
+            }));
+            appState.shoppableReels.unshift(...records);
+            pendingReelUploads.shoppable = [];
             e.target.reset();
-            saveState();
-            renderAdminHeroAndReels();
-            showToast('تمت إضافة الريل التسويقي بنجاح!');
+            renderReelUploadQueue('shoppable');
+            saveState(); renderAdminHeroAndReels();
+            showToast(`تمت إضافة ${records.length} ريل تسويقي.`);
         }
 
         function deleteShoppableReel(id) {
@@ -2312,25 +2391,20 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function addFeedbackReel(e) {
             e.preventDefault();
-            const videoUrl = document.getElementById('fb-reel-video-url').value.trim();
-            const cover = document.getElementById('fb-reel-cover').value.trim();
-            if (!videoUrl) {
-                showToast('ارفع فيديو تجربة العميل أولاً. صورة الغلاف وحدها لا تكفي.', 'error');
-                return;
-            }
-            appState.feedbackReels.unshift({
-                id: 'fr_' + Date.now(),
-                theme: document.getElementById('fb-reel-theme-target').value || 'both',
-                customer: document.getElementById('fb-reel-customer').value.trim(),
-                quote: document.getElementById('fb-reel-quote').value.trim(),
-                cover,
-                videoUrl,
-                rating: 5
-            });
+            const drafts = pendingReelUploads.feedback;
+            if (!drafts.length) return showToast('ارفع فيديو واحداً على الأقل أولاً.', 'error');
+            const theme = document.getElementById('fb-reel-theme-target').value || 'both';
+            const records = drafts.map((draft, index) => ({
+                id: 'fr_' + Date.now() + '_' + index, theme,
+                customer: draft.customer.trim(), quote: draft.quote.trim(),
+                title: draft.title.trim(), cover: draft.cover, videoUrl: draft.videoUrl, rating: 5
+            }));
+            appState.feedbackReels.unshift(...records);
+            pendingReelUploads.feedback = [];
             e.target.reset();
-            saveState();
-            renderAdminHeroAndReels();
-            showToast('تمت إضافة ريل تجربة العميل بنجاح!');
+            renderReelUploadQueue('feedback');
+            saveState(); renderAdminHeroAndReels();
+            showToast(`تمت إضافة ${records.length} فيديو تجربة عميل.`);
         }
 
         function deleteFeedbackReel(id) {
