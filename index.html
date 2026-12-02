@@ -1738,7 +1738,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             reelViewerState = null;
             if (previous) {
                 requestAnimationFrame(() => {
-                    window.scrollTo({top: previous.scrollY, behavior: 'instant'});
+                    window.scrollTo({top: previous.scrollY, behavior: 'auto'});
                     const grid = document.getElementById(previous.gridId);
                     if (grid) grid.scrollLeft = previous.scrollLeft;
                 });
