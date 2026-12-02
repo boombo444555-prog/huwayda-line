@@ -108,6 +108,27 @@
         .animate-fade-in {
             animation: fadeIn 0.35s ease forwards;
         }
+    
+/* Dual-theme palette */
+body.cute-theme{background:#fff5f8!important;color:#3b1c32!important}
+body.cute-theme [class~="bg-dark-950"],body.cute-theme [class~="bg-dark-900"]{background-color:#fff5f8!important}
+body.cute-theme [class~="bg-dark-800"],body.cute-theme [class~="bg-dark-700"]{background-color:#fff!important}
+body.cute-theme [class~="border-dark-600"]{border-color:#fbcfe8!important}
+body.cute-theme [class~="text-white"]{color:#3b1c32!important}
+body.cute-theme [class~="text-gray-300"],body.cute-theme [class~="text-gray-400"],body.cute-theme [class~="text-gray-500"]{color:#835873!important}
+body.cute-theme .text-fire-gradient{background-image:linear-gradient(45deg,#ec4899,#f9a8d4)!important}
+body.cute-theme .bg-fire-gradient{background-image:linear-gradient(45deg,#ec4899,#f9a8d4)!important}
+body.cute-theme [class*="text-fire-red"],body.cute-theme [class*="text-fire-orange"]{color:#ec4899!important}
+body.cute-theme [class*="border-fire-red"],body.cute-theme [class*="border-fire-orange"]{border-color:#f9a8d4!important}
+body.cute-theme header{background:rgba(255,245,248,.95)!important;border-color:#fbcfe8!important}
+body.cute-theme #hero-section>.absolute:nth-child(2){background:linear-gradient(to left,rgba(255,245,248,.96),rgba(255,245,248,.55),rgba(255,245,248,.15))!important}
+body.cute-theme .reel-ring{background:linear-gradient(45deg,#ec4899,#f9a8d4,#fbcfe8)}
+.theme-switch-btn{border:1px solid #ff2a2a;background:#151821;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;white-space:nowrap}
+body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b1c32}
+.mobile-store-nav{display:none}
+@media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
+@media(min-width:768px){.mobile-store-nav{display:none!important}}
+
     </style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
@@ -143,6 +164,7 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-2.5 sm:gap-3">
+                <button id="theme-toggle-button" class="theme-switch-btn" onclick="toggleStoreTheme()"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i><span id="theme-toggle-label">الثيم الزهري 🌸</span></button>
                 <!-- Admin Panel Toggle Button -->
                 <button onclick="openAdminAuth()" title="لوحة التحكم" 
                     class="bg-dark-800 hover:bg-dark-700 border border-dark-600 hover:border-fire-orange text-gray-200 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
@@ -407,6 +429,14 @@
         </div>
     </aside>
 
+    <nav class="mobile-store-nav" aria-label="التنقل الرئيسي">
+        <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
+        <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-shirt"></i><span>الأقسام</span></button>
+        <button onclick="toggleStoreTheme()"><i class="fa-solid fa-palette"></i><span>الثيم</span></button>
+        <button onclick="toggleCart()"><i class="fa-solid fa-bag-shopping"></i><span>السلة</span></button>
+        <button onclick="openAdminAuth()"><i class="fa-solid fa-sliders"></i><span>الإدارة</span></button>
+    </nav>
+
     <!-- ==================== PRODUCT DETAIL & REVIEWS MODAL ==================== -->
     <div id="product-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
         <div class="bg-dark-800 border border-dark-600 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl my-8 animate-fade-in relative">
@@ -532,6 +562,7 @@
                         </div>
 
                         <div>
+                            <div><label class="block text-xs font-bold text-gray-400 mb-1.5">ظهور المنتج في الثيم</label><select id="prod-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري فقط</option><option value="cute">البناتي الزهري فقط</option></select></div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">وسم مميز (اختياري)</label>
                             <input type="text" id="prod-badge" placeholder="مثال: جديد / الأكثر مبيعاً / خصم 20%" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
@@ -629,6 +660,10 @@
                             <input type="text" id="admin-hero-title" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
                         <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">تعديل إعدادات أي ثيم</label>
+                            <select id="admin-theme-editor" onchange="switchAdminThemeEditor(this.value)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
+                        </div>
+                        <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-400 mb-2">صور الواجهة الرئيسية (5 صور — تتبدل تلقائياً كل 5 ثوانٍ)</label>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                                 <div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
@@ -683,6 +718,8 @@
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
                             <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-cover">
+                            <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه الريل</label>
+                            <select id="reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
                             <select id="reel-product-select" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                                 <!-- Populated with products -->
                             </select>
@@ -703,6 +740,8 @@
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
                             <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-cover">
+                            <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه رأي العميل</label>
+                            <select id="fb-reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
                             <button type="submit" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">إضافة إلى تجارب العملاء</button>
                         </form>
                         <div id="admin-feedback-reels-list" class="mt-4 space-y-2 max-h-60 overflow-y-auto"></div>
@@ -918,6 +957,29 @@
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
+        let adminThemeTarget = 'fire';
+        const CUTE_HERO_DEFAULT = {
+            title: 'تألقي بإطلالة ناعمة وأناقة تليق بك',
+            subtitle: 'اكتشفي تشكيلة الملابس الرياضية النسائية، الأحذية العصرية والقطع الناعمة المختارة بعناية.',
+            bgImage: 'https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=1600&q=80',
+            images: [
+                'https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=1600&q=80',
+                'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=80',
+                'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1600&q=80',
+                'https://images.unsplash.com/photo-1548690312-e3b507d8c110?auto=format&fit=crop&w=1600&q=80',
+                'https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=1600&q=80'
+            ]
+        };
+        appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero || DEFAULT_STATE.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
+        appState.themes.fire = appState.themes.fire || {hero:JSON.parse(JSON.stringify(appState.hero || DEFAULT_STATE.hero))};
+        appState.themes.cute = appState.themes.cute || {hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))};
+        appState.themes.fire.hero = appState.themes.fire.hero || JSON.parse(JSON.stringify(appState.hero || DEFAULT_STATE.hero));
+        appState.themes.cute.hero = appState.themes.cute.hero || JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT));
+        appState.products.forEach(p => { if (!p.theme) p.theme = 'both'; });
+        appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
+        appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
+        if (!['fire','cute'].includes(activeTheme)) activeTheme = 'fire';
         appState.hero = appState.hero || JSON.parse(JSON.stringify(DEFAULT_STATE.hero));
         appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
             ? appState.hero.images.slice(0, 5)
@@ -1074,7 +1136,23 @@
         }
 
         // --- 4. STOREFRONT RENDERING ---
+        function getThemeHero(theme = activeTheme) {
+            return appState.themes?.[theme]?.hero || appState.hero;
+        }
+
+        function toggleStoreTheme() {
+            activeTheme = activeTheme === 'fire' ? 'cute' : 'fire';
+            localStorage.setItem('huwayda_line_active_theme', activeTheme);
+            document.body.classList.toggle('cute-theme', activeTheme === 'cute');
+            const label = document.getElementById('theme-toggle-label');
+            if (label) label.textContent = activeTheme === 'fire' ? 'الثيم الزهري 🌸' : 'الثيم الرياضي 🔥';
+            renderAll();
+        }
+
         function renderAll() {
+            document.body.classList.toggle('cute-theme', activeTheme === 'cute');
+            const toggleLabel = document.getElementById('theme-toggle-label');
+            if (toggleLabel) toggleLabel.textContent = activeTheme === 'fire' ? 'الثيم الزهري 🌸' : 'الثيم الرياضي 🔥';
             renderHero();
             renderNavigationAndTabs();
             renderShoppableReels();
@@ -1085,9 +1163,10 @@
         }
 
         function renderHero() {
-            document.getElementById('hero-title').innerHTML = appState.hero.title;
-            document.getElementById('hero-subtitle').textContent = appState.hero.subtitle;
-            const slides = (appState.hero.images || [appState.hero.bgImage]).filter(Boolean);
+            const hero = getThemeHero();
+            document.getElementById('hero-title').innerHTML = hero.title;
+            document.getElementById('hero-subtitle').textContent = hero.subtitle;
+            const slides = (hero.images || [hero.bgImage]).filter(Boolean);
             if (!slides.length) return;
             if (heroSlideTimer) clearInterval(heroSlideTimer);
             heroSlideIndex = Math.min(heroSlideIndex, slides.length - 1);
@@ -1167,7 +1246,11 @@
 
             const validReels = appState.shoppableReels.filter(reel => {
                 const prod = appState.products.find(p => p.id === reel.productId);
-                return prod && visibleCatIds.includes(prod.category);
+                const reelTheme = reel.theme || 'both';
+                const productTheme = prod?.theme || 'both';
+                return prod && visibleCatIds.includes(prod.category) &&
+                    (reelTheme === 'both' || reelTheme === activeTheme) &&
+                    (productTheme === 'both' || productTheme === activeTheme);
             });
 
             if (validReels.length === 0) {
@@ -1221,6 +1304,8 @@
             const visibleCatIds = appState.categories.filter(c => c.visible).map(c => c.id);
 
             const filtered = appState.products.filter(p => {
+                const productTheme = p.theme || 'both';
+                if (productTheme !== 'both' && productTheme !== activeTheme) return false;
                 if (!visibleCatIds.includes(p.category)) return false;
                 if (activeCategory !== 'الكل' && p.category !== activeCategory) return false;
                 if (searchQuery) {
@@ -1324,7 +1409,7 @@
 
         function renderFeedbackReels() {
             const container = document.getElementById('feedback-reels-grid');
-            container.innerHTML = appState.feedbackReels.map(fb => `
+            container.innerHTML = appState.feedbackReels.filter(fb => !fb.theme || fb.theme === 'both' || fb.theme === activeTheme).map(fb => `
                 <div onclick="openFeedbackReelModal('${fb.id}')" 
                      class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
                     ${fb.videoUrl
@@ -1811,6 +1896,7 @@
             const image = document.getElementById('prod-image').value.trim();
             const image2 = document.getElementById('prod-image2').value.trim();
             const description = document.getElementById('prod-desc').value.trim();
+            const theme = document.getElementById('prod-theme-target').value || 'both';
             if (!image) {
                 showToast('ارفع صورة المنتج الرئيسية أولاً.', 'error');
                 return;
@@ -1819,7 +1905,7 @@
             if (editId) {
                 const idx = appState.products.findIndex(p => p.id === editId);
                 if (idx > -1) {
-                    appState.products[idx] = { ...appState.products[idx], category, sku, title, price, sizes, badge, image, image2, description };
+                    appState.products[idx] = { ...appState.products[idx], category, sku, title, price, sizes, badge, image, image2, description, theme };
                     showToast('تم تحديث بيانات المنتج بنجاح!');
                 }
             } else {
@@ -1833,7 +1919,8 @@
                     badge,
                     image,
                     image2,
-                    description
+                    description,
+                    theme
                 });
                 showToast(`تمت إضافة المنتج بكود (${sku}) بنجاح!`);
             }
@@ -1863,6 +1950,7 @@
                 document.getElementById('prod-image2-preview').classList.remove('hidden');
             }
             document.getElementById('prod-desc').value = prod.description || '';
+            document.getElementById('prod-theme-target').value = prod.theme || 'both';
 
             document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: ${prod.title}</span>`;
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
@@ -2027,6 +2115,7 @@
             }
             appState.shoppableReels.unshift({
                 id: 'sr_' + Date.now(),
+                theme: document.getElementById('reel-theme-target').value || 'both',
                 title: document.getElementById('reel-title').value.trim(),
                 cover: document.getElementById('reel-cover').value.trim(),
                 instagramUrl,
@@ -2056,6 +2145,7 @@
             }
             appState.feedbackReels.unshift({
                 id: 'fr_' + Date.now(),
+                theme: document.getElementById('fb-reel-theme-target').value || 'both',
                 customer: document.getElementById('fb-reel-customer').value.trim(),
                 quote: document.getElementById('fb-reel-quote').value.trim(),
                 cover,
@@ -2148,6 +2238,7 @@
 
         // --- 9. INITIALIZE APP ---
         async function initializeStorefront() {
+            document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             if (supabaseClient) {
                 supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
                 const {data: authData} = await supabaseClient.auth.getSession();
@@ -2163,6 +2254,15 @@
                     appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
                         ? appState.hero.images.slice(0, 5)
                         : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
+                    appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
+                    appState.themes.fire = appState.themes.fire || {hero:JSON.parse(JSON.stringify(appState.hero))};
+                    appState.themes.cute = appState.themes.cute || {hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))};
+                    appState.themes.fire.hero = appState.themes.fire.hero || JSON.parse(JSON.stringify(appState.hero));
+                    appState.themes.cute.hero = appState.themes.cute.hero || JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT));
+                    appState.products.forEach(p => { if (!p.theme) p.theme = 'both'; });
+                    appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
+                    appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
+
                     appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
                     appState.themes.fire = appState.themes.fire || {hero:JSON.parse(JSON.stringify(appState.hero))};
                     appState.themes.cute = appState.themes.cute || {hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))};
