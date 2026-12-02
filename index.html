@@ -46,7 +46,10 @@
 @keyframes zzz{0%{transform:translate(0,5px);opacity:0}35%{opacity:1}100%{transform:translate(9px,-17px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.companion-btn.hopping,.companion-btn.grooming,.companion-btn.stretching,.companion-btn.sleeping{animation:none!important}}
 </style>
-</head>
+
+<style>
+.story-strip{max-width:1280px;margin:0 auto;padding:22px clamp(18px,5vw,65px) 5px;display:flex;gap:16px;overflow-x:auto;scrollbar-width:thin}.story-bubble{flex:0 0 78px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;padding:0}.story-ring{width:70px;height:70px;padding:3px;border-radius:50%;display:block;margin:auto auto 6px;background:linear-gradient(135deg,#ed65aa,#9b78e7)}.story-ring img,.story-ring video{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg)}.story-bubble small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story-viewer{position:fixed;inset:0;z-index:100;background:rgba(10,7,15,.96);display:none;align-items:center;justify-content:center;padding:18px}.story-viewer.open{display:flex}.story-frame{position:relative;width:min(420px,100%);height:min(780px,92vh);background:#17121d;border-radius:20px;overflow:hidden;color:white}.story-frame img,.story-frame video{width:100%;height:100%;object-fit:contain}.story-top{position:absolute;top:0;left:0;right:0;padding:18px 15px;background:linear-gradient(#0009,transparent);z-index:2}.story-title{font-weight:800;font-size:13px}.story-progress{height:3px;background:#ffffff55;margin-bottom:12px}.story-progress span{display:block;height:100%;background:white;width:0}.story-close{position:absolute;top:13px;right:13px;z-index:4;background:#0007;border:0;color:white;border-radius:50%;width:35px;height:35px;font-size:22px}.story-nav{position:absolute;inset:55px 0 0;display:flex;z-index:3}.story-nav button{width:50%;border:0;background:transparent}.story-strip:empty{display:none}
+</style></head>
 <body>
 <div class="topline"></div>
 <header class="nav">
@@ -60,7 +63,7 @@
 </section>
 <div class="marquee"><div class="marquee-track"><span>HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b> HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b></span></div></div>
 <main>
-<section class="section" id="shop"><div class="section-head reveal"><div><div class="kicker">THE COLLECTION</div><h2>اختاري إطلالتك <span class="gradient-text">المفضلة</span></h2><p class="section-sub">قطع مختارة بعناية، لتكوني دائماً على ذوقك.</p></div><div class="muted">HUWAYDA LINE / 01</div></div>
+<section class="story-strip" id="storeStories" aria-label="قصص المتجر"></section><section class="section" id="shop"><div class="section-head reveal"><div><div class="kicker">THE COLLECTION</div><h2>اختاري إطلالتك <span class="gradient-text">المفضلة</span></h2><p class="section-sub">قطع مختارة بعناية، لتكوني دائماً على ذوقك.</p></div><div class="muted">HUWAYDA LINE / 01</div></div>
 <div class="filters reveal" id="filters"><button class="active" data-cat="all"><span class="category-thumb">🛍️</span><span>كل القطع</span></button><button data-cat="sport"><span class="category-thumb">👟</span><span>Sport Wear</span></button><button data-cat="casual"><span class="category-thumb">🧥</span><span>Casual Wear</span></button><button data-cat="dress"><span class="category-thumb">👗</span><span>Dresses</span></button><button data-cat="used"><span class="category-thumb">♻️</span><span>Pre-Loved</span></button><button data-cat="swim"><span class="category-thumb">🩱</span><span>Swimwear</span></button><button data-cat="lingerie"><span class="category-thumb">🎀</span><span>Lingerie</span></button></div>
 <div class="shop-tools reveal"><label class="searchbox"><input id="productSearch" type="search" placeholder="دوري على القطعة اللي ببالك..." aria-label="ابحثي عن منتج"></label><select class="sortbox" id="productSort" aria-label="ترتيب المنتجات"><option value="new">الترتيب الحالي</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="az">الاسم: أ - ي</option></select><span class="results-count" id="resultsCount"></span></div>
 <div class="products" id="products"><div class="empty">لحظات وبنجهزلك التشكيلة… ✨</div></div></section>
@@ -74,7 +77,7 @@
 <footer class="footer"><strong>HUWAYDA LINE ♡</strong><p>جميع القطع المميزة بتلاقوها عنا 😍✌️</p><span>© <span id="year"></span> Huwayda Line — بكل حب</span></footer>
 <div class="companion"><div class="cat-menu" id="catMenu"><strong id="catMenuTitle">اختاري القطة اللي ترافقك 🐾</strong><div class="cat-actions"><button type="button" data-cat-action="pet">داعبيني ♡</button><button type="button" data-cat-action="play">العبي معي 🎾</button><button type="button" data-cat-action="food">قدّميلي أكلة 🍓</button><button type="button" data-cat-action="sleep">خلّيني أنام 🌙</button></div><div class="cat-options" id="catOptions"><button data-cat="🐱" class="selected">🐱</button><button data-cat="🐈">🐈</button><button data-cat="😻">😻</button><button data-cat="🐈‍⬛">🐈‍⬛</button><button data-cat="😺">😺</button><button data-cat="😽">😽</button><button data-cat="🐾">🐾</button><button data-cat="🦊">🦊</button></div></div><div class="companion-bubble" id="catBubble">أهلاً فيكي! اختاري براحتك 💗</div><button class="companion-btn" id="companionBtn" aria-label="اختيار القطة">🐱</button></div>
 <div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button class="detail-close" id="detailClose" aria-label="إغلاق">×</button><div class="detail-image" id="detailImage"></div><div class="detail-copy"><div class="kicker">HUWAYDA LINE / PRODUCT</div><h3 id="detailName"></h3><p id="detailDescription"></p><div class="detail-meta" id="detailMeta"></div><div class="detail-price" id="detailPrice"></div><button class="btn btn-primary detail-add" id="detailAdd">أضيفي للسلة ♡</button></div></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true"><div class="story-frame" id="storyFrame"><div class="story-top"><div class="story-progress"><span id="storyProgress"></span></div><div class="story-title" id="storyViewerTitle"></div></div><button class="story-close" id="storyClose" aria-label="إغلاق">×</button><div id="storyMedia"></div><div class="story-nav"><button id="storyPrev" aria-label="السابق"></button><button id="storyNext" aria-label="التالي"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script>
@@ -267,4 +270,20 @@ idleTimer=setTimeout(idle,6500);
 })();
 </script>
 
+
+<script>
+(async function(){
+if(!db)return;
+try{
+const [settingsResult,storiesResult]=await Promise.all([db.from('site_settings').select('value').eq('id','storefront').maybeSingle(),db.from('stories').select('*').eq('active',true).order('created_at',{ascending:true})]);
+const settings=settingsResult.data?.value;if(settings){const lang=currentLang();const hero=settings.hero?.[lang]||settings.hero?.ar;const intro=settings.intro?.[lang]||settings.intro?.ar;const h=document.querySelector('.hero h1');if(hero&&h){const safeText=String(hero).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));h.textContent=safeText}const p=document.querySelector('.hero-copy > p');if(intro&&p)p.textContent=intro;if(settings.design?.accent)document.documentElement.style.setProperty('--accent',settings.design.accent);if(settings.design?.secondary)document.documentElement.style.setProperty('--purple',settings.design.secondary);if(settings.design?.theme&&!localStorage.getItem('huwayda-theme'))document.documentElement.dataset.theme=settings.design.theme;if(settings.design?.catVisible===false)document.querySelector('.companion').style.display='none'}
+const stories=(storiesResult.data||[]).filter(x=>x.featured||!x.expires_at||new Date(x.expires_at)>new Date());const strip=document.getElementById('storeStories');if(!strip||!stories.length)return;
+strip.innerHTML=stories.map((x,i)=>'<button class="story-bubble" type="button" data-story-index="'+i+'"><span class="story-ring">'+(x.media_type==='video'?'<video muted playsinline src="'+x.media_url+'"></video>':'<img loading="lazy" src="'+x.media_url+'" alt="">')+'</span><small>'+String(x.title||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</small></button>').join('');
+let index=0,timer=null;const viewer=document.getElementById('storyViewer'),media=document.getElementById('storyMedia'),progress=document.getElementById('storyProgress');
+function close(){clearTimeout(timer);viewer.classList.remove('open');media.innerHTML=''}
+function show(i){clearTimeout(timer);index=(i+stories.length)%stories.length;const item=stories[index];document.getElementById('storyViewerTitle').textContent=item.title||'';media.innerHTML=item.media_type==='video'?'<video src="'+item.media_url+'" autoplay playsinline controls></video>':'<img src="'+item.media_url+'" alt="">';progress.style.transition='none';progress.style.width='0';requestAnimationFrame(()=>{progress.style.transition='width 6s linear';progress.style.width='100%'});viewer.classList.add('open');timer=setTimeout(()=>index===stories.length-1?close():show(index+1),item.media_type==='video'?Math.max(6000,Math.min(30000,(media.querySelector('video')?.duration||6)*1000)):6000)}
+strip.addEventListener('click',e=>{const b=e.target.closest('[data-story-index]');if(b)show(Number(b.dataset.storyIndex))});document.getElementById('storyClose').onclick=close;document.getElementById('storyNext').onclick=()=>show(index+1);document.getElementById('storyPrev').onclick=()=>show(index-1);viewer.addEventListener('click',e=>{if(e.target===viewer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+}catch(err){console.warn('Storefront editor data unavailable',err)}
+})();
+</script>
 </body></html>
