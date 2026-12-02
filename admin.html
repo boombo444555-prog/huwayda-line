@@ -48,7 +48,11 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 
 <div class="panel" id="editorPanel"><h2>محرر واجهة المتجر</h2><p class="muted">عدّلي النصوص الأساسية من المعاينة المباشرة، واحفظيها كإعدادات منشورة.</p><div class="grid"><div><label>عنوان الواجهة بالعربي</label><input id="heroAr" placeholder="كل قطعة إلها حكاية…"></div><div><label>العنوان بالإنجليزي</label><input id="heroEn" placeholder="Every piece has a story"></div><div><label>العنوان بالعبرية</label><input id="heroHe" placeholder="לכל פריט יש סיפור"></div><div><label>النص التعريفي بالعربي</label><textarea id="introAr" rows="2"></textarea></div><div><label>النص التعريفي بالإنجليزي</label><textarea id="introEn" rows="2"></textarea></div><div><label>النص التعريفي بالعبرية</label><textarea id="introHe" rows="2"></textarea></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="saveSettings">حفظ ونشر الإعدادات</button><button class="btn secondary" id="previewStore">معاينة المتجر</button></div><div id="settingsMsg" class="muted"></div><p class="muted">المعاينة المباشرة: اضغطي على عنوان أو نص داخل المعاينة لتعديله.</p><iframe id="visualPreview" title="معاينة المتجر المباشرة" loading="lazy" style="display:none;width:100%;height:650px;border:1px solid #ead5e3;border-radius:16px;background:white"></iframe></div>
 <div class="panel" id="imageManager"><h2>صور المتجر والواجهة</h2><p class="muted">ارفعي الصور وشوفي شكلها قبل الحفظ. استخدمي صوراً أصلية واضحة، ويفضل WebP أو JPG.</p><div class="image-manager-grid">
-<div class="image-field"><label>صورة الواجهة الرئيسية · 1920 × 1000</label><input id="heroImageFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroImagePreview" class="image-preview wide" alt="معاينة صورة الواجهة"></div>
+<div class="image-field"><label>بانر الواجهة 1 · عريض 16:9</label><input id="heroSlide1File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide1Preview" class="image-preview wide" alt="معاينة البانر الأول"></div>
+<div class="image-field"><label>بانر الواجهة 2 · عريض 16:9</label><input id="heroSlide2File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide2Preview" class="image-preview wide" alt="معاينة البانر الثاني"></div>
+<div class="image-field"><label>بانر الواجهة 3 · عريض 16:9</label><input id="heroSlide3File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide3Preview" class="image-preview wide" alt="معاينة البانر الثالث"></div>
+<div class="image-field"><label>بانر الواجهة 4 · عريض 16:9</label><input id="heroSlide4File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide4Preview" class="image-preview wide" alt="معاينة البانر الرابع"></div>
+<div class="image-field"><label>بانر الواجهة 5 · عريض 16:9</label><input id="heroSlide5File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide5Preview" class="image-preview wide" alt="معاينة البانر الخامس"></div>
 <div class="image-field"><label>أحذية · 800 × 1000</label><input id="categoryShoesFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryShoesPreview" class="image-preview" alt="معاينة"></div>
 <div class="image-field"><label>أدوات رياضية · 800 × 1000</label><input id="categoryToolsFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryToolsPreview" class="image-preview" alt="معاينة"></div>
 <div class="image-field"><label>ملابس رياضية · 800 × 1000</label><input id="categorySportFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categorySportPreview" class="image-preview" alt="معاينة"></div>
@@ -144,7 +148,11 @@ const settingsDefaults={hero:{ar:"",en:"",he:""},intro:{ar:"",en:"",he:""},desig
 let siteSettings={...settingsDefaults,images:{hero:"",categories:{}}};
 // Storefront image manager with local previews and Supabase Storage uploads.
 const storeImageFields=[
- {key:"hero",input:"heroImageFile",preview:"heroImagePreview"},
+ {key:"heroSlide1",input:"heroSlide1File",preview:"heroSlide1Preview"},
+ {key:"heroSlide2",input:"heroSlide2File",preview:"heroSlide2Preview"},
+ {key:"heroSlide3",input:"heroSlide3File",preview:"heroSlide3Preview"},
+ {key:"heroSlide4",input:"heroSlide4File",preview:"heroSlide4Preview"},
+ {key:"heroSlide5",input:"heroSlide5File",preview:"heroSlide5Preview"},
  {key:"sport",input:"categorySportFile",preview:"categorySportPreview"},
  {key:"shoes",input:"categoryShoesFile",preview:"categoryShoesPreview"},
  {key:"tools",input:"categoryToolsFile",preview:"categoryToolsPreview"},
@@ -165,6 +173,7 @@ async function saveStoreImages(){
  $("imagesMsg").textContent="جاري رفع الصور...";
  siteSettings.images=siteSettings.images||{categories:{}};
  siteSettings.images.categories=siteSettings.images.categories||{};
+ siteSettings.images.heroSlides=Array.isArray(siteSettings.images.heroSlides)?siteSettings.images.heroSlides:["","","","",""];
  for(const field of storeImageFields){
   const file=$(field.input).files[0];if(!file)continue;
   const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
@@ -172,7 +181,7 @@ async function saveStoreImages(){
   const up=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
   if(up.error){$("imagesMsg").textContent="فشل رفع "+field.key+": "+up.error.message;return}
   const url=client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-  if(field.key==="hero")siteSettings.images.hero=url;else siteSettings.images.categories[field.key]=url;
+  if(field.key.startsWith("heroSlide")){const slideIndex=Number(field.key.replace("heroSlide",""))-1;siteSettings.images.heroSlides[slideIndex]=url}else siteSettings.images.categories[field.key]=url;
   setStoreImagePreview(field,url);$(field.input).value="";
  }
  const {error}=await client.from("site_settings").upsert({id:"storefront",value:siteSettings,updated_at:new Date().toISOString()});
@@ -182,7 +191,7 @@ async function saveStoreImages(){
 }
 $("saveStoreImages").addEventListener("click",saveStoreImages);
 
-async function loadEditorData(){if(!client)return;const s=await client.from('site_settings').select('value').eq('id','storefront').maybeSingle();if(s.data?.value){siteSettings={...settingsDefaults,...s.data.value,images:s.data.value.images||{hero:'',categories:{}}};$('heroAr').value=siteSettings.hero?.ar||'';$('heroEn').value=siteSettings.hero?.en||'';$('heroHe').value=siteSettings.hero?.he||'';$('introAr').value=siteSettings.intro?.ar||'';$('introEn').value=siteSettings.intro?.en||'';$('introHe').value=siteSettings.intro?.he||'';$('accentColor').value=siteSettings.design?.accent||settingsDefaults.design.accent;$('secondaryColor').value=siteSettings.design?.secondary||settingsDefaults.design.secondary;$('catVisible').value=String(siteSettings.design?.catVisible!==false);$('defaultTheme').value=siteSettings.design?.theme||'light'}for(const field of storeImageFields){const url=field.key==='hero'?siteSettings.images?.hero:siteSettings.images?.categories?.[field.key];if(url)setStoreImagePreview(field,url)}await loadStories()}
+async function loadEditorData(){if(!client)return;const s=await client.from('site_settings').select('value').eq('id','storefront').maybeSingle();if(s.data?.value){siteSettings={...settingsDefaults,...s.data.value,images:s.data.value.images||{hero:'',categories:{}}};$('heroAr').value=siteSettings.hero?.ar||'';$('heroEn').value=siteSettings.hero?.en||'';$('heroHe').value=siteSettings.hero?.he||'';$('introAr').value=siteSettings.intro?.ar||'';$('introEn').value=siteSettings.intro?.en||'';$('introHe').value=siteSettings.intro?.he||'';$('accentColor').value=siteSettings.design?.accent||settingsDefaults.design.accent;$('secondaryColor').value=siteSettings.design?.secondary||settingsDefaults.design.secondary;$('catVisible').value=String(siteSettings.design?.catVisible!==false);$('defaultTheme').value=siteSettings.design?.theme||'light'}for(const field of storeImageFields){const url=field.key.startsWith('heroSlide')?siteSettings.images?.heroSlides?.[Number(field.key.replace('heroSlide',''))-1]:siteSettings.images?.categories?.[field.key];if(url)setStoreImagePreview(field,url)}await loadStories()}
 async function saveSettings(){siteSettings={...siteSettings,images:siteSettings.images||{hero:'',categories:{}},overrides:siteSettings.overrides||{},hero:{ar:$('heroAr').value,en:$('heroEn').value,he:$('heroHe').value},intro:{ar:$('introAr').value,en:$('introEn').value,he:$('introHe').value},design:{accent:$('accentColor').value,secondary:$('secondaryColor').value,catVisible:$('catVisible').value==='true',theme:$('defaultTheme').value}};const {error}=await client.from('site_settings').upsert({id:'storefront',value:siteSettings,updated_at:new Date().toISOString()});$('settingsMsg').textContent=error?'فشل الحفظ: '+error.message:'تم حفظ الإعدادات ونشرها. حدّثي المتجر لمشاهدة التغييرات.'}
 async function loadStories(){const {data,error}=await client.from('stories').select('*').order('created_at',{ascending:false}).limit(30);if(error){$('storiesList').textContent=error.message;return}const now=Date.now();const rows=(data||[]).filter(x=>x.featured||!x.expires_at||new Date(x.expires_at).getTime()>now);$('storiesList').innerHTML=rows.map(x=>'<article class="product"><img src="'+esc(x.media_url)+'" alt="" style="width:72px;height:90px;object-fit:cover;border-radius:10px"><div><b>'+esc(x.title)+'</b><div class="muted">'+(x.featured?'مميزة':x.expires_at?'تنتهي '+new Date(x.expires_at).toLocaleString('ar'):'بدون انتهاء')+'</div><button class="btn danger" onclick="removeStory(\''+x.id+'\')">حذف</button></div></article>').join('')||'لا توجد قصص منشورة.';if(window.applyAdminLanguage)window.applyAdminLanguage()}
 window.removeStory=async id=>{if(!confirm('حذف القصة؟'))return;const {error}=await client.from('stories').delete().eq('id',id);if(error)alert(error.message);else loadStories()};
