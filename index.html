@@ -1118,11 +1118,13 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 const {data: publicData} = supabaseClient.storage.from('huwayda-media').getPublicUrl(data.path);
                 if (!coverInput.value.trim()) {
                     coverInput.value = publicData.publicUrl;
-                    showToast('تم إنشاء صورة غلاف تلقائياً من أول لقطة بالفيديو.');
+                    if (!coverTargetOverride) showToast('تم إنشاء صورة غلاف تلقائياً من أول لقطة بالفيديو.');
                 }
+                return coverInput.value;
             } catch (error) {
                 console.warn('Automatic reel cover generation failed:', error);
-                if (!coverTargetOverride) showToast('تعذر إنشاء الغلاف تلقائياً. يمكنك رفع صورة غلاف يدوياً.', 'warning');\n                return '';
+                if (!coverTargetOverride) showToast('تعذر إنشاء الغلاف تلقائياً. يمكنك رفع صورة غلاف يدوياً.', 'warning');
+                return '';
             } finally {
                 if (video) {
                     video.pause();
