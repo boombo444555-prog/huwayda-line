@@ -2,8 +2,8 @@
   let draft = [], colorStock = {}, activeColors = {};
   const $ = id => document.getElementById(id);
   const sizesByType = {
-    women: Array.from({length:7}, (_,i)=>String(36+i)),
-    men: Array.from({length:7}, (_,i)=>String(40+i)),
+    women: Array.from({length:6}, (_,i)=>String(36+i)),
+    men: Array.from({length:6}, (_,i)=>String(40+i)),
     kids: Array.from({length:16}, (_,i)=>String(20+i))
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
