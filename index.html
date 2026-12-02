@@ -49,7 +49,60 @@
 
 <style>
 .story-strip{max-width:1280px;margin:0 auto;padding:22px clamp(18px,5vw,65px) 5px;display:flex;gap:16px;overflow-x:auto;scrollbar-width:thin}.story-bubble{flex:0 0 78px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;padding:0}.story-ring{width:70px;height:70px;padding:3px;border-radius:50%;display:block;margin:auto auto 6px;background:linear-gradient(135deg,#ed65aa,#9b78e7)}.story-ring img,.story-ring video{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg)}.story-bubble small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story-viewer{position:fixed;inset:0;z-index:100;background:rgba(10,7,15,.96);display:none;align-items:center;justify-content:center;padding:18px}.story-viewer.open{display:flex}.story-frame{position:relative;width:min(420px,100%);height:min(780px,92vh);background:#17121d;border-radius:20px;overflow:hidden;color:white}.story-frame img,.story-frame video{width:100%;height:100%;object-fit:contain}.story-top{position:absolute;top:0;left:0;right:0;padding:18px 15px;background:linear-gradient(#0009,transparent);z-index:2}.story-title{font-weight:800;font-size:13px}.story-progress{height:3px;background:#ffffff55;margin-bottom:12px}.story-progress span{display:block;height:100%;background:white;width:0}.story-close{position:absolute;top:13px;right:13px;z-index:4;background:#0007;border:0;color:white;border-radius:50%;width:35px;height:35px;font-size:22px}.story-nav{position:absolute;inset:55px 0 0;display:flex;z-index:3}.story-nav button{width:50%;border:0;background:transparent}.story-strip:empty{display:none}
-</style></head>
+</style><style>
+
+/* HUWAYDA LINE — premium fashion editorial refresh */
+:root{color-scheme:light;--bg:#f7f5f0;--surface:rgba(255,255,255,.94);--surface-solid:#fff;--ink:#25231f;--muted:#777168;--line:#e6e1d8;--pink:#b8a18a;--pink2:#806c59;--purple:#9a8c7c;--accent:#806c59;--glow:rgba(91,78,62,.08);--shadow:0 12px 34px rgba(40,34,27,.06);--hero1:#eeeae2;--hero2:#e7e1d7}
+:root[data-theme="dark"]{--bg:#171613;--surface:rgba(35,33,29,.96);--surface-solid:#24221e;--ink:#f3f0e9;--muted:#aaa398;--line:#3a3730;--pink:#9e8872;--pink2:#c1ad96;--purple:#8d8173;--accent:#c1ad96;--glow:rgba(0,0,0,.2);--shadow:0 14px 40px rgba(0,0,0,.22);--hero1:#292720;--hero2:#211f1a}
+body{background:var(--bg)!important;font-family:"Cairo",Arial,sans-serif!important}
+body:before{display:none!important}
+.topline{height:2px;background:#806c59!important}
+.nav{padding:14px clamp(18px,5vw,76px)!important;background:var(--surface)!important;backdrop-filter:blur(12px)!important;border-bottom:1px solid var(--line)!important}
+.brandmark{background:#282521!important;color:#fff!important;border-radius:2px!important;box-shadow:none!important;font-size:0!important;width:40px!important;height:40px!important}
+.brandmark:after{content:"H";font:600 19px Georgia,serif!important;letter-spacing:0}
+.brand strong{font-family:Georgia,serif!important;font-size:17px!important;letter-spacing:2px!important}
+.brand small{letter-spacing:2.4px!important;color:var(--muted)!important}
+.navlinks{gap:28px!important}.navlinks a{font-size:12px!important;letter-spacing:.2px}
+.iconbtn{border-radius:3px!important;background:transparent!important;border-color:var(--line)!important;box-shadow:none!important}
+.hero{background:var(--hero1)!important;min-height:510px!important;padding:85px clamp(22px,9vw,140px)!important;grid-template-columns:1fr!important}
+.hero:before,.hero:after{display:none!important}
+.hero-copy{max-width:760px!important;animation:none!important}
+.eyebrow{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;color:var(--accent)!important;letter-spacing:2px!important;font-size:10px!important}
+.eyebrow i{display:none!important}
+.hero h1{font-family:Georgia,"Cairo",serif!important;font-weight:500!important;font-size:clamp(42px,6vw,76px)!important;line-height:1.25!important;letter-spacing:-1px!important;margin:24px 0 18px!important}
+.gradient-text{background:none!important;color:var(--accent)!important;-webkit-text-fill-color:currentColor!important}
+.hero-copy p{max-width:560px!important;color:var(--muted)!important;font-size:15px!important;line-height:2.1!important}
+.hero-art,.marquee{display:none!important}
+.hero-buttons{gap:10px!important}
+.btn{border-radius:3px!important;padding:14px 24px!important;font-size:12px!important;letter-spacing:.3px!important;box-shadow:none!important}
+.btn:hover{transform:translateY(-1px)!important}
+.btn-primary{background:#282521!important;color:#fff!important}
+.btn-ghost{background:transparent!important;border:1px solid #aaa196!important}
+.hero-note{font-size:11px!important}
+.section{padding-top:68px!important;padding-bottom:68px!important}
+.section-head h2,.promo h2{font-family:Georgia,"Cairo",serif!important;font-weight:500!important;letter-spacing:-.4px!important}
+.kicker{letter-spacing:2.5px!important;color:var(--accent)!important}
+.filters button{border-radius:3px!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.filters button.active{background:#282521!important;color:#fff!important;border-color:#282521!important}
+.category-thumb{display:none!important}
+.shop-tools input,.shop-tools select,.searchbox,.sortbox{border-radius:3px!important;box-shadow:none!important}
+.products{gap:22px!important}
+.product-card,.product,.glass-panel,.cart-panel,.contact a,.promo-inner{border-radius:5px!important;box-shadow:none!important}
+.product-card{border:1px solid var(--line)!important;background:var(--surface-solid)!important}
+.promo{background:#e9e4da!important;color:#282521!important}
+.promo p{color:#625c53!important}
+.promo .btn{background:#282521!important;color:white!important}
+.story-strip{padding-top:26px!important}
+.story-ring{background:#a89986!important;padding:2px!important}
+.story-bubble small{font-size:11px!important;letter-spacing:.2px}
+.story-frame{border-radius:5px!important}
+.footer{background:#24211e!important;color:#f5f1e9!important}
+.footer p{color:#c2baad!important}
+.companion-bubble,.cat-menu{border-radius:5px!important;box-shadow:0 8px 30px rgba(0,0,0,.12)!important}
+@media(max-width:760px){.hero{min-height:440px!important;padding:64px 22px!important}.hero h1{font-size:42px!important}.navlinks{gap:12px!important}.section{padding-top:48px!important;padding-bottom:48px!important}}
+
+</style>
+</head>
 <body>
 <div class="topline"></div>
 <header class="nav">
