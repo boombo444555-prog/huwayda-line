@@ -42,7 +42,35 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 .image-preview.wide{height:180px;object-fit:cover}
 @media(max-width:760px){.image-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.image-manager-grid{grid-template-columns:1fr}}
-</style></head><body>
+</style>
+<style id="huwayda-admin-ignite">
+:root{color-scheme:dark;--admin-bg:#0b0d12;--admin-panel:#151821;--admin-line:rgba(255,255,255,.11);--admin-text:#f7f7f8;--admin-muted:#a6a9b3;--admin-accent:#ff5a3d}
+html,body{background:var(--admin-bg)!important;color:var(--admin-text)!important}
+body{font-family:"Cairo",Arial,sans-serif!important}
+header{background:linear-gradient(110deg,#171318,#10131a 65%,#21150f)!important;color:#fff!important;border-bottom:1px solid var(--admin-line)!important}
+header h1{color:#fff!important;letter-spacing:2px!important;font-weight:900!important}
+header a{color:#ff9a76!important}
+main{max-width:1320px!important}
+.panel{background:var(--admin-panel)!important;color:var(--admin-text)!important;border:1px solid var(--admin-line)!important;border-radius:15px!important;box-shadow:0 15px 38px rgba(0,0,0,.20)!important}
+h2,h3{color:var(--admin-text)!important}
+label{color:#e5e6ea!important}
+.muted{color:var(--admin-muted)!important}
+input,textarea,select{background:#0e1118!important;color:var(--admin-text)!important;border:1px solid #303541!important;border-radius:9px!important}
+input:focus,textarea:focus,select:focus{outline:0!important;border-color:#ff674b!important;box-shadow:0 0 0 3px rgba(255,90,61,.13)!important}
+.btn{background:linear-gradient(110deg,#ef3732,#ff821d)!important;color:#fff!important;border:0!important;border-radius:9px!important;box-shadow:0 7px 18px rgba(255,73,38,.15)!important}
+.btn.secondary{background:#272c36!important;color:#f2f3f5!important;box-shadow:none!important}
+.btn.danger{background:#a52f32!important}
+.product,.image-field{background:#10141c!important;border:1px solid #303541!important;border-radius:11px!important;color:var(--admin-text)!important}
+.product img,.image-preview{background:#1d222c!important;border-color:#303541!important}
+.category-choices button{background:#10141c!important;color:#e7e8ec!important;border:1px solid #303541!important;border-radius:9px!important}
+.category-choices button.active{background:rgba(255,85,55,.13)!important;border:1px solid #ff674b!important;color:#ff9876!important;box-shadow:0 5px 16px rgba(255,73,38,.10)!important}
+#message,#settingsMsg,#imagesMsg,#storiesMsg{color:#ff9876!important}
+#adminLanguage{background:#10141c!important;color:#fff!important;border-color:#303541!important}
+#dashboard .panel h2{border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:12px}
+@media(max-width:700px){header{padding:17px 15px!important}main{padding:0 12px!important}.panel{padding:17px!important}.category-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+</head><body>
 <header><div><h1>HUWAYDA LINE ♡</h1><div id="adminSubtitle">لوحة إدارة المتجر</div></div><div><select id="adminLanguage" aria-label="Language" style="padding:9px;border:1px solid #e7cddd;border-radius:10px;background:white;font:inherit"><option value="ar">العربية</option><option value="he">עברית</option><option value="en">English</option></select><a href="./" style="color:#a33e76">عرض المتجر</a> <button id="logout" class="btn secondary hidden">تسجيل خروج</button></div></header>
 <main>
 <section id="login" class="panel"><h2>دخول الإدارة</h2><p class="muted">هذه الصفحة مخصصة لحساب الإدارة الوحيد.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" class="btn">دخول</button></section>
