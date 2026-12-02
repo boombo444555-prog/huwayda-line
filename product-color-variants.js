@@ -17,7 +17,7 @@
   }
   async function uploadFiles(input) {
     const files=Array.from(input.files||[]);if(!files.length)return;
-    if(!window.supabaseClient)return showToast('تعذر الاتصال بخدمة التخزين.','error');
+    if(typeof supabaseClient==='undefined')return showToast('تعذر الاتصال بخدمة التخزين.','error');
     const {data:sessionData}=await supabaseClient.auth.getSession();
     if(!sessionData.session){showToast('سجّل دخول حساب الإدارة من تبويب الصور والريلز أولاً.','error');input.value='';return}
     for(const file of files){
@@ -47,7 +47,7 @@
     window.editProduct=function(id){edit.call(this,id);const p=appState.products.find(x=>x.id===id);draft=(p&&p.colorVariants||[]).flatMap(v=>(v.images||[]).map((url,i)=>({url,color:v.color,cover:url===v.thumbnail||(!v.thumbnail&&i===0)})));renderDraft()};
     window.resetProductForm=function(){reset.call(this);draft=[];renderDraft()};
     window.openProductModal=function(id){open.call(this,id);const p=appState.products.find(x=>x.id===id),vs=p&&p.colorVariants;if(!vs||!vs.length)return;const size=$('modal-size-options');if(!size)return;const box=document.createElement('div');box.id='product-color-picker';box.className='mb-5';box.innerHTML='<p class="text-xs font-bold text-gray-300 mb-2">اختر اللون:</p><div class="flex flex-wrap gap-3">'+vs.map(v=>'<button type="button" data-color="'+esc(v.color)+'" class="flex flex-col items-center gap-1 text-[11px] font-bold"><img src="'+esc(v.thumbnail||v.images[0])+'" class="w-14 h-14 rounded-xl object-cover border-2 border-dark-600"><span>'+esc(v.color)+'</span></button>').join('')+'</div><div id="product-color-gallery" class="flex gap-3 overflow-x-auto mt-3"></div>';size.parentElement.parentElement.insertBefore(box,size.parentElement);box.querySelectorAll('[data-color]').forEach(btn=>btn.addEventListener('click',()=>window.selectProductColorVariant(id,btn.dataset.color)));const initial=vs.find(v=>v.color===(activeColors[id]||vs[0].color))||vs[0];activeColors[id]=initial.color;paintVariant(id,initial)};
-    window.addToCart=function(id){const p=appState.products.find(x=>x.id===id);if(!p)return;const color=activeColors[id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'',size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard',v=(p.colorVariants||[]).find(x=>x.color===color),image=v&&(v.thumbnail||v.images[0])||p.image,found=cart.find(x=>x.productId===id&&x.size===size&&(x.color||'')===color);if(found)found.qty++;else cart.push({productId:id,sku:p.sku,title:p.title,price:p.price,image,size,color,qty:1});saveCart();showToast('تمت إضافة "'+p.title+'"'+(color?' - '+color:'')+' إلى السلة')};
+    window.addToCart=function(id){const p=appState.products.find(x=>x.id===id);if(!p)return;const color=activeColors[id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'',size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard',v=(p.colorVariants||[]).find(x=>x.color===color),image=v&&(v.thumbnail||v.images[0])||p.image,found=cart.find(x=>x.productId===id&&x.size===size&&(x.color||'')===color);if(found)found.qty++;else cart.push({productId:id,sku:p.sku,title:p.title+(color?' - '+color:''),price:p.price,image,size,color,qty:1});saveCart();showToast('تمت إضافة "'+p.title+'"'+(color?' - '+color:'')+' إلى السلة')};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
