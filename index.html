@@ -1944,10 +1944,17 @@
         }
 
         // Hero & Reels Management
+        function switchAdminThemeEditor(theme) {
+            adminThemeTarget = theme === 'cute' ? 'cute' : 'fire';
+            renderAdminHeroAndReels();
+        }
+
         function renderAdminHeroAndReels() {
-            document.getElementById('admin-hero-title').value = appState.hero.title;
-            document.getElementById('admin-hero-subtitle').value = appState.hero.subtitle;
-            const heroImages = appState.hero.images || [appState.hero.bgImage];
+            const hero = getThemeHero(adminThemeTarget);
+            document.getElementById('admin-theme-editor').value = adminThemeTarget;
+            document.getElementById('admin-hero-title').value = hero.title;
+            document.getElementById('admin-hero-subtitle').value = hero.subtitle;
+            const heroImages = hero.images || [hero.bgImage];
             for (let n = 1; n <= 5; n++) {
                 const url = heroImages[n - 1] || '';
                 document.getElementById(`admin-hero-image-${n}`).value = url;
@@ -1990,18 +1997,20 @@
 
         function saveHeroSettings(e) {
             e.preventDefault();
-            appState.hero.title = document.getElementById('admin-hero-title').value;
-            appState.hero.subtitle = document.getElementById('admin-hero-subtitle').value;
-            appState.hero.images = Array.from({length: 5}, (_, i) =>
+            const hero = getThemeHero(adminThemeTarget);
+            hero.title = document.getElementById('admin-hero-title').value;
+            hero.subtitle = document.getElementById('admin-hero-subtitle').value;
+            hero.images = Array.from({length: 5}, (_, i) =>
                 document.getElementById(`admin-hero-image-${i + 1}`).value.trim()
             ).filter(Boolean);
-            if (!appState.hero.images.length) {
+            if (!hero.images.length) {
                 showToast('ارفع صورة واحدة على الأقل للواجهة الرئيسية.', 'error');
                 return;
             }
-            appState.hero.bgImage = appState.hero.images[0];
+            hero.bgImage = hero.images[0];
+            if (adminThemeTarget === 'fire') appState.hero = JSON.parse(JSON.stringify(hero));
             saveState();
-            showToast('تم حفظ صور الواجهة. ستتبدل تلقائياً كل 5 ثوانٍ.');
+            showToast('تم حفظ إعدادات وصور الثيم المحدد بشكل مستقل.');
         }
 
         function addShoppableReel(e) {
@@ -2154,6 +2163,14 @@
                     appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
                         ? appState.hero.images.slice(0, 5)
                         : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
+                    appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
+                    appState.themes.fire = appState.themes.fire || {hero:JSON.parse(JSON.stringify(appState.hero))};
+                    appState.themes.cute = appState.themes.cute || {hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))};
+                    appState.themes.fire.hero = appState.themes.fire.hero || JSON.parse(JSON.stringify(appState.hero));
+                    appState.themes.cute.hero = appState.themes.cute.hero || JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT));
+                    appState.products.forEach(p => { if (!p.theme) p.theme = 'both'; });
+                    appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
+                    appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
                     localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
                 }
             }
