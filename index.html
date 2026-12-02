@@ -929,9 +929,18 @@
         let searchQuery = '';
         let selectedProductSizes = {}; // Tracks selected size per product card
 
-        function saveState() {
+        async function saveState() {
             localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
             renderAll();
+            if (!supabaseClient) return;
+            const {data: sessionData} = await supabaseClient.auth.getSession();
+            if (!sessionData.session) return;
+            const {error} = await supabaseClient.from('storefront_state').upsert({
+                id: 'main',
+                state: appState,
+                updated_at: new Date().toISOString()
+            });
+            if (error) showToast('تم الحفظ على هذا الجهاز فقط؛ تعذّر مزامنة المتجر: ' + error.message, 'error');
         }
 
         function saveCart() {
@@ -2097,9 +2106,25 @@
         }
 
         // --- 9. INITIALIZE APP ---
-        window.addEventListener('DOMContentLoaded', () => {
+        async function initializeStorefront() {
+            if (supabaseClient) {
+                const {data, error} = await supabaseClient
+                    .from('storefront_state')
+                    .select('state')
+                    .eq('id', 'main')
+                    .maybeSingle();
+                if (!error && data?.state) {
+                    appState = data.state;
+                    appState.hero = appState.hero || JSON.parse(JSON.stringify(DEFAULT_STATE.hero));
+                    appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
+                        ? appState.hero.images.slice(0, 5)
+                        : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
+                    localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
+                }
+            }
             renderAll();
-        });
+        }
+        window.addEventListener('DOMContentLoaded', initializeStorefront);
     </script>
 </body>
 </html>
