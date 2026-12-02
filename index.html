@@ -118,6 +118,7 @@ body.cute-theme [class~="text-white"]{color:#3b1c32!important}
 body.cute-theme [class~="text-gray-300"],body.cute-theme [class~="text-gray-400"],body.cute-theme [class~="text-gray-500"]{color:#835873!important}
 body.cute-theme .text-fire-gradient{background-image:linear-gradient(45deg,#ec4899,#f9a8d4)!important}
 body.cute-theme .bg-fire-gradient{background-image:linear-gradient(45deg,#ec4899,#f9a8d4)!important}
+body.cute-theme .bg-fire-gradient.text-white{color:#fff!important}
 body.cute-theme [class*="text-fire-red"],body.cute-theme [class*="text-fire-orange"]{color:#ec4899!important}
 body.cute-theme [class*="border-fire-red"],body.cute-theme [class*="border-fire-orange"]{border-color:#f9a8d4!important}
 body.cute-theme header{background:rgba(255,245,248,.95)!important;border-color:#fbcfe8!important}
@@ -2263,14 +2264,6 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
                     appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
 
-                    appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
-                    appState.themes.fire = appState.themes.fire || {hero:JSON.parse(JSON.stringify(appState.hero))};
-                    appState.themes.cute = appState.themes.cute || {hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))};
-                    appState.themes.fire.hero = appState.themes.fire.hero || JSON.parse(JSON.stringify(appState.hero));
-                    appState.themes.cute.hero = appState.themes.cute.hero || JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT));
-                    appState.products.forEach(p => { if (!p.theme) p.theme = 'both'; });
-                    appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
-                    appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
                     localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
                 }
             }
