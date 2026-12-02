@@ -29,7 +29,6 @@ drop policy if exists "Public can upload customer review media" on storage.objec
 create policy "Public can upload customer review media" on storage.objects for insert to anon, authenticated
   with check (bucket_id='customer-reviews' and (storage.foldername(name))[1]='reviews');
 drop policy if exists "Public can view customer review media" on storage.objects;
-create policy "Public can view customer review media" on storage.objects for select to anon, authenticated using (bucket_id='customer-reviews');
 drop policy if exists "Authenticated admins can delete customer review media" on storage.objects;
 create policy "Authenticated admins can delete customer review media" on storage.objects for delete to authenticated using (bucket_id='customer-reviews');
 insert into public.reviews (product_id,author,rating,comment,status,created_at)
