@@ -10,7 +10,7 @@
 - كل commit جديد على main سيؤدي إلى نشر تلقائي.
 
 ## تنبيه
-إرسال الطلب حالياً يفتح واتساب برسالة جاهزة؛ الطلبات لا تُخزّن في قاعدة البيانات ولا يوجد مخزون محجوز تلقائياً. قاعدة بيانات المنتجات وإدارة المتجر والقصص تعتمد على إعداد Supabase أدناه. لا تضع مفاتيح سرية داخل ملفات الواجهة.
+بعد تشغيل `supabase/inventory-orders.sql` تُسجّل الطلبات في Supabase بحالة انتظار، ثم يُفتح واتساب برسالة جاهزة للمتجر. لا يُخصم المخزون إلا عند تأكيد استلام الطلب من لوحة الإدارة. لا تضع مفاتيح سرية داخل ملفات الواجهة.
 
 
 ## Product admin setup (one administrator)
@@ -32,3 +32,8 @@ After the original product setup above, run `supabase/editor.sql` once in the Su
 Open `/admin.html` after the migration. The editor supports saving multilingual hero text and intro copy, theme colors, the companion-cat visibility, a click-to-edit storefront preview, and story uploads (image/video) with expiry or featured/no-expiry status. Published stories and settings are loaded by the storefront from Supabase. Story uploads are limited to 35 MB in the admin interface; the bucket allows up to 35 MiB.
 
 The visual preview currently supports click-to-edit for selected text elements. Drag-and-drop section ordering, arbitrary image replacement for every section, and full version history are not included in this implementation yet.
+
+## Customer product reviews
+
+Run `supabase/reviews.sql` after `schema.sql`. Customers can submit a rating and comment without signing in; submissions stay pending until the single administrator approves or deletes them in `/admin.html`.
+

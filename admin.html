@@ -42,14 +42,42 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 .image-preview.wide{height:180px;object-fit:cover}
 @media(max-width:760px){.image-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.image-manager-grid{grid-template-columns:1fr}}
-</style></head><body>
+</style>
+<style id="huwayda-admin-ignite">
+:root{color-scheme:dark;--admin-bg:#0b0d12;--admin-panel:#151821;--admin-line:rgba(255,255,255,.11);--admin-text:#f7f7f8;--admin-muted:#a6a9b3;--admin-accent:#ff5a3d}
+html,body{background:var(--admin-bg)!important;color:var(--admin-text)!important}
+body{font-family:"Cairo",Arial,sans-serif!important}
+header{background:linear-gradient(110deg,#171318,#10131a 65%,#21150f)!important;color:#fff!important;border-bottom:1px solid var(--admin-line)!important}
+header h1{color:#fff!important;letter-spacing:2px!important;font-weight:900!important}
+header a{color:#ff9a76!important}
+main{max-width:1320px!important}
+.panel{background:var(--admin-panel)!important;color:var(--admin-text)!important;border:1px solid var(--admin-line)!important;border-radius:15px!important;box-shadow:0 15px 38px rgba(0,0,0,.20)!important}
+h2,h3{color:var(--admin-text)!important}
+label{color:#e5e6ea!important}
+.muted{color:var(--admin-muted)!important}
+input,textarea,select{background:#0e1118!important;color:var(--admin-text)!important;border:1px solid #303541!important;border-radius:9px!important}
+input:focus,textarea:focus,select:focus{outline:0!important;border-color:#ff674b!important;box-shadow:0 0 0 3px rgba(255,90,61,.13)!important}
+.btn{background:linear-gradient(110deg,#ef3732,#ff821d)!important;color:#fff!important;border:0!important;border-radius:9px!important;box-shadow:0 7px 18px rgba(255,73,38,.15)!important}
+.btn.secondary{background:#272c36!important;color:#f2f3f5!important;box-shadow:none!important}
+.btn.danger{background:#a52f32!important}
+.product,.image-field{background:#10141c!important;border:1px solid #303541!important;border-radius:11px!important;color:var(--admin-text)!important}
+.product img,.image-preview{background:#1d222c!important;border-color:#303541!important}
+.category-choices button{background:#10141c!important;color:#e7e8ec!important;border:1px solid #303541!important;border-radius:9px!important}
+.category-choices button.active{background:rgba(255,85,55,.13)!important;border:1px solid #ff674b!important;color:#ff9876!important;box-shadow:0 5px 16px rgba(255,73,38,.10)!important}
+#message,#settingsMsg,#imagesMsg,#storiesMsg{color:#ff9876!important}
+#adminLanguage{background:#10141c!important;color:#fff!important;border-color:#303541!important}
+#dashboard .panel h2{border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:12px}
+@media(max-width:700px){header{padding:17px 15px!important}main{padding:0 12px!important}.panel{padding:17px!important}.category-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
+</head><body>
 <header><div><h1>HUWAYDA LINE ♡</h1><div id="adminSubtitle">لوحة إدارة المتجر</div></div><div><select id="adminLanguage" aria-label="Language" style="padding:9px;border:1px solid #e7cddd;border-radius:10px;background:white;font:inherit"><option value="ar">العربية</option><option value="he">עברית</option><option value="en">English</option></select><a href="./" style="color:#a33e76">عرض المتجر</a> <button id="logout" class="btn secondary hidden">تسجيل خروج</button></div></header>
 <main>
 <section id="login" class="panel"><h2>دخول الإدارة</h2><p class="muted">هذه الصفحة مخصصة لحساب الإدارة الوحيد.</p><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" class="btn">دخول</button></section>
 <section id="dashboard" class="hidden">
 <div class="panel"><h2 id="formTitle">إضافة منتج جديد</h2><form id="productForm">
 <input id="productId" type="hidden"><div class="grid"><div><label>رقم القطعة (تلقائي)</label><input id="code" required readonly placeholder="SH-000001"></div><div><label>اسم القطعة (عربي)</label><input id="name" required></div><div><label>اسم القطعة (עברית)</label><input id="nameHe" required></div><div><label>اسم القطعة (English)</label><input id="nameEn" required></div><div><label>السعر (₪)</label><input id="price" type="number" min="0" step="0.01" required></div><div style="grid-column:1/-1"><label>اختاري نوع القطعة (اختيار واحد)</label><div id="categoryChoices" class="category-choices"><button type="button" data-value="sport">🏃 ملابس سبور</button><button type="button" data-value="casual">👚 ملابس</button><button type="button" data-value="shoes">👟 أحذية</button><button type="button" data-value="boots">🥾 بوت</button><button type="button" data-value="lingerie">🎀 لانجري</button><button type="button" data-value="dress">👗 فساتين</button><button type="button" data-value="swim">🩱 سباحة</button><button type="button" data-value="tools">🏋️ أدوات رياضية</button><button type="button" data-value="used">♻️ مستعمل</button></div><select id="category" style="display:none"><option value="sport">ملابس رياضية</option><option value="shoes">أحذية</option><option value="boots">بوت</option><option value="tools">أدوات رياضية</option><option value="casual">Casual Wear</option><option value="dress">Dresses</option><option value="used">Pre-Loved</option><option value="swim">Swimwear / ملابس سباحة</option><option value="lingerie">Lingerie / ملابس داخلية</option></select></div><div style="grid-column:1/-1"><label>المقاسات والمخزون (اختاري المقاسات وحددي كمية كل مقاس)</label><div id="variantEditor" class="grid"></div><label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input id="trackInventory" type="checkbox" checked style="width:auto;margin:0"> تفعيل متابعة المخزون وخصم الكمية عند تأكيد الاستلام</label></div><div><label>الألوان</label><input id="colors" placeholder="أسود، وردي"></div></div><label>الوصف (عربي)</label><textarea id="description" rows="3"></textarea><label>الوصف (עברית)</label><textarea id="descriptionHe" rows="2"></textarea><label>الوصف (English)</label><textarea id="descriptionEn" rows="2"></textarea><label>صورة المنتج</label><input id="photo" type="file" accept="image/png,image/jpeg,image/webp"><img id="productPhotoPreview" class="image-preview" alt="معاينة صورة المنتج"><div id="currentImage" class="muted"></div><label><input id="active" type="checkbox" checked style="width:auto;margin-left:8px">عرض المنتج في المتجر</label><p><button class="btn" type="submit">حفظ المنتج</button> <button class="btn secondary" type="button" id="reset">تفريغ الحقول</button></p></form><div id="message"></div></div>
-<div class="panel"><h2>المنتجات الحالية</h2><div id="products" class="grid">جاري التحميل...</div></div>
+<div class="panel"><h2>المنتجات الحالية</h2><div id="products" class="grid">جاري التحميل...</div></div><div class="panel" id="reviewsPanel"><h2>تقييمات العملاء</h2><p class="muted">التقييمات الجديدة تنتظر موافقتك قبل ظهورها في المتجر.</p><div id="reviewsList" class="grid">جاري تحميل التقييمات...</div></div>
 <div class="panel" id="salesPanel"><h2>الإحصائيات والمبيعات</h2><p class="muted">تُحتسب المبيعات والقطع فقط بعد تأكيد استلام الطلب.</p><div id="salesStats" class="grid">جاري تحميل الإحصائيات...</div><h3>المبيعات حسب القسم</h3><div id="categoryStats" class="grid"></div><h3>الطلبات</h3><div id="ordersList" class="grid">جاري تحميل الطلبات...</div></div>
 
 <div class="panel" id="editorPanel"><h2>محرر واجهة المتجر</h2><p class="muted">عدّلي النصوص الأساسية من المعاينة المباشرة، واحفظيها كإعدادات منشورة.</p><div class="grid"><div><label>عنوان الواجهة بالعربي</label><input id="heroAr" placeholder="كل قطعة إلها حكاية…"></div><div><label>العنوان بالإنجليزي</label><input id="heroEn" placeholder="Every piece has a story"></div><div><label>العنوان بالعبرية</label><input id="heroHe" placeholder="לכל פריט יש סיפור"></div><div><label>النص التعريفي بالعربي</label><textarea id="introAr" rows="2"></textarea></div><div><label>النص التعريفي بالإنجليزي</label><textarea id="introEn" rows="2"></textarea></div><div><label>النص التعريفي بالعبرية</label><textarea id="introHe" rows="2"></textarea></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="saveSettings">حفظ ونشر الإعدادات</button><button class="btn secondary" id="previewStore">معاينة المتجر</button></div><div id="settingsMsg" class="muted"></div><p class="muted">المعاينة المباشرة: اضغطي على عنوان أو نص داخل المعاينة لتعديله.</p><iframe id="visualPreview" title="معاينة المتجر المباشرة" loading="lazy" style="display:none;width:100%;height:650px;border:1px solid #ead5e3;border-radius:16px;background:white"></iframe></div>
@@ -59,7 +87,7 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 <div class="image-field"><label>بانر الواجهة 3 · عريض 16:9</label><input id="heroSlide3File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide3Preview" class="image-preview wide" alt="معاينة البانر الثالث"></div>
 <div class="image-field"><label>بانر الواجهة 4 · عريض 16:9</label><input id="heroSlide4File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide4Preview" class="image-preview wide" alt="معاينة البانر الرابع"></div>
 <div class="image-field"><label>بانر الواجهة 5 · عريض 16:9</label><input id="heroSlide5File" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroSlide5Preview" class="image-preview wide" alt="معاينة البانر الخامس"></div>
-<div class="image-field"><label>أحذية · 800 × 1000</label><input id="categoryShoesFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryShoesPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>أحذية · 800 × 1000</label><input id="categoryShoesFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryShoesPreview" class="image-preview" alt="معاينة"></div><div class="image-field"><label>بوت · 800 × 1000</label><input id="categoryBootsFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryBootsPreview" class="image-preview" alt="معاينة"></div>
 <div class="image-field"><label>أدوات رياضية · 800 × 1000</label><input id="categoryToolsFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryToolsPreview" class="image-preview" alt="معاينة"></div>
 <div class="image-field"><label>ملابس رياضية · 800 × 1000</label><input id="categorySportFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categorySportPreview" class="image-preview" alt="معاينة"></div>
 <div class="image-field"><label>كاجوال · 800 × 1000</label><input id="categoryCasualFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryCasualPreview" class="image-preview" alt="معاينة"></div>
@@ -164,6 +192,7 @@ const storeImageFields=[
  {key:"heroSlide5",input:"heroSlide5File",preview:"heroSlide5Preview"},
  {key:"sport",input:"categorySportFile",preview:"categorySportPreview"},
  {key:"shoes",input:"categoryShoesFile",preview:"categoryShoesPreview"},
+ {key:"boots",input:"categoryBootsFile",preview:"categoryBootsPreview"},
  {key:"tools",input:"categoryToolsFile",preview:"categoryToolsPreview"},
  {key:"casual",input:"categoryCasualFile",preview:"categoryCasualPreview"},
  {key:"dress",input:"categoryDressFile",preview:"categoryDressPreview"},
@@ -207,6 +236,45 @@ window.removeStory=async id=>{if(!confirm('حذف القصة؟'))return;const {e
 $('saveSettings').onclick=saveSettings;$('saveDesign').onclick=saveSettings;$('previewStore').onclick=()=>{const frame=$('visualPreview');frame.style.display=frame.style.display==='none'?'block':'none';if(frame.dataset.ready==='1')return;frame.onload=()=>{frame.dataset.ready='1';try{const doc=frame.contentDocument;doc.querySelectorAll('.hero h1,.hero-copy p,.section h2,.section-sub,.promo h2,.promo p').forEach((el,i)=>{el.style.cursor='pointer';el.title='اضغطي للتعديل';el.dataset.hlEditorKey=el.tagName.toLowerCase()+'-'+i;el.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const key=el.dataset.hlEditorKey;const value=prompt('عدّلي النص:',el.innerText);if(value!==null){el.innerText=value;siteSettings.overrides=siteSettings.overrides||{};siteSettings.overrides[key]=value;$('settingsMsg').textContent='تم تعديل المعاينة. اضغطي حفظ ونشر الإعدادات لتثبيت التغيير.'}})})}catch(e){$('settingsMsg').textContent='تعذّر تفعيل التعديل داخل المعاينة.'}};if(!frame.src.includes('preview='))frame.src='./?preview='+Date.now()};
 $('storyForm').onsubmit=async e=>{e.preventDefault();const file=$('storyFile').files[0];if(!file)return;if(file.size>35*1024*1024){$('storiesMsg').textContent='الحد الأقصى 35MB.';return}const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const up=await client.storage.from('story-media').upload(path,file,{contentType:file.type,upsert:false});if(up.error){$('storiesMsg').textContent='فشل الرفع: '+up.error.message;return}const url=client.storage.from('story-media').getPublicUrl(path).data.publicUrl;const hours=Number($('storyDuration').value),featured=$('storyFeatured').checked;const {error}=await client.from('stories').insert({title:$('storyTitle').value.trim(),media_url:url,media_type:file.type.startsWith('video/')?'video':'image',featured,expires_at:featured||hours===0?null:new Date(Date.now()+hours*3600000).toISOString(),active:true});$('storiesMsg').textContent=error?'فشل نشر القصة: '+error.message:'تم نشر القصة بنجاح.';if(!error){$('storyForm').reset();loadStories()}};
 
+</script>
+
+<script id="huwayda-admin-reviews">
+(function(){
+ const dashboard=document.getElementById("dashboard"),list=document.getElementById("reviewsList");
+ if(!dashboard||!list||!client)return;
+ const escReview=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function loadCustomerReviews(){
+  if(dashboard.classList.contains("hidden"))return;
+  list.textContent="جاري تحميل التقييمات...";
+  const [reviewsResult,productsResult]=await Promise.all([
+   client.from("reviews").select("*").order("created_at",{ascending:false}).limit(100),
+   client.from("products").select("id,name,code")
+  ]);
+  if(reviewsResult.error){list.textContent="تعذر تحميل التقييمات. تأكدي من تشغيل supabase/reviews.sql. "+reviewsResult.error.message;return}
+  const products=new Map((productsResult.data||[]).map(p=>[String(p.id),p]));
+  const rows=reviewsResult.data||[];
+  if(!rows.length){list.textContent="لا توجد تقييمات حتى الآن.";return}
+  list.innerHTML=rows.map(r=>{
+   const p=products.get(String(r.product_id));
+   const pending=r.status==="pending";
+   return '<article class="image-field"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>'+escReview(r.author)+'</b><strong style="color:#ffb33e">'+("★".repeat(Number(r.rating)||0))+("☆".repeat(5-(Number(r.rating)||0)))+'</strong></div><p style="line-height:1.8;margin:8px 0">'+escReview(r.comment)+'</p><div class="muted">'+escReview(p?.name||"منتج محذوف")+' · '+new Date(r.created_at).toLocaleString("ar")+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><b style="color:'+(pending?'#ffb35b':'#65c994')+'">'+(pending?'بانتظار الموافقة':'منشور')+'</b>'+(pending?'<button class="btn secondary" onclick="approveCustomerReview(\''+r.id+'\')">موافقة ونشر</button>':'')+'<button class="btn danger" onclick="deleteCustomerReview(\''+r.id+'\')">حذف</button></div></article>';
+  }).join("");
+ }
+ window.approveCustomerReview=async id=>{
+  const {error}=await client.from("reviews").update({status:"approved"}).eq("id",id);
+  if(error){alert("تعذر نشر التقييم: "+error.message);return}
+  loadCustomerReviews();
+ };
+ window.deleteCustomerReview=async id=>{
+  if(!confirm("حذف هذا التقييم؟"))return;
+  const {error}=await client.from("reviews").delete().eq("id",id);
+  if(error){alert("تعذر حذف التقييم: "+error.message);return}
+  loadCustomerReviews();
+ };
+ const observer=new MutationObserver(()=>{if(!dashboard.classList.contains("hidden"))loadCustomerReviews()});
+ observer.observe(dashboard,{attributes:true,attributeFilter:["class"]});
+ if(!dashboard.classList.contains("hidden"))loadCustomerReviews();
+})();
 </script>
 </body></html>))).filter(Boolean).map(m=>Number(m[1]));return prefix+'-'+String(Math.max(0,...nums)+1).padStart(4,'0')}
 function paintCategoryChoices(){document.querySelectorAll('#categoryChoices button').forEach(b=>b.classList.toggle('active',b.dataset.value===$('category').value))}

@@ -243,7 +243,204 @@ body.cart-open .cart-backdrop{display:block}
  .info{padding:12px!important}
 }
 
-</style></head>
+</style>
+<style id="huwayda-ignite-redesign">
+/* HUWAYDA LINE — IGNITE-inspired storefront system */
+:root{
+ color-scheme:dark;
+ --bg:#0b0d12;--surface:rgba(22,25,33,.96);--surface-solid:#151821;
+ --ink:#f7f7f8;--muted:#a6a9b3;--line:rgba(255,255,255,.105);
+ --pink:#ff674b;--pink2:#f04435;--purple:#ff8a24;--accent:#ff5a3d;
+ --glow:rgba(255,83,51,.20);--shadow:0 22px 65px rgba(0,0,0,.38);
+ --hero1:#211719;--hero2:#12151d
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;--bg:#0b0d12;--surface:rgba(22,25,33,.96);--surface-solid:#151821;
+ --ink:#f7f7f8;--muted:#a6a9b3;--line:rgba(255,255,255,.105);
+ --pink:#ff674b;--pink2:#f04435;--purple:#ff8a24;--accent:#ff5a3d;
+ --glow:rgba(255,83,51,.20);--shadow:0 22px 65px rgba(0,0,0,.38);
+ --hero1:#211719;--hero2:#12151d
+}
+:root[data-theme="light"]{
+ color-scheme:light;--bg:#f4f3f0;--surface:rgba(255,255,255,.94);--surface-solid:#fff;
+ --ink:#191b20;--muted:#737780;--line:rgba(27,31,39,.12);
+ --pink:#f06a50;--pink2:#e94335;--purple:#f28b34;--accent:#e94b39;
+ --glow:rgba(235,75,54,.13);--shadow:0 18px 48px rgba(33,35,41,.09);
+ --hero1:#f0e9e4;--hero2:#e8e8e6
+}
+html{scroll-padding-top:84px}
+body{background:var(--bg)!important;color:var(--ink)!important}
+body:before{background:radial-gradient(ellipse at 8% 12%,var(--glow),transparent 34%),radial-gradient(ellipse at 92% 72%,rgba(255,138,36,.07),transparent 32%)!important}
+.topline{background:linear-gradient(90deg,#f04435,#ff8a24,#ffb15c)!important}
+.nav{background:rgba(11,13,18,.91)!important;border-bottom:1px solid rgba(255,255,255,.10)!important;padding-top:11px!important;padding-bottom:11px!important}
+:root[data-theme="light"] .nav{background:rgba(255,255,255,.94)!important;border-bottom-color:var(--line)!important}
+.brandmark{background:linear-gradient(140deg,#f04435,#ff8a24)!important;border-radius:13px!important}
+.brand strong{letter-spacing:1.7px!important;font-weight:900!important}
+.iconbtn{background:var(--surface-solid)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px!important}
+.count{background:linear-gradient(135deg,#f04435,#ff8a24)!important}
+.hero{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)!important;
+ align-items:center!important;gap:clamp(24px,5vw,72px)!important;
+ min-height:0!important;padding:clamp(44px,6vw,82px) clamp(20px,6vw,88px)!important;
+ background:linear-gradient(118deg,#171318,#10131a 64%,#21150f)!important;
+ overflow:hidden!important
+}
+:root[data-theme="light"] .hero{background:linear-gradient(118deg,#eeeae4,#e6e7e8)!important}
+.hero:before,.hero:after{display:block!important}
+.hero:before{background:radial-gradient(circle,rgba(255,90,61,.20),transparent 68%)!important}
+.hero:after{border-color:rgba(255,138,36,.20)!important}
+.hero-copy{width:100%!important;max-width:620px!important;margin:0!important;padding:0!important;text-align:start!important}
+.hero h1{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:clamp(35px,5.2vw,68px)!important;line-height:1.25!important;letter-spacing:-1.5px!important;font-weight:900!important;margin:18px 0 14px!important}
+.hero-copy>p{max-width:540px!important;margin:0 0 24px!important;color:var(--muted)!important;font-size:clamp(13px,1.4vw,16px)!important;line-height:2!important}
+.gradient-text{background:linear-gradient(90deg,#ff493a,#ff9a32)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.eyebrow{border:1px solid rgba(255,91,55,.32)!important;background:rgba(255,85,55,.08)!important;color:#ff8b65!important}
+.hero-buttons,.hero-note{justify-content:flex-start!important}
+.btn{border-radius:11px!important;font-weight:900!important}
+.btn-primary,.addbtn{background:linear-gradient(110deg,#ef3732,#ff821d)!important;box-shadow:0 10px 26px rgba(255,73,38,.20)!important}
+.btn-ghost{border:1px solid var(--line)!important;color:var(--ink)!important;background:var(--surface)!important}
+.hero-banners{
+ position:relative!important;display:block!important;flex:none!important;width:100%!important;
+ max-width:none!important;height:auto!important;aspect-ratio:16/10!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#261a1a,#171a22)!important;
+ border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 24px 60px rgba(0,0,0,.32)!important
+}
+.hero-banner{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ aspect-ratio:auto!important;margin:0!important;display:block!important;opacity:0!important;
+ visibility:hidden!important;transition:opacity .8s ease,visibility .8s ease!important
+}
+.hero-banner.is-active{opacity:1!important;visibility:visible!important}
+.hero-banner img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+.hero-banner:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.20));pointer-events:none}
+.marquee{background:var(--surface)!important;border-color:var(--line)!important}
+.marquee-track{color:var(--muted)!important}
+.marquee-track b{color:var(--accent)!important}
+.section{max-width:1400px!important;padding:clamp(52px,6vw,82px) clamp(17px,5vw,64px)!important}
+.section h2{font-weight:900!important}
+.kicker{color:var(--accent)!important}
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin-bottom:28px!important}
+.category-tile{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;overflow:hidden!important;text-align:start!important;transition:transform .25s,border-color .25s,box-shadow .25s!important}
+.category-tile:hover{transform:translateY(-4px)!important;border-color:var(--accent)!important;box-shadow:var(--shadow)!important}
+.category-tile-image{aspect-ratio:5/4!important;background-color:#1c2029!important;transition:transform .45s,filter .3s!important}
+.category-tile:hover .category-tile-image{transform:scale(1.035)!important;filter:brightness(1.06)!important}
+.category-tile-label{padding:12px 13px!important;font-weight:900!important;font-size:13px!important}
+.filters{gap:8px!important;margin-bottom:20px!important}
+.filters button{border-radius:10px!important;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--muted)!important;padding:9px 13px!important}
+.filters button.active,.filters button:hover{background:linear-gradient(110deg,#ef3732,#ff821d)!important;color:#fff!important;border-color:transparent!important}
+.category-thumb{background:rgba(255,89,52,.13)!important}
+.shop-tools{margin:0 0 22px!important}
+.searchbox input,.sortbox{border-radius:10px!important;background:var(--surface-solid)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:17px!important}
+.product{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:15px!important;overflow:hidden!important;box-shadow:0 8px 25px rgba(0,0,0,.10)!important;transition:transform .25s,border-color .25s,box-shadow .25s!important}
+.product:hover{transform:translateY(-5px)!important;border-color:rgba(255,100,65,.55)!important;box-shadow:0 18px 38px rgba(0,0,0,.23)!important}
+.photo{height:auto!important;aspect-ratio:4/5!important;background:linear-gradient(145deg,#21191b,#171a22)!important}
+.photo img{object-fit:cover!important}
+.product-tag{top:10px!important;right:10px!important;border-radius:7px!important;background:rgba(12,14,19,.88)!important;color:#ff956b!important;border:1px solid rgba(255,255,255,.13)!important;backdrop-filter:blur(10px)!important}
+.info{padding:13px!important}
+.info h3{font-weight:900!important;font-size:14px!important}
+.description{display:block!important;min-height:34px!important;line-height:1.6!important}
+.price{color:#ff7048!important;font-size:18px!important;font-weight:900!important}
+.addbtn{width:36px!important;height:36px!important;border-radius:10px!important}
+.detail-link{border-radius:9px!important;border-color:var(--line)!important;color:var(--muted)!important}
+.product-actions{justify-content:flex-end!important}
+.promo-inner{border-radius:17px!important;background:linear-gradient(110deg,#9f241f,#c44c13)!important;color:#fff!important;box-shadow:0 18px 45px rgba(160,48,24,.18)!important}
+.promo .btn{background:#fff!important;color:#211a19!important}
+.glass-panel{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.field input,.field textarea{background:var(--surface-solid)!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:10px!important}
+.contact a{background:var(--surface)!important;border-color:var(--line)!important;border-radius:14px!important}
+.companion-btn{background:linear-gradient(145deg,#2a1b1b,#171a22)!important;border-color:rgba(255,116,64,.35)!important}
+.footer{background:#08090c!important;border-color:var(--line)!important}
+:root[data-theme="light"] .footer{background:#fff!important}
+.story-strip{display:flex!important;gap:14px!important;overflow-x:auto!important;padding:20px clamp(17px,5vw,64px)!important;scrollbar-width:thin!important}
+.story-bubble{flex:0 0 82px!important;background:transparent!important;border:0!important;color:var(--ink)!important}
+.story-ring{width:72px!important;height:72px!important;padding:3px!important;border-radius:50%!important;background:linear-gradient(135deg,#f04435,#ff8a24)!important;display:block!important;overflow:hidden!important}
+.story-ring img,.story-ring video{width:100%!important;height:100%!important;object-fit:cover!important;border:3px solid var(--bg)!important;border-radius:50%!important}
+.story-bubble small{display:block!important;margin-top:7px!important;font-size:11px!important;color:var(--muted)!important;max-width:82px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.story-viewer{position:fixed!important;inset:0!important;z-index:120!important;display:none!important;place-items:center!important;background:rgba(0,0,0,.9)!important;padding:14px!important}
+.story-viewer.open{display:grid!important}
+.story-frame{position:relative!important;width:min(420px,100%)!important;height:min(88dvh,760px)!important;background:#101116!important;border-radius:18px!important;overflow:hidden!important}
+.story-frame #storyMedia,.story-frame #storyMedia img,.story-frame #storyMedia video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.story-top{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:3!important;padding:18px!important;color:#fff!important}
+.story-progress{height:3px!important;background:rgba(255,255,255,.35)!important;border-radius:9px!important;overflow:hidden!important}
+.story-progress span{display:block!important;height:100%!important;background:#fff!important;width:0}
+.story-title{margin-top:12px!important;font-weight:900!important;text-shadow:0 2px 8px #000!important}
+.story-close{position:absolute!important;top:16px!important;left:16px!important;z-index:4!important;border:0!important;border-radius:50%!important;width:36px!important;height:36px!important;background:rgba(0,0,0,.5)!important;color:#fff!important;font-size:24px!important}
+.story-nav{position:absolute!important;inset:15% 0 0!important;z-index:2!important;display:flex!important;justify-content:space-between!important}
+.story-nav button{width:35%!important;border:0!important;background:transparent!important}
+#order-section{background:var(--bg)!important}
+@media(max-width:950px){
+ .products{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ .hero{grid-template-columns:1fr!important;gap:22px!important;padding:34px 16px 28px!important;text-align:start!important}
+ .hero-copy{padding:0!important;margin:0!important;text-align:start!important}
+ .hero h1{font-size:clamp(31px,8.4vw,42px)!important;line-height:1.25!important;margin:13px 0 10px!important}
+ .hero-copy>p{font-size:13px!important;line-height:1.85!important;margin:0 0 17px!important}
+ .hero-buttons,.hero-note{justify-content:flex-start!important}
+ .hero-buttons{gap:8px!important}
+ .hero-buttons .btn{padding:11px 13px!important;font-size:11px!important}
+ .hero-note{margin-top:13px!important;font-size:10px!important}
+ .hero-banners{aspect-ratio:4/5!important;border-radius:13px!important}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .category-tile-label{font-size:12px!important;padding:10px!important}
+ .filters{overflow-x:auto!important;flex-wrap:nowrap!important;padding:2px 0 10px!important;scrollbar-width:thin!important}
+ .filters button{flex:0 0 auto!important;white-space:nowrap!important}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .photo{aspect-ratio:4/5!important;height:auto!important}
+ .info{padding:10px!important}
+ .info h3{font-size:13px!important}
+ .description{font-size:10px!important;min-height:31px!important}
+ .product-bottom{gap:5px!important}
+ .price{font-size:16px!important}
+ .product-actions{gap:5px!important}
+ .detail-link{padding:6px 7px!important;font-size:9px!important}
+ .addbtn{width:33px!important;height:33px!important}
+ .shop-tools{gap:8px!important}
+ .results-count{width:100%!important}
+ .section{padding:48px 14px!important}
+ .promo{padding:0 14px!important}
+ .promo-inner{padding:26px 20px!important}
+ .companion{left:10px!important;bottom:10px!important}
+ .companion-btn{width:52px!important;height:52px!important}
+ .story-strip{padding:15px 14px!important;gap:10px!important}
+}
+@media(max-width:380px){
+ .products{gap:8px!important}
+ .info{padding:8px!important}
+ .detail-link{font-size:8px!important}
+ .brand strong{font-size:14px!important}
+}
+</style>
+
+
+<style id="huwayda-location-button">
+.share-location-btn{margin-top:8px;border:1px solid rgba(255,105,70,.35);background:rgba(255,90,61,.09);color:var(--accent);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:900}
+.share-location-btn:disabled{opacity:.6;cursor:wait}
+</style>
+
+
+<style id="huwayda-reviews-style">
+.product-reviews{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.reviews-heading h4{margin:0;font-size:16px;font-weight:900}
+#reviewsCount{font-size:11px;color:var(--muted)}
+.review-list{display:grid;gap:9px;margin-bottom:17px}
+.review-item{padding:12px 13px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.review-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.review-item strong{font-size:12px}
+.review-stars{color:#ffb33e;letter-spacing:1px;font-size:12px}
+.review-item p{font-size:12px;line-height:1.8;color:var(--muted);margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-form{display:grid;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.review-form>strong{font-size:13px}
+.review-form-row{display:grid;grid-template-columns:1fr 150px;gap:8px}
+.review-form input,.review-form select,.review-form textarea{width:100%;min-width:0;background:var(--surface-solid);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:12px}
+.review-form textarea{resize:vertical}
+.review-form .btn{justify-self:start;padding:10px 16px}
+@media(max-width:480px){.review-form-row{grid-template-columns:1fr}.review-form .btn{width:100%}}
+</style>
+</head>
 <body>
 <div class="topline"></div>
 <header class="nav">
@@ -264,20 +461,34 @@ body.cart-open .cart-backdrop{display:block}
 <div class="marquee"><div class="marquee-track"><span>HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b> HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b></span></div></div>
 <main>
 <section class="story-strip" id="storeStories" aria-label="قصص المتجر"></section><section class="section" id="shop"><div class="section-head reveal"><div><div class="kicker">THE COLLECTION</div><h2>اختاري إطلالتك <span class="gradient-text">المفضلة</span></h2><p class="section-sub">قطع مختارة بعناية، لتكوني دائماً على ذوقك.</p></div><div class="muted">HUWAYDA LINE / 01</div></div>
-<div class="category-grid reveal" id="categoryGrid"><button class="category-tile" data-cat="shoes"><span class="category-tile-image"></span><span class="category-tile-label">أحذية</span></button><button class="category-tile" data-cat="sport"><span class="category-tile-image"></span><span class="category-tile-label">ملابس رياضية</span></button><button class="category-tile" data-cat="tools"><span class="category-tile-image"></span><span class="category-tile-label">أدوات رياضية</span></button><button class="category-tile" data-cat="casual"><span class="category-tile-image"></span><span class="category-tile-label">كاجوال</span></button><button class="category-tile" data-cat="dress"><span class="category-tile-image"></span><span class="category-tile-label">فساتين</span></button><button class="category-tile" data-cat="used"><span class="category-tile-image"></span><span class="category-tile-label">Pre-Loved</span></button><button class="category-tile" data-cat="swim"><span class="category-tile-image"></span><span class="category-tile-label">ملابس سباحة</span></button><button class="category-tile" data-cat="lingerie"><span class="category-tile-image"></span><span class="category-tile-label">لانجري</span></button></div><div class="filters reveal" id="filters"><button class="active" data-cat="all"><span class="category-thumb">🛍️</span><span>كل القطع</span></button><button data-cat="shoes"><span class="category-thumb">👠</span><span>أحذية</span></button><button data-cat="sport"><span class="category-thumb">🏃</span><span>Sport Wear</span></button><button data-cat="tools"><span class="category-thumb">🏋️</span><span>أدوات رياضية</span></button><button data-cat="casual"><span class="category-thumb">🧥</span><span>Casual Wear</span></button><button data-cat="dress"><span class="category-thumb">👗</span><span>Dresses</span></button><button data-cat="used"><span class="category-thumb">♻️</span><span>Pre-Loved</span></button><button data-cat="swim"><span class="category-thumb">🩱</span><span>Swimwear</span></button><button data-cat="lingerie"><span class="category-thumb">🎀</span><span>Lingerie</span></button></div>
+<div class="category-grid reveal" id="categoryGrid"><button class="category-tile" data-cat="shoes"><span class="category-tile-image"></span><span class="category-tile-label">أحذية</span></button><button class="category-tile" data-cat="boots"><span class="category-tile-image"></span><span class="category-tile-label">بوت</span></button><button class="category-tile" data-cat="sport"><span class="category-tile-image"></span><span class="category-tile-label">ملابس رياضية</span></button><button class="category-tile" data-cat="tools"><span class="category-tile-image"></span><span class="category-tile-label">أدوات رياضية</span></button><button class="category-tile" data-cat="casual"><span class="category-tile-image"></span><span class="category-tile-label">كاجوال</span></button><button class="category-tile" data-cat="dress"><span class="category-tile-image"></span><span class="category-tile-label">فساتين</span></button><button class="category-tile" data-cat="used"><span class="category-tile-image"></span><span class="category-tile-label">Pre-Loved</span></button><button class="category-tile" data-cat="swim"><span class="category-tile-image"></span><span class="category-tile-label">ملابس سباحة</span></button><button class="category-tile" data-cat="lingerie"><span class="category-tile-image"></span><span class="category-tile-label">لانجري</span></button></div><div class="filters reveal" id="filters"><button class="active" data-cat="all"><span class="category-thumb">🛍️</span><span>كل القطع</span></button><button data-cat="shoes"><span class="category-thumb">👠</span><span>أحذية</span></button><button data-cat="boots"><span class="category-thumb">🥾</span><span>بوت</span></button><button data-cat="sport"><span class="category-thumb">🏃</span><span>Sport Wear</span></button><button data-cat="tools"><span class="category-thumb">🏋️</span><span>أدوات رياضية</span></button><button data-cat="casual"><span class="category-thumb">🧥</span><span>Casual Wear</span></button><button data-cat="dress"><span class="category-thumb">👗</span><span>Dresses</span></button><button data-cat="used"><span class="category-thumb">♻️</span><span>Pre-Loved</span></button><button data-cat="swim"><span class="category-thumb">🩱</span><span>Swimwear</span></button><button data-cat="lingerie"><span class="category-thumb">🎀</span><span>Lingerie</span></button></div>
 <div class="shop-tools reveal"><label class="searchbox"><input id="productSearch" type="search" placeholder="دوري على القطعة اللي ببالك..." aria-label="ابحثي عن منتج"></label><select class="sortbox" id="productSort" aria-label="ترتيب المنتجات"><option value="new">الترتيب الحالي</option><option value="low">السعر: الأقل أولاً</option><option value="high">السعر: الأعلى أولاً</option><option value="az">الاسم: أ - ي</option></select><span class="results-count" id="resultsCount"></span></div>
 <div class="products" id="products"><div class="empty">لحظات وبنجهزلك التشكيلة… ✨</div></div></section>
 <section class="promo reveal"><div class="promo-inner"><div><h2>قطعتك الجاية ممكن تكون هون 💫</h2><p>تصفحي القطع واختاري اللي بناسبك — الطلب سهل وبخطوات بسيطة.</p></div><a class="btn" href="#shop">يلا نتسوق ←</a></div></section>
 <section class="section" id="order-section" aria-label="سلة التسوق"><div class="section-head"><div><div class="kicker">YOUR BAG</div><h2>سلتك <span class="gradient-text">الحلوة</span></h2><p class="section-sub">راجعي اختياراتك وكمّلي طلبك بكل سهولة.</p></div><button class="btn btn-ghost" type="button" id="cartClose">إغلاق ×</button></div><div class="cart-panel">
 <div class="glass-panel reveal"><h3>🛍️ القطع المختارة</h3><div id="cart">السلة فاضية حالياً، اختاري القطع اللي حبيتيها 💗</div><div class="total"><span>المجموع</span><span id="total">0 ₪</span></div></div>
-<div class="glass-panel reveal"><h3>📦 تفاصيل التوصيل</h3><form id="order"><div class="formgrid"><div class="field full"><label>الاسم الكامل</label><input name="name" required placeholder="اسمك الكامل"></div><div class="field"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx"></div><div class="field"><label>رقم بديل (اختياري)</label><input name="alt" inputmode="tel" placeholder="رقم إضافي"></div><div class="field full"><label>عنوان التوصيل</label><textarea name="address" required rows="3" placeholder="المدينة، المنطقة، وأقرب علامة…"></textarea></div></div><button class="btn btn-primary submit" type="submit">إرسال الطلب عبر واتساب <span>↗</span></button></form></div>
+<div class="glass-panel reveal"><h3>📦 تفاصيل التوصيل</h3><form id="order"><div class="formgrid"><div class="field full"><label>الاسم الكامل</label><input name="name" required placeholder="اسمك الكامل"></div><div class="field"><label>رقم الهاتف</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx"></div><div class="field"><label>رقم بديل (اختياري)</label><input name="alt" inputmode="tel" placeholder="رقم إضافي"></div><div class="field full"><label>عنوان التوصيل</label><textarea name="address" required rows="3" placeholder="المدينة، المنطقة، وأقرب علامة…"></textarea><button class="share-location-btn" id="shareLocation" type="button">📍 مشاركة موقعي الحالي</button></div></div><button class="btn btn-primary submit" type="submit">إرسال الطلب عبر واتساب <span>↗</span></button></form></div>
 </div></section>
 <section class="section" id="contact"><div class="section-head reveal"><div><div class="kicker">STAY CONNECTED</div><h2>خلينا <span class="gradient-text">على تواصل</span></h2><p class="section-sub">تابعينا أو ابعتي لنا، بنكون مبسوطين نساعدك.</p></div></div><div class="contact reveal"><a href="https://www.instagram.com/huwayda_line/" target="_blank" rel="noopener"><span class="contact-icon">◎</span><span><strong>Instagram</strong><small>@huwayda_line</small></span></a><a href="https://wa.me/972546082009" target="_blank" rel="noopener"><span class="contact-icon">☏</span><span><strong>WhatsApp</strong><small>0546082009</small></span></a><a href="https://www.snapchat.com/add/d.821" target="_blank" rel="noopener"><span class="contact-icon">👻</span><span><strong>Snapchat</strong><small>d.821</small></span></a></div></section>
 </main>
 <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
 <footer class="footer"><strong>HUWAYDA LINE ♡</strong><p>جميع القطع المميزة بتلاقوها عنا 😍✌️</p><span>© <span id="year"></span> Huwayda Line — بكل حب</span></footer>
 <div class="companion"><div class="cat-menu" id="catMenu"><strong id="catMenuTitle">اختاري القطة اللي ترافقك 🐾</strong><div class="cat-actions"><button type="button" data-cat-action="pet">داعبيني ♡</button><button type="button" data-cat-action="play">العبي معي 🎾</button><button type="button" data-cat-action="food">قدّميلي أكلة 🍓</button><button type="button" data-cat-action="sleep">خلّيني أنام 🌙</button></div><div class="cat-options" id="catOptions"><button data-cat="🐱" class="selected">🐱</button><button data-cat="🐈">🐈</button><button data-cat="😻">😻</button><button data-cat="🐈‍⬛">🐈‍⬛</button><button data-cat="😺">😺</button><button data-cat="😽">😽</button><button data-cat="🐾">🐾</button><button data-cat="🦊">🦊</button></div></div><div class="companion-bubble" id="catBubble">أهلاً فيكي! اختاري براحتك 💗</div><button class="companion-btn" id="companionBtn" aria-label="اختيار القطة">🐱</button></div>
-<div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button class="detail-close" id="detailClose" aria-label="إغلاق">×</button><div class="detail-image" id="detailImage"></div><div class="detail-copy"><div class="kicker">HUWAYDA LINE / PRODUCT</div><h3 id="detailName"></h3><p id="detailDescription"></p><div class="detail-meta" id="detailMeta"></div><div class="detail-price" id="detailPrice"></div><label for="detailSize">اختاري المقاس</label><select id="detailSize" style="width:100%;padding:12px;margin:8px 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit"></select><button class="btn btn-primary detail-add" id="detailAdd">أضيفي للسلة ♡</button></div></div></div>
+<div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button class="detail-close" id="detailClose" aria-label="إغلاق">×</button><div class="detail-image" id="detailImage"></div><div class="detail-copy"><div class="kicker">HUWAYDA LINE / PRODUCT</div><h3 id="detailName"></h3><p id="detailDescription"></p><div class="detail-meta" id="detailMeta"></div><div class="detail-price" id="detailPrice"></div><label for="detailSize">اختاري المقاس</label><select id="detailSize" style="width:100%;padding:12px;margin:8px 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit"></select><button class="btn btn-primary detail-add" id="detailAdd">أضيفي للسلة ♡</button>
+<section class="product-reviews" id="productReviews">
+ <div class="reviews-heading"><h4 id="reviewsHeading">تقييمات القطعة</h4><span id="reviewsCount">—</span></div>
+ <div id="reviewList" class="review-list"><p class="muted">جاري تحميل التقييمات...</p></div>
+ <form id="customerReviewForm" class="review-form">
+  <strong id="reviewFormHeading">اتركي تقييمك — بدون تسجيل دخول</strong>
+  <div class="review-form-row">
+   <input id="reviewAuthor" maxlength="60" required placeholder="اسمك">
+   <select id="reviewRating" aria-label="التقييم"><option value="5">★★★★★ 5/5</option><option value="4">★★★★☆ 4/5</option><option value="3">★★★☆☆ 3/5</option><option value="2">★★☆☆☆ 2/5</option><option value="1">★☆☆☆☆ 1/5</option></select>
+  </div>
+  <textarea id="reviewComment" maxlength="1200" required rows="3" placeholder="احكيلنا عن تجربتك مع القطعة..."></textarea>
+  <button class="btn btn-primary" id="reviewSubmit" type="submit">إرسال التقييم</button>
+  <p class="muted" id="reviewMessage" aria-live="polite"></p>
+ </form>
+</section></div></div></div>
 <div class="toast" id="toast"></div><div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true"><div class="story-frame" id="storyFrame"><div class="story-top"><div class="story-progress"><span id="storyProgress"></span></div><div class="story-title" id="storyViewerTitle"></div></div><button class="story-close" id="storyClose" aria-label="إغلاق">×</button><div id="storyMedia"></div><div class="story-nav"><button id="storyPrev" aria-label="السابق"></button><button id="storyNext" aria-label="التالي"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -346,7 +557,7 @@ $("year").textContent=new Date().getFullYear();const observer=new IntersectionOb
    $('detailMeta').innerHTML='<b>رقم القطعة:</b> '+safe(p.code||'—')+'<br><b>المقاسات:</b> '+safe(p.sizes||'حسب المتوفر')+'<br><b>الألوان:</b> '+safe(p.colors||'حسب الصور');
    $('detailPrice').textContent=Number(p.price||0).toLocaleString('en-US')+' ₪';
    $('detailImage').innerHTML=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(productName(p))+'">':'<span class="photo-placeholder">🐱</span>';
-   $('detailModal').classList.add('open'); document.body.style.overflow='hidden';
+   $('detailModal').classList.add('open'); document.body.style.overflow='hidden'; document.dispatchEvent(new CustomEvent("huwayda:product-open",{detail:{id:p.id}}));
  }
  window.openProductDetails=openDetails;
  function closeDetails(){ $('detailModal').classList.remove('open'); document.body.style.overflow=''; }
@@ -511,6 +722,93 @@ function close(){clearTimeout(timer);viewer.classList.remove('open');media.inner
 function show(i){clearTimeout(timer);index=(i+stories.length)%stories.length;const item=stories[index];document.getElementById('storyViewerTitle').textContent=item.title||'';media.innerHTML=item.media_type==='video'?'<video src="'+item.media_url+'" autoplay playsinline controls></video>':'<img src="'+item.media_url+'" alt="">';progress.style.transition='none';progress.style.width='0';requestAnimationFrame(()=>{progress.style.transition='width 6s linear';progress.style.width='100%'});viewer.classList.add('open');timer=setTimeout(()=>index===stories.length-1?close():show(index+1),item.media_type==='video'?Math.max(6000,Math.min(30000,(media.querySelector('video')?.duration||6)*1000)):6000)}
 strip.addEventListener('click',e=>{const b=e.target.closest('[data-story-index]');if(b)show(Number(b.dataset.storyIndex))});document.getElementById('storyClose').onclick=close;document.getElementById('storyNext').onclick=()=>show(index+1);document.getElementById('storyPrev').onclick=()=>show(index-1);viewer.addEventListener('click',e=>{if(e.target===viewer)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }catch(err){console.warn('Storefront editor data unavailable',err)}
+})();
+</script>
+
+<script id="huwayda-hero-carousel">
+(function(){
+ const root=document.getElementById("heroBanners");
+ if(!root)return;
+ let active=-1;
+ function rotate(){
+  const slides=[...root.querySelectorAll(".hero-banner")].filter(el=>{
+   const img=el.querySelector("img");
+   return img&&img.getAttribute("src")&&el.style.display!=="none";
+  });
+  if(!slides.length)return;
+  slides.forEach(el=>el.classList.remove("is-active"));
+  active=(active+1)%slides.length;
+  slides[active].classList.add("is-active");
+ }
+ rotate();
+ setInterval(rotate,5500);
+ const observer=new MutationObserver(()=>{if(active<0)rotate()});
+ observer.observe(root,{subtree:true,attributes:true,attributeFilter:["src","style"]});
+})();
+</script>
+
+
+<script id="huwayda-share-location">
+(function(){
+ const button=document.getElementById("shareLocation");
+ const address=document.querySelector('#order textarea[name="address"]');
+ if(!button||!address)return;
+ button.addEventListener("click",()=>{
+  if(!navigator.geolocation){address.focus();button.textContent="الموقع غير مدعوم — اكتبي العنوان يدوياً";return}
+  button.disabled=true;button.textContent="جاري تحديد موقعك...";
+  navigator.geolocation.getCurrentPosition(pos=>{
+   const lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);
+   const link="https://maps.google.com/?q="+lat+","+lon;
+   const marker="الموقع على الخريطة: "+link;
+   address.value=address.value.trim()?address.value.trim()+"\n"+marker:marker;
+   button.disabled=false;button.textContent="✓ تمت إضافة موقعك للطلب";
+  },err=>{
+   button.disabled=false;
+   button.textContent=err.code===1?"لم تسمحي بمشاركة الموقع — اكتبي العنوان يدوياً":"تعذر تحديد الموقع — حاولي مرة ثانية";
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+ });
+})();
+</script>
+
+
+<script id="huwayda-public-reviews">
+(function(){
+ const $=id=>document.getElementById(id);
+ const form=$("customerReviewForm");
+ if(!form)return;
+ let activeProductId=null;
+ const translations={
+  ar:{heading:"تقييمات القطعة",form:"اتركي تقييمك — بدون تسجيل دخول",name:"اسمك",comment:"احكيلنا عن تجربتك مع القطعة...",submit:"إرسال التقييم",loading:"جاري تحميل التقييمات...",empty:"لسه ما في تقييمات منشورة. كوني أول واحدة!",sent:"وصل تقييمك، رح يظهر بعد مراجعة إدارة المتجر.",failed:"تعذر إرسال التقييم. حاولي مرة ثانية.",count:n=>n+" تقييم"},
+  en:{heading:"Customer reviews",form:"Leave a review — no sign-in needed",name:"Your name",comment:"Tell us about your experience...",submit:"Submit review",loading:"Loading reviews...",empty:"No published reviews yet. Be the first!",sent:"Your review was submitted and will appear after approval.",failed:"Could not submit your review. Please try again.",count:n=>n+" reviews"},
+  he:{heading:"חוות דעת",form:"השאירי חוות דעת — ללא הרשמה",name:"השם שלך",comment:"ספרי לנו על החוויה שלך...",submit:"שליחת חוות דעת",loading:"טוען חוות דעת...",empty:"עדיין אין חוות דעת שפורסמו. תהיי הראשונה!",sent:"חוות הדעת נשלחה ותפורסם לאחר אישור החנות.",failed:"לא ניתן לשלוח כרגע. נסי שוב.",count:n=>n+" חוות דעת"}
+ };
+ function lang(){return window.huwaydaLanguage?.()||"ar"}
+ function words(){return translations[lang()]||translations.ar}
+ function paint(){
+  const t=words();$("reviewsHeading").textContent=t.heading;$("reviewFormHeading").textContent=t.form;
+  $("reviewAuthor").placeholder=t.name;$("reviewComment").placeholder=t.comment;$("reviewSubmit").textContent=t.submit;
+ }
+ async function load(id){
+  activeProductId=id;const t=words();$("reviewList").innerHTML='<p class="muted">'+t.loading+'</p>';$("reviewsCount").textContent="—";
+  if(!db){$("reviewList").innerHTML='<p class="muted">'+t.empty+'</p>';return}
+  const {data,error}=await db.from("reviews").select("author,rating,comment,created_at").eq("product_id",id).eq("status","approved").order("created_at",{ascending:false}).limit(15);
+  if(error){$("reviewList").innerHTML='<p class="muted">'+t.empty+'</p>';$("reviewsCount").textContent="";return}
+  const rows=data||[];$("reviewsCount").textContent=t.count(rows.length);
+  $("reviewList").innerHTML=rows.length?rows.map(r=>'<article class="review-item"><div class="review-item-head"><strong>'+safe(r.author)+'</strong><span class="review-stars">'+("★".repeat(Number(r.rating)||0))+("☆".repeat(5-(Number(r.rating)||0)))+'</span></div><p>'+safe(r.comment)+'</p></article>').join():'<p class="muted">'+t.empty+'</p>';
+ }
+ document.addEventListener("huwayda:product-open",e=>load(e.detail.id));
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!activeProductId||!db)return;
+  const author=$("reviewAuthor").value.trim(),comment=$("reviewComment").value.trim(),rating=Number($("reviewRating").value);
+  if(!author||comment.length<3)return;
+  $("reviewSubmit").disabled=true;$("reviewMessage").textContent=words().loading;
+  const {error}=await db.from("reviews").insert({product_id:activeProductId,author,rating,comment,status:"pending"});
+  $("reviewSubmit").disabled=false;
+  if(error){$("reviewMessage").textContent=words().failed;return}
+  form.reset();$("reviewMessage").textContent=words().sent;
+ });
+ $("languageSelect")?.addEventListener("change",()=>{paint();if(activeProductId)load(activeProductId)});
+ paint();
 })();
 </script>
 </body></html>
