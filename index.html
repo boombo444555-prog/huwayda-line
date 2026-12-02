@@ -2617,6 +2617,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         async function renderAdminReviews() {
             const container = document.getElementById('admin-reviews-list');
             if (!container) return;
+            if (!supabaseClient) {
+                container.innerHTML = '<p class="text-sm text-red-300">تعذر الاتصال بخدمة التقييمات.</p>';
+                return;
+            }
             const {data:sessionData} = await supabaseClient.auth.getSession();
             let reviews = appState.reviews;
             if (sessionData.session) {
