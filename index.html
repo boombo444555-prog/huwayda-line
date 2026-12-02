@@ -167,7 +167,7 @@ body:before{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script>
-let items=[],cart=[],activeCategory="all";
+let items=[],cart=[],activeCategory="all",hasMoreProducts=false,loadingProducts=false;
 const names={sport:"Sport Wear",casual:"Casual Wear",dress:"Dresses",used:"Pre-Loved",swim:"Swimwear",lingerie:"Lingerie"};
 const cfg=window.HUWAYDA_CONFIG||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&!cfg.supabaseUrl.includes("YOUR_"))?supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
@@ -178,8 +178,30 @@ function productDescription(p){const l=currentLang();return (l==="en"&&p.descrip
 function categoryName(cat){const l=currentLang();const map={sport:{ar:"ملابس رياضية",he:"בגדי ספורט",en:"Sport Wear"},casual:{ar:"كاجوال",he:"בגדי יום-יום",en:"Casual Wear"},dress:{ar:"فساتين",he:"שמלות",en:"Dresses"},used:{ar:"مستعمل مميز",he:"יד שנייה",en:"Pre-Loved"},swim:{ar:"ملابس سباحة",he:"בגדי ים",en:"Swimwear"},lingerie:{ar:"لانجري",he:"הלבשה תחתונה",en:"Lingerie"}};return map[cat]?.[l]||cat||"HUWAYDA"}
 function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
-function render(cat=activeCategory){activeCategory=cat;const shown=items.filter(x=>cat==="all"||x.category===cat);$("products").innerHTML=shown.map((x,i)=>`<article class="product" style="animation-delay:${Math.min(i*70,420)}ms"><div class="photo">${x.image_url?'<img src="'+safe(x.image_url)+'" alt="'+safe(productName(x))+'" loading="lazy">':'<span class="photo-placeholder">🐱</span>'}<span class="product-tag" data-cat="${safe(x.category)}">${safe(categoryName(x.category))}</span></div><div class="info"><div class="muted"># ${safe(x.code||"HL")} </div><h3>${safe(productName(x))}</h3><p class="muted description">${safe(productDescription(x))}</p><div class="muted">المقاسات: ${safe(x.sizes||(currentLang()==="en"?"Available sizes":currentLang()==="he"?"לפי המלאי":"حسب المتوفر"))}</div><div class="product-bottom"><div class="price">${Number(x.price).toLocaleString("en-US")} <small>₪</small></div><button class="addbtn" aria-label="أضيفي للسلة" onclick="add('${safe(x.id)}')">+</button></div></div></article>`).join("")||'<div class="empty">ما في قطع بهذا القسم حالياً… تابعي الجديد قريباً 💗</div>'}
-async function loadProducts(){if(!db){$("products").innerHTML='<div class="empty">قريباً رح نفتحلكم التشكيلة الجديدة 💗</div>';return}const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});if(error){$("products").innerHTML='<div class="empty">تعذر تحميل المنتجات حالياً. جربي تحديث الصفحة.</div>';return}items=data||[];render()}
+function render(cat=activeCategory){
+ activeCategory=cat;
+ const shown=items.filter(x=>cat==="all"||x.category===cat);
+ $("products").innerHTML=shown.map((x,i)=>`<article class="product" style="animation-delay:${Math.min(i*35,280)}ms"><div class="photo">${x.image_url?'<img src="'+safe(x.image_url)+'" alt="'+safe(productName(x))+'" loading="lazy">':'<span class="photo-placeholder">🐱</span>'}<span class="product-tag" data-cat="${safe(x.category)}">${safe(categoryName(x.category))}</span></div><div class="info"><div class="muted"># ${safe(x.code||"HL")} </div><h3>${safe(productName(x))}</h3><p class="muted description">${safe(productDescription(x))}</p><div class="muted">المقاسات: ${safe(x.sizes||(currentLang()==="en"?"Available sizes":currentLang()==="he"?"לפי המלאי":"حسب المتوفر"))}</div><div class="product-bottom"><div class="price">${Number(x.price).toLocaleString("en-US")} <small>₪</small></div><button class="addbtn" aria-label="أضيفي للسلة" onclick="add('${safe(x.id)}')">+</button></div></div></article>`).join("")||'<div class="empty">ما في قطع بهذا القسم حالياً… تابعي الجديد قريباً 💗</div>';
+ if(hasMoreProducts){const more=document.createElement("button");more.type="button";more.className="btn btn-ghost";more.textContent=loadingProducts?"جاري تحميل المزيد…":"تحميل المزيد من القطع";more.disabled=loadingProducts;more.style.margin="24px auto";more.style.display="flex";more.addEventListener("click",loadMoreProducts);$("products").appendChild(more)}
+ if(window.enhanceProductCards)window.enhanceProductCards();
+ if(window.huwaydaTranslate)window.huwaydaTranslate();
+}
+async function loadProducts(){
+ if(!db){$("products").innerHTML='<div class="empty">قريباً رح نفتحلكم التشكيلة الجديدة 💗</div>';return}
+ $("products").innerHTML='<div class="empty">لحظات وبنجهزلك التشكيلة… ✨</div>';
+ const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false}).range(0,19);
+ if(error){$("products").innerHTML='<div class="empty">تعذر تحميل المنتجات حالياً. جربي تحديث الصفحة.</div>';return}
+ items=data||[];hasMoreProducts=items.length===20;render()
+}
+async function loadMoreProducts(){
+ if(loadingProducts||!hasMoreProducts)return;
+ loadingProducts=true;render();
+ const start=items.length;
+ const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false}).range(start,start+19);
+ loadingProducts=false;
+ if(error){toast("تعذر تحميل المزيد حالياً.");render();return}
+ const page=data||[];items=items.concat(page);hasMoreProducts=page.length===20;render()
+}
 function add(id){const p=items.find(x=>String(x.id)===String(id));if(p){cart.push(p);drawCart();toast("انضافت القطعة لسلتك 💗")}}
 function removeItem(i){cart.splice(i,1);drawCart()}
 function drawCart(){$("cartCount").textContent=cart.length;$("cart").innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><span>${safe(productName(x))} <span class="muted">— ${Number(x.price)} ₪</span></span><button class="remove" onclick="removeItem(${i})">إزالة ✕</button></div>`).join(""):'السلة فاضية حالياً، اختاري القطع اللي حبيتيها 💗';$("total").textContent=cart.reduce((a,x)=>a+Number(x.price),0).toLocaleString("en-US")+" ₪"}
