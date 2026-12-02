@@ -538,7 +538,7 @@
 
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">صورة المنتج الرئيسية *</label>
-                            <input type="file" id="prod-image-file" accept="image/*" onchange="uploadSelectedMedia(this,'prod-image','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                            <input type="file" id="prod-image-file" accept="*/*" onchange="uploadSelectedMedia(this,'prod-image','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white">
                             <input type="hidden" id="prod-image">
                             <img id="prod-image-preview" class="hidden mt-2 h-24 w-24 rounded-xl object-cover border border-dark-600" alt="معاينة صورة المنتج">
                         </div>
@@ -607,13 +607,13 @@
                 <div class="bg-dark-800 border border-fire-orange/40 rounded-2xl p-5">
                     <h3 class="font-black text-base mb-2"><i class="fa-solid fa-cloud-arrow-up text-fire-orange ml-2"></i>تسجيل دخول التخزين لرفع الصور والفيديوهات</h3>
                     <p class="text-xs text-gray-400 mb-3">سجّل بحساب الإدارة الموجود في Supabase Auth. هذا الحساب وحده يستطيع رفع وحذف ملفات المتجر.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="media-login-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input type="email" id="media-admin-email" placeholder="بريد الإدارة" autocomplete="username" class="bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
                         <input type="password" id="media-admin-password" placeholder="كلمة مرور Supabase" autocomplete="current-password" class="bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
                     </div>
                     <div class="flex flex-wrap items-center gap-3 mt-3">
-                        <button type="button" onclick="signInMediaAdmin()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">تسجيل الدخول</button>
-                        <button type="button" onclick="signOutMediaAdmin()" class="bg-dark-700 border border-dark-600 text-gray-200 px-4 py-2 rounded-xl text-xs font-bold">تسجيل الخروج</button>
+                        <button type="button" id="media-login-button" onclick="signInMediaAdmin()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">تسجيل الدخول</button>
+                        <button type="button" id="media-logout-button" onclick="signOutMediaAdmin()" class="hidden bg-dark-700 border border-dark-600 text-gray-200 px-4 py-2 rounded-xl text-xs font-bold">تسجيل الخروج</button>
                         <span id="media-auth-status" class="text-xs text-amber-400">غير مسجل الدخول</span>
                     </div>
                 </div>
@@ -678,7 +678,7 @@
                             <input type="text" id="reel-title" required placeholder="عنوان الريل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                             <input type="url" id="reel-instagram-url" placeholder="رابط Instagram Reel (اختياري)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white" dir="ltr">
                             <label class="block text-xs text-gray-400">أو ارفع فيديو من جهازك</label>
-                            <input type="file" accept="video/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-video-url">
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
                             <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
@@ -949,6 +949,22 @@
         }
 
         // --- SUPABASE STORAGE: authenticated media uploads ---
+        function updateMediaAuthUI(session) {
+            const loginFields = document.getElementById('media-login-fields');
+            const loginButton = document.getElementById('media-login-button');
+            const logoutButton = document.getElementById('media-logout-button');
+            const status = document.getElementById('media-auth-status');
+            const loggedIn = !!session?.user;
+            if (loginFields) loginFields.classList.toggle('hidden', loggedIn);
+            if (loginButton) loginButton.classList.toggle('hidden', loggedIn);
+            if (logoutButton) logoutButton.classList.toggle('hidden', !loggedIn);
+            if (status) {
+                status.textContent = loggedIn ? 'مسجل: ' + session.user.email : 'غير مسجل الدخول';
+                status.classList.toggle('text-green-400', loggedIn);
+                status.classList.toggle('text-amber-400', !loggedIn);
+            }
+        }
+
         async function signInMediaAdmin() {
             if (!supabaseClient) return showToast('تعذر تحميل مكتبة Supabase.', 'error');
             const email = document.getElementById('media-admin-email').value.trim();
@@ -956,16 +972,16 @@
             if (!email || !password) return showToast('أدخل بريد وكلمة مرور حساب الإدارة.', 'error');
             const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
             if (error) return showToast('فشل تسجيل الدخول: ' + error.message, 'error');
-            document.getElementById('media-auth-status').textContent = 'مسجل: ' + data.user.email;
             document.getElementById('media-admin-password').value = '';
+            updateMediaAuthUI(data.session);
             showToast('تم تسجيل الدخول ويمكنك رفع الملفات.');
         }
 
         async function signOutMediaAdmin() {
             if (!supabaseClient) return;
-            await supabaseClient.auth.signOut();
-            const status = document.getElementById('media-auth-status');
-            if (status) status.textContent = 'غير مسجل الدخول';
+            const {error} = await supabaseClient.auth.signOut();
+            if (error) return showToast('تعذر تسجيل الخروج: ' + error.message, 'error');
+            updateMediaAuthUI(null);
             showToast('تم تسجيل الخروج.');
         }
 
@@ -974,9 +990,7 @@
             if (!file) return;
             if (!supabaseClient) return showToast('تعذر الاتصال بخدمة التخزين.', 'error');
             const isVideo = kind === 'video';
-            const allowed = isVideo ? file.type.startsWith('video/') : file.type.startsWith('image/');
             const maxBytes = isVideo ? 50 * 1024 * 1024 : 12 * 1024 * 1024;
-            if (!allowed) return showToast(isVideo ? 'اختر ملف فيديو صالح.' : 'اختر صورة بصيغة مدعومة.', 'error');
             if (file.size > maxBytes) return showToast(isVideo ? 'حجم الفيديو يجب ألا يتجاوز 50MB.' : 'حجم الصورة يجب ألا يتجاوز 12MB.', 'error');
             const {data: sessionData} = await supabaseClient.auth.getSession();
             if (!sessionData.session) {
@@ -987,7 +1001,7 @@
             const extension = (file.name.split('.').pop() || (isVideo ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || (isVideo ? 'mp4' : 'jpg');
             const objectPath = `${kind}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.${extension}`;
             const {data, error} = await supabaseClient.storage.from('huwayda-media').upload(objectPath, file, {
-                cacheControl: '3600', upsert: false, contentType: file.type
+                cacheControl: '3600', upsert: false, contentType: file.type || 'application/octet-stream'
             });
             if (error) {
                 showToast('فشل رفع الملف: ' + error.message, 'error');
@@ -1921,10 +1935,7 @@
                 preview.src = url || 'https://placehold.co/600x300/13161f/ff6b00?text=Upload+Image';
             }
             if (supabaseClient) {
-                supabaseClient.auth.getSession().then(({data}) => {
-                    const status = document.getElementById('media-auth-status');
-                    if (status) status.textContent = data.session ? `مسجل: ${data.session.user.email}` : 'غير مسجل الدخول';
-                });
+                supabaseClient.auth.getSession().then(({data}) => updateMediaAuthUI(data.session));
             }
 
             // Populate Product Dropdown for Shoppable Reels
@@ -2109,6 +2120,9 @@
         // --- 9. INITIALIZE APP ---
         async function initializeStorefront() {
             if (supabaseClient) {
+                supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
+                const {data: authData} = await supabaseClient.auth.getSession();
+                updateMediaAuthUI(authData.session);
                 const {data, error} = await supabaseClient
                     .from('storefront_state')
                     .select('state')
