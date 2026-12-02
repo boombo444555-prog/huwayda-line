@@ -420,6 +420,26 @@ body:before{background:radial-gradient(ellipse at 8% 12%,var(--glow),transparent
 .share-location-btn:disabled{opacity:.6;cursor:wait}
 </style>
 
+
+<style id="huwayda-reviews-style">
+.product-reviews{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.reviews-heading h4{margin:0;font-size:16px;font-weight:900}
+#reviewsCount{font-size:11px;color:var(--muted)}
+.review-list{display:grid;gap:9px;margin-bottom:17px}
+.review-item{padding:12px 13px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.review-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.review-item strong{font-size:12px}
+.review-stars{color:#ffb33e;letter-spacing:1px;font-size:12px}
+.review-item p{font-size:12px;line-height:1.8;color:var(--muted);margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-form{display:grid;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.review-form>strong{font-size:13px}
+.review-form-row{display:grid;grid-template-columns:1fr 150px;gap:8px}
+.review-form input,.review-form select,.review-form textarea{width:100%;min-width:0;background:var(--surface-solid);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:12px}
+.review-form textarea{resize:vertical}
+.review-form .btn{justify-self:start;padding:10px 16px}
+@media(max-width:480px){.review-form-row{grid-template-columns:1fr}.review-form .btn{width:100%}}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -454,7 +474,21 @@ body:before{background:radial-gradient(ellipse at 8% 12%,var(--glow),transparent
 <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
 <footer class="footer"><strong>HUWAYDA LINE ♡</strong><p>جميع القطع المميزة بتلاقوها عنا 😍✌️</p><span>© <span id="year"></span> Huwayda Line — بكل حب</span></footer>
 <div class="companion"><div class="cat-menu" id="catMenu"><strong id="catMenuTitle">اختاري القطة اللي ترافقك 🐾</strong><div class="cat-actions"><button type="button" data-cat-action="pet">داعبيني ♡</button><button type="button" data-cat-action="play">العبي معي 🎾</button><button type="button" data-cat-action="food">قدّميلي أكلة 🍓</button><button type="button" data-cat-action="sleep">خلّيني أنام 🌙</button></div><div class="cat-options" id="catOptions"><button data-cat="🐱" class="selected">🐱</button><button data-cat="🐈">🐈</button><button data-cat="😻">😻</button><button data-cat="🐈‍⬛">🐈‍⬛</button><button data-cat="😺">😺</button><button data-cat="😽">😽</button><button data-cat="🐾">🐾</button><button data-cat="🦊">🦊</button></div></div><div class="companion-bubble" id="catBubble">أهلاً فيكي! اختاري براحتك 💗</div><button class="companion-btn" id="companionBtn" aria-label="اختيار القطة">🐱</button></div>
-<div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button class="detail-close" id="detailClose" aria-label="إغلاق">×</button><div class="detail-image" id="detailImage"></div><div class="detail-copy"><div class="kicker">HUWAYDA LINE / PRODUCT</div><h3 id="detailName"></h3><p id="detailDescription"></p><div class="detail-meta" id="detailMeta"></div><div class="detail-price" id="detailPrice"></div><label for="detailSize">اختاري المقاس</label><select id="detailSize" style="width:100%;padding:12px;margin:8px 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit"></select><button class="btn btn-primary detail-add" id="detailAdd">أضيفي للسلة ♡</button></div></div></div>
+<div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button class="detail-close" id="detailClose" aria-label="إغلاق">×</button><div class="detail-image" id="detailImage"></div><div class="detail-copy"><div class="kicker">HUWAYDA LINE / PRODUCT</div><h3 id="detailName"></h3><p id="detailDescription"></p><div class="detail-meta" id="detailMeta"></div><div class="detail-price" id="detailPrice"></div><label for="detailSize">اختاري المقاس</label><select id="detailSize" style="width:100%;padding:12px;margin:8px 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit"></select><button class="btn btn-primary detail-add" id="detailAdd">أضيفي للسلة ♡</button>
+<section class="product-reviews" id="productReviews">
+ <div class="reviews-heading"><h4 id="reviewsHeading">تقييمات القطعة</h4><span id="reviewsCount">—</span></div>
+ <div id="reviewList" class="review-list"><p class="muted">جاري تحميل التقييمات...</p></div>
+ <form id="customerReviewForm" class="review-form">
+  <strong id="reviewFormHeading">اتركي تقييمك — بدون تسجيل دخول</strong>
+  <div class="review-form-row">
+   <input id="reviewAuthor" maxlength="60" required placeholder="اسمك">
+   <select id="reviewRating" aria-label="التقييم"><option value="5">★★★★★ 5/5</option><option value="4">★★★★☆ 4/5</option><option value="3">★★★☆☆ 3/5</option><option value="2">★★☆☆☆ 2/5</option><option value="1">★☆☆☆☆ 1/5</option></select>
+  </div>
+  <textarea id="reviewComment" maxlength="1200" required rows="3" placeholder="احكيلنا عن تجربتك مع القطعة..."></textarea>
+  <button class="btn btn-primary" id="reviewSubmit" type="submit">إرسال التقييم</button>
+  <p class="muted" id="reviewMessage" aria-live="polite"></p>
+ </form>
+</section></div></div></div>
 <div class="toast" id="toast"></div><div class="story-viewer" id="storyViewer" role="dialog" aria-modal="true"><div class="story-frame" id="storyFrame"><div class="story-top"><div class="story-progress"><span id="storyProgress"></span></div><div class="story-title" id="storyViewerTitle"></div></div><button class="story-close" id="storyClose" aria-label="إغلاق">×</button><div id="storyMedia"></div><div class="story-nav"><button id="storyPrev" aria-label="السابق"></button><button id="storyNext" aria-label="التالي"></button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -523,7 +557,7 @@ $("year").textContent=new Date().getFullYear();const observer=new IntersectionOb
    $('detailMeta').innerHTML='<b>رقم القطعة:</b> '+safe(p.code||'—')+'<br><b>المقاسات:</b> '+safe(p.sizes||'حسب المتوفر')+'<br><b>الألوان:</b> '+safe(p.colors||'حسب الصور');
    $('detailPrice').textContent=Number(p.price||0).toLocaleString('en-US')+' ₪';
    $('detailImage').innerHTML=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(productName(p))+'">':'<span class="photo-placeholder">🐱</span>';
-   $('detailModal').classList.add('open'); document.body.style.overflow='hidden';
+   $('detailModal').classList.add('open'); document.body.style.overflow='hidden'; document.dispatchEvent(new CustomEvent("huwayda:product-open",{detail:{id:p.id}}));
  }
  window.openProductDetails=openDetails;
  function closeDetails(){ $('detailModal').classList.remove('open'); document.body.style.overflow=''; }
@@ -736,4 +770,45 @@ strip.addEventListener('click',e=>{const b=e.target.closest('[data-story-index]'
 })();
 </script>
 
+
+<script id="huwayda-public-reviews">
+(function(){
+ const $=id=>document.getElementById(id);
+ const form=$("customerReviewForm");
+ if(!form)return;
+ let activeProductId=null;
+ const translations={
+  ar:{heading:"تقييمات القطعة",form:"اتركي تقييمك — بدون تسجيل دخول",name:"اسمك",comment:"احكيلنا عن تجربتك مع القطعة...",submit:"إرسال التقييم",loading:"جاري تحميل التقييمات...",empty:"لسه ما في تقييمات منشورة. كوني أول واحدة!",sent:"وصل تقييمك، رح يظهر بعد مراجعة إدارة المتجر.",failed:"تعذر إرسال التقييم. حاولي مرة ثانية.",count:n=>n+" تقييم"},
+  en:{heading:"Customer reviews",form:"Leave a review — no sign-in needed",name:"Your name",comment:"Tell us about your experience...",submit:"Submit review",loading:"Loading reviews...",empty:"No published reviews yet. Be the first!",sent:"Your review was submitted and will appear after approval.",failed:"Could not submit your review. Please try again.",count:n=>n+" reviews"},
+  he:{heading:"חוות דעת",form:"השאירי חוות דעת — ללא הרשמה",name:"השם שלך",comment:"ספרי לנו על החוויה שלך...",submit:"שליחת חוות דעת",loading:"טוען חוות דעת...",empty:"עדיין אין חוות דעת שפורסמו. תהיי הראשונה!",sent:"חוות הדעת נשלחה ותפורסם לאחר אישור החנות.",failed:"לא ניתן לשלוח כרגע. נסי שוב.",count:n=>n+" חוות דעת"}
+ };
+ function lang(){return window.huwaydaLanguage?.()||"ar"}
+ function words(){return translations[lang()]||translations.ar}
+ function paint(){
+  const t=words();$("reviewsHeading").textContent=t.heading;$("reviewFormHeading").textContent=t.form;
+  $("reviewAuthor").placeholder=t.name;$("reviewComment").placeholder=t.comment;$("reviewSubmit").textContent=t.submit;
+ }
+ async function load(id){
+  activeProductId=id;const t=words();$("reviewList").innerHTML='<p class="muted">'+t.loading+'</p>';$("reviewsCount").textContent="—";
+  if(!db){$("reviewList").innerHTML='<p class="muted">'+t.empty+'</p>';return}
+  const {data,error}=await db.from("reviews").select("author,rating,comment,created_at").eq("product_id",id).eq("status","approved").order("created_at",{ascending:false}).limit(15);
+  if(error){$("reviewList").innerHTML='<p class="muted">'+t.empty+'</p>';$("reviewsCount").textContent="";return}
+  const rows=data||[];$("reviewsCount").textContent=t.count(rows.length);
+  $("reviewList").innerHTML=rows.length?rows.map(r=>'<article class="review-item"><div class="review-item-head"><strong>'+safe(r.author)+'</strong><span class="review-stars">'+("★".repeat(Number(r.rating)||0))+("☆".repeat(5-(Number(r.rating)||0)))+'</span></div><p>'+safe(r.comment)+'</p></article>').join():'<p class="muted">'+t.empty+'</p>';
+ }
+ document.addEventListener("huwayda:product-open",e=>load(e.detail.id));
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!activeProductId||!db)return;
+  const author=$("reviewAuthor").value.trim(),comment=$("reviewComment").value.trim(),rating=Number($("reviewRating").value);
+  if(!author||comment.length<3)return;
+  $("reviewSubmit").disabled=true;$("reviewMessage").textContent=words().loading;
+  const {error}=await db.from("reviews").insert({product_id:activeProductId,author,rating,comment,status:"pending"});
+  $("reviewSubmit").disabled=false;
+  if(error){$("reviewMessage").textContent=words().failed;return}
+  form.reset();$("reviewMessage").textContent=words().sent;
+ });
+ $("languageSelect")?.addEventListener("change",()=>{paint();if(activeProductId)load(activeProductId)});
+ paint();
+})();
+</script>
 </body></html>
