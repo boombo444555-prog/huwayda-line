@@ -1551,31 +1551,30 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function renderFeedbackReels() {
             const container = document.getElementById('feedback-reels-grid');
-            container.innerHTML = appState.feedbackReels.filter(fb => !!fb.videoUrl && (!fb.theme || fb.theme === 'both' || fb.theme === activeTheme)).map(fb => `
-                <div onclick="openFeedbackReelModal('${fb.id}')" 
-                     class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                    <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${fb.customer}" onerror="this.src='https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+REVIEW'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            const adminCards = appState.feedbackReels.filter(fb => !!fb.videoUrl && (!fb.theme || fb.theme === 'both' || fb.theme === activeTheme)).map(fb => `
+                <div onclick="openFeedbackReelModal('${fb.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
+                    <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
-                    
-                    <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">
-                        ${'<i class="fa-solid fa-star"></i>'.repeat(fb.rating)}
-                    </div>
-
-                    <div class="absolute inset-0 flex items-center justify-center opacity-80 group-hover:opacity-100 transition">
-                        <div class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center shadow-lg shadow-fire-red/40">
-                            <i class="fa-solid fa-play text-base ml-0.5"></i>
-                        </div>
-                    </div>
-
-                    <div class="absolute bottom-3 inset-x-3">
-                        <p class="text-xs text-gray-200 italic mb-1.5 line-clamp-2">"${fb.quote}"</p>
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-check text-green-400 text-xs"></i>
-                            <span class="text-xs font-extrabold text-white">${fb.customer}</span>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+                    <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">${'<i class="fa-solid fa-star"></i>'.repeat(Math.max(0,Math.min(5,Number(fb.rating)||5)))}</div>
+                    <div class="absolute inset-0 flex items-center justify-center opacity-80"><div class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></div></div>
+                    <div class="absolute bottom-3 inset-x-3"><p class="text-xs text-gray-200 italic mb-1.5 line-clamp-2">"${escapeReviewText(fb.quote)}"</p><span class="text-xs font-extrabold text-white">${escapeReviewText(fb.customer)}</span></div>
+                </div>`).join('');
+            const selectedReviewCards = appState.reviews.filter(review =>
+                review.status === 'approved' && review.featuredHome &&
+                (review.media || []).some(file => file.type === 'video' && file.url)
+            ).map(review => {
+                const video = review.media.find(file => file.type === 'video' && file.url);
+                const cover = review.media.find(file => file.type === 'image' && file.url);
+                return `
+                    <div onclick="openCustomerReviewReelModal('${review.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-950">
+                        ${cover ? `<img src="${escapeReviewText(cover.url)}" alt="تجربة عميلة" loading="lazy" class="absolute inset-0 w-full h-full object-cover">` : '<div class="absolute inset-0 bg-gradient-to-br from-dark-800 to-black"></div>'}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
+                        <div class="absolute top-3 right-3 bg-black/70 px-2 py-1 rounded-full text-yellow-400 text-xs">${'★'.repeat(review.rating)}</div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></span></div>
+                        <div class="absolute bottom-3 inset-x-3"><p class="text-xs text-white font-bold line-clamp-2">${escapeReviewText(review.comment || 'تجربة عميلة')}</p><span class="text-[11px] text-gray-200">${escapeReviewText(review.author)}</span></div>
+                    </div>`;
+            }).join('');
+            container.innerHTML = adminCards + selectedReviewCards;
         }
 
         // --- 5. PRODUCT DETAIL MODAL & CUSTOMER REVIEWS ---
@@ -1647,14 +1646,15 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                             </h4>
 
                             <!-- Approved Reviews List -->
-                            <div class="space-y-3 mb-6 max-h-40 overflow-y-auto">
+                            <div class="space-y-3 mb-6 max-h-72 overflow-y-auto">
                                 ${approvedReviews.length > 0 ? approvedReviews.map(r => `
                                     <div class="bg-dark-900 p-3 rounded-xl border border-dark-600/80">
                                         <div class="flex items-center justify-between mb-1">
-                                            <span class="font-bold text-xs text-white">${r.author}</span>
+                                            <span class="font-bold text-xs text-white">${escapeReviewText(r.author)}</span>
                                             <span class="text-yellow-400 text-[11px]">${'★'.repeat(r.rating)}</span>
                                         </div>
-                                        <p class="text-xs text-gray-300">${r.comment}</p>
+                                        ${r.comment ? `<p class="text-xs text-gray-300 whitespace-pre-wrap">${escapeReviewText(r.comment)}</p>` : ''}
+                                        ${renderReviewMedia(r.media)}
                                     </div>
                                 `).join('') : '<p class="text-xs text-gray-500">لا توجد تقييمات منشورة بعد. كن أول من يقيّم هذا المنتج!</p>'}
                             </div>
@@ -1663,14 +1663,21 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                             <form onsubmit="submitCustomerReview(event, '${prod.id}')" class="bg-dark-900/70 p-4 rounded-2xl border border-dark-600 space-y-3">
                                 <p class="text-xs font-bold text-fire-orange">أضف تقييمك للمنتج:</p>
                                 <div class="grid grid-cols-2 gap-2">
-                                    <input type="text" id="rev-author" required placeholder="اسمك *" class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white">
-                                    <select id="rev-rating" class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-yellow-400 font-bold">
+                                    <input type="text" id="rev-author" required maxlength="60" placeholder="اسمك *" class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white">
+                                    <select id="rev-rating" required class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-yellow-400 font-bold">
                                         <option value="5">★★★★★ (5/5 ممتاز)</option>
                                         <option value="4">★★★★☆ (4/5 جيد جداً)</option>
                                         <option value="3">★★★☆☆ (3/5 جيد)</option>
+                                        <option value="2">★★☆☆☆ (2/5 مقبول)</option>
+                                        <option value="1">★☆☆☆☆ (1/5 ضعيف)</option>
                                     </select>
                                 </div>
-                                <textarea id="rev-comment" required rows="2" placeholder="اكتب رأيك حول الخامة والمقاس..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white"></textarea>
+                                <textarea id="rev-comment" maxlength="1200" rows="2" placeholder="اكتب رأيك حول المنتج (اختياري)..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white"></textarea>
+                                <div class="space-y-1">
+                                    <label class="block text-xs text-gray-300 font-bold">صور أو فيديوهات تجربتك (حتى 3 ملفات)</label>
+                                    <input id="rev-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white">
+                                    <p class="text-[10px] text-gray-500">صور JPG أو PNG أو WEBP، أو فيديو MP4. الحد الأقصى 3 ملفات؛ 10MB للصورة و20MB للفيديو.</p>
+                                </div>
                                 <button type="submit" class="bg-dark-700 hover:bg-fire-red text-white text-xs font-bold px-4 py-2 rounded-lg transition">
                                     إرسال التقييم للمراجعة
                                 </button>
@@ -1699,31 +1706,102 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             modal.classList.remove('flex');
         }
 
-        function submitCustomerReview(e, productId) {
+        function escapeReviewText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function renderReviewMedia(media) {
+            if (!Array.isArray(media) || !media.length) return '';
+            return '<div class="grid grid-cols-3 gap-2 mt-2">' + media.map(file => {
+                const url = escapeReviewText(file.url || '');
+                if (file.type === 'video') return `<video src="${url}" controls playsinline preload="metadata" class="w-full aspect-square rounded-lg bg-black object-cover"></video>`;
+                return `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="صورة من تقييم العميل" loading="lazy" class="w-full aspect-square rounded-lg object-cover"></a>`;
+            }).join('') + '</div>';
+        }
+
+        async function loadCustomerReviews() {
+            if (!supabaseClient) return;
+            const {data, error} = await supabaseClient.from('reviews')
+                .select('id,product_id,author,rating,comment,status,media,featured_home,created_at')
+                .order('created_at', {ascending:false});
+            if (error) {
+                console.warn('Could not load customer reviews:', error);
+                return;
+            }
+            appState.reviews = (data || []).map(row => ({
+                id: row.id, productId: row.product_id, author: row.author,
+                rating: Number(row.rating), comment: row.comment || '', status: row.status,
+                media: Array.isArray(row.media) ? row.media : [],
+                featuredHome: !!row.featured_home,
+                date: row.created_at ? new Date(row.created_at).toISOString().slice(0,10) : ''
+            }));
+        }
+
+        async function submitCustomerReview(e, productId) {
             e.preventDefault();
+            if (!supabaseClient) return showToast('تعذر الاتصال بخدمة التقييمات. حاول لاحقاً.', 'error');
+            const form = e.currentTarget;
             const author = document.getElementById('rev-author').value.trim();
-            const rating = parseInt(document.getElementById('rev-rating').value);
+            const rating = Number(document.getElementById('rev-rating').value);
             const comment = document.getElementById('rev-comment').value.trim();
-
-            appState.reviews.unshift({
-                id: 'rev_' + Date.now(),
-                productId,
-                author,
-                rating,
-                comment,
-                status: 'pending',
-                date: new Date().toISOString().split('T')[0]
-            });
-
-            saveState();
-            e.target.reset();
-            showToast('تم إرسال تقييمك! سيظهر فور موافقة إدارة المتجر.', 'warning');
+            const files = Array.from(document.getElementById('rev-media').files || []);
+            if (!author || author.length > 60) return showToast('اكتب اسمك بشكل صحيح.', 'error');
+            if (!Number.isInteger(rating) || rating < 1 || rating > 5) return showToast('اختر تقييماً من نجمة إلى خمس نجوم.', 'error');
+            if (comment.length > 1200) return showToast('التعليق طويل جداً.', 'error');
+            if (files.length > 3) return showToast('الحد الأقصى 3 ملفات فقط.', 'error');
+            for (const file of files) {
+                const video = file.type === 'video/mp4' && file.name.toLowerCase().endsWith('.mp4');
+                const image = ['image/jpeg','image/png','image/webp'].includes(file.type);
+                if (!video && !image) return showToast('الملفات المسموحة: JPG وPNG وWEBP وMP4 فقط.', 'error');
+                if (file.size > (video ? 20 : 10) * 1024 * 1024) return showToast(video ? 'حجم الفيديو يجب ألا يتجاوز 20MB.' : 'حجم الصورة يجب ألا يتجاوز 10MB.', 'error');
+            }
+            const submit = form.querySelector('button[type="submit"]');
+            submit.disabled = true; submit.textContent = 'جارٍ إرسال التقييم...';
+            try {
+                const media = [];
+                for (const file of files) {
+                    const isVideo = file.type === 'video/mp4';
+                    const extension = isVideo ? 'mp4' : file.type.split('/')[1];
+                    const path = `reviews/${Date.now()}-${Math.random().toString(36).slice(2,10)}.${extension}`;
+                    const {data:uploaded, error:uploadError} = await supabaseClient.storage.from('customer-reviews').upload(path, file, {
+                        cacheControl:'3600', upsert:false, contentType:file.type
+                    });
+                    if (uploadError) throw uploadError;
+                    const {data:publicData} = supabaseClient.storage.from('customer-reviews').getPublicUrl(uploaded.path);
+                    media.push({url:publicData.publicUrl, path:uploaded.path, type:isVideo?'video':'image'});
+                }
+                const {data:row, error} = await supabaseClient.from('reviews').insert({
+                    product_id:productId, author, rating, comment, status:'pending',
+                    featured_home:false, media
+                }).select('id,product_id,author,rating,comment,status,media,featured_home,created_at').single();
+                if (error) throw error;
+                appState.reviews.unshift({
+                    id:row.id, productId:row.product_id, author:row.author, rating:Number(row.rating),
+                    comment:row.comment || '', status:row.status, media:row.media || [],
+                    featuredHome:false, date:row.created_at ? new Date(row.created_at).toISOString().slice(0,10) : ''
+                });
+                form.reset();
+                showToast('وصل تقييمك بنجاح، وسيظهر بعد موافقة إدارة المتجر.', 'warning');
+                openProductModal(productId);
+            } catch (error) {
+                console.error('Review submission failed:', error);
+                showToast('تعذر إرسال التقييم أو الملفات: ' + (error.message || 'خطأ غير معروف'), 'error');
+            } finally {
+                submit.disabled = false; submit.textContent = 'إرسال التقييم للمراجعة';
+            }
         }
 
         // --- 6. REEL VIEWER: uploaded videos only, with smooth in-page navigation ---
         let reelViewerState = null;
 
         function getReelViewerItems(type) {
+            if (type === 'customer-review') {
+                return appState.reviews.filter(review => review.status === 'approved' && review.featuredHome)
+                    .flatMap(review => (review.media || []).filter(file => file.type === 'video' && file.url).map(file => ({
+                        id: review.id, videoUrl:file.url, cover:(review.media || []).find(media => media.type === 'image')?.url || '',
+                        customer:review.author, quote:review.comment, rating:review.rating, productId:review.productId
+                    })));
+            }
             if (type === 'feedback') {
                 return appState.feedbackReels.filter(item =>
                     !!item.videoUrl && (!item.theme || item.theme === 'both' || item.theme === activeTheme)
@@ -1746,6 +1824,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function openFeedbackReelModal(fbId) {
             openReelViewer('feedback', fbId);
+        }
+
+        function openCustomerReviewReelModal(reviewId) {
+            openReelViewer('customer-review', reviewId);
         }
 
         function openReelViewer(type, itemId) {
@@ -1781,7 +1863,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const safeIndex = Math.max(0, Math.min(index, items.length - 1));
             reelViewerState.index = safeIndex;
             const item = items[safeIndex];
-            const product = type === 'shoppable' ? appState.products.find(p => p.id === item.productId) : null;
+            const product = (type === 'shoppable' || type === 'customer-review') ? appState.products.find(p => p.id === item.productId) : null;
             const body = document.getElementById('reel-modal-body');
             const oldPlayer = body.querySelector('video');
             if (oldPlayer) {
@@ -1810,8 +1892,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 </div>`
                 : `<div class="relative z-10 p-6 bg-dark-900/90 backdrop-blur-md border-t border-dark-600 mt-auto">
                     <div class="text-yellow-400 text-sm mb-2">${'★'.repeat(Math.max(0, Math.min(5, Number(item.rating) || 5)))}</div>
-                    <p class="text-base font-bold text-white mb-3">${item.quote || ''}</p>
-                    <div class="flex items-center gap-2 text-xs text-gray-300 font-bold"><i class="fa-solid fa-circle-check text-green-400"></i><span>${item.customer || ''}</span></div>
+                    <p class="text-base font-bold text-white mb-3">${escapeReviewText(item.quote || '')}</p>
+                    <div class="flex items-center gap-2 text-xs text-gray-300 font-bold"><i class="fa-solid fa-circle-check text-green-400"></i><span>${escapeReviewText(item.customer || '')}</span></div>
+                    ${type === 'customer-review' && product ? `<button onclick="closeReelModal();openProductModal('${product.id}')" class="mt-3 w-full bg-fire-gradient text-white rounded-xl py-2.5 text-xs font-extrabold">عرض المنتج والتقييم</button>` : ''}
                 </div>`;
 
             body.innerHTML = `
@@ -2519,68 +2602,114 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Reviews Moderation
-        function updatePendingBadge() {
-            const pendingCount = appState.reviews.filter(r => r.status === 'pending').length;
-            document.getElementById('pending-reviews-badge').textContent = pendingCount;
+        async function ensureReviewAdmin() {
+            if (!supabaseClient) { showToast('تعذر الاتصال بقاعدة البيانات.', 'error'); return false; }
+            const {data} = await supabaseClient.auth.getSession();
+            if (!data.session) {
+                showToast('لإدارة التقييمات، سجّل دخول حساب Supabase من تبويب الواجهة والريلز أولاً.', 'warning');
+                return false;
+            }
+            return true;
         }
 
-        function renderAdminReviews() {
+        async function updatePendingBadge() {
+            const pendingCount = appState.reviews.filter(r => r.status === 'pending').length;
+            const badge = document.getElementById('pending-reviews-badge');
+            if (badge) badge.textContent = pendingCount;
+        }
+
+        async function renderAdminReviews() {
             const container = document.getElementById('admin-reviews-list');
-            if (appState.reviews.length === 0) {
-                container.innerHTML = `<p class="text-sm text-gray-400">لا توجد تعليقات حالياً.</p>`;
+            if (!container) return;
+            const {data:sessionData} = await supabaseClient.auth.getSession();
+            let reviews = appState.reviews;
+            if (sessionData.session) {
+                const {data,error} = await supabaseClient.from('reviews').select('id,product_id,author,rating,comment,status,media,featured_home,created_at').order('created_at',{ascending:false});
+                if (!error) reviews = (data || []).map(row => ({
+                    id:row.id, productId:row.product_id, author:row.author, rating:Number(row.rating),
+                    comment:row.comment || '', status:row.status, media:row.media || [],
+                    featuredHome:!!row.featured_home, date:row.created_at ? new Date(row.created_at).toISOString().slice(0,10) : ''
+                }));
+                appState.reviews = reviews;
+            } else {
+                container.innerHTML = '<p class="text-sm text-amber-300">سجّل دخول حساب الإدارة من تبويب «الواجهة والريلز» حتى تظهر التقييمات المعلّقة وتقدر توافق عليها أو تختار فيديوهات الرئيسية.</p>';
                 return;
             }
-
-            container.innerHTML = appState.reviews.map(rev => {
+            if (!reviews.length) {
+                container.innerHTML = '<p class="text-sm text-gray-400">لا توجد تقييمات حالياً.</p>';
+                updatePendingBadge(); return;
+            }
+            container.innerHTML = reviews.map(rev => {
                 const prod = appState.products.find(p => p.id === rev.productId);
                 const isPending = rev.status === 'pending';
-
+                const hasVideo = (rev.media || []).some(file => file.type === 'video' && file.url);
+                const statusLabel = rev.status === 'pending' ? 'بانتظار الموافقة' : rev.status === 'approved' ? 'منشور تحت المنتج' : 'مرفوض';
                 return `
-                    <div class="bg-dark-900 border ${isPending ? 'border-yellow-500/50' : 'border-dark-600'} p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-extrabold text-sm text-white">${rev.author}</span>
-                                <span class="text-yellow-400 text-xs">${'★'.repeat(rev.rating)}</span>
-                                <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
-                                    isPending ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'
-                                }">
-                                    ${isPending ? 'بانتظار الموافقة' : 'منشور في المتجر'}
-                                </span>
+                    <div class="bg-dark-900 border ${isPending ? 'border-yellow-500/50' : 'border-dark-600'} p-4 rounded-2xl space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-extrabold text-sm text-white">${escapeReviewText(rev.author)}</span>
+                                    <span class="text-yellow-400 text-xs">${'★'.repeat(rev.rating)}</span>
+                                    <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${isPending ? 'bg-yellow-500/20 text-yellow-400' : rev.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}">${statusLabel}</span>
+                                </div>
+                                ${rev.comment ? `<p class="text-xs text-gray-300 whitespace-pre-wrap">"${escapeReviewText(rev.comment)}"</p>` : '<p class="text-xs text-gray-500">بدون تعليق نصي</p>'}
+                                <p class="text-[11px] text-gray-500">المنتج: ${prod ? `${escapeReviewText(prod.title)} (${escapeReviewText(prod.sku)})` : 'منتج محذوف'} • ${rev.date || ''}</p>
                             </div>
-                            <p class="text-xs text-gray-300">"${rev.comment}"</p>
-                            <p class="text-[11px] text-gray-500">المنتج: ${prod ? `${prod.title} (${prod.sku})` : 'منتج محذوف'} • ${rev.date}</p>
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                ${isPending ? `
+                                    <button onclick="approveReview('${rev.id}')" class="bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded-xl text-xs font-extrabold"><i class="fa-solid fa-check ml-1"></i> موافقة</button>
+                                    <button onclick="rejectReview('${rev.id}')" class="bg-red-700 hover:bg-red-600 text-white px-3 py-2 rounded-xl text-xs font-extrabold">رفض</button>
+                                ` : ''}
+                                ${rev.status === 'approved' && hasVideo ? `
+                                    <button onclick="setReviewHomepage('${rev.id}',${!rev.featuredHome})" class="${rev.featuredHome ? 'bg-fire-gradient text-white' : 'bg-dark-700 text-gray-200'} px-3 py-2 rounded-xl text-xs font-extrabold">${rev.featuredHome ? 'إزالة من الرئيسية' : 'إظهار في الصفحة الرئيسية'}</button>
+                                ` : ''}
+                                <button onclick="deleteReview('${rev.id}')" class="bg-dark-800 hover:bg-red-600 border border-dark-600 text-gray-300 px-3 py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-trash"></i> حذف</button>
+                            </div>
                         </div>
-
-                        <div class="flex items-center gap-2 shrink-0">
-                            ${isPending ? `
-                                <button onclick="approveReview('${rev.id}')" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition">
-                                    <i class="fa-solid fa-check ml-1"></i> موافقة ونشر
-                                </button>
-                            ` : ''}
-                            <button onclick="deleteReview('${rev.id}')" class="bg-dark-800 hover:bg-red-600 border border-dark-600 text-gray-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                                <i class="fa-solid fa-trash"></i> حذف
-                            </button>
-                        </div>
+                        ${renderReviewMedia(rev.media)}
+                        ${rev.status === 'approved' && hasVideo ? `<p class="text-[11px] ${rev.featuredHome ? 'text-green-400' : 'text-gray-500'}">${rev.featuredHome ? 'هذا الفيديو ظاهر في ريلز تقييمات العملاء بالصفحة الرئيسية.' : 'هذا الفيديو يظهر تحت المنتج فقط حالياً.'}</p>` : ''}
                     </div>
                 `;
             }).join('');
+            updatePendingBadge();
         }
 
-        function approveReview(revId) {
-            const idx = appState.reviews.findIndex(r => r.id === revId);
-            if (idx > -1) {
-                appState.reviews[idx].status = 'approved';
-                saveState();
-                renderAdminReviews();
-                showToast('تمت الموافقة على التعليق ونشره في المتجر!');
+        async function approveReview(revId) {
+            if (!await ensureReviewAdmin()) return;
+            const {error} = await supabaseClient.from('reviews').update({status:'approved'}).eq('id',revId);
+            if (error) return showToast('تعذرت الموافقة: ' + error.message,'error');
+            await loadCustomerReviews(); renderAdminReviews(); renderAll();
+            showToast('تمت الموافقة على التقييم ونشره تحت المنتج. خيار الرئيسية منفصل.');
+        }
+
+        async function rejectReview(revId) {
+            if (!await ensureReviewAdmin()) return;
+            const {error} = await supabaseClient.from('reviews').update({status:'rejected',featured_home:false}).eq('id',revId);
+            if (error) return showToast('تعذر رفض التقييم: ' + error.message,'error');
+            await loadCustomerReviews(); renderAdminReviews(); renderAll();
+            showToast('تم رفض التقييم ولن يظهر للزوار.','warning');
+        }
+
+        async function setReviewHomepage(revId, enabled) {
+            if (!await ensureReviewAdmin()) return;
+            const {error} = await supabaseClient.from('reviews').update({featured_home:!!enabled}).eq('id',revId).eq('status','approved');
+            if (error) return showToast('تعذر تحديث اختيار الصفحة الرئيسية: ' + error.message,'error');
+            await loadCustomerReviews(); renderAdminReviews(); renderAll();
+            showToast(enabled ? 'تم اختيار الفيديو للعرض في الرئيسية.' : 'تمت إزالة الفيديو من الرئيسية.');
+        }
+
+        async function deleteReview(revId) {
+            if (!await ensureReviewAdmin()) return;
+            const review = appState.reviews.find(item => item.id === revId);
+            const {error} = await supabaseClient.from('reviews').delete().eq('id',revId);
+            if (error) return showToast('تعذر حذف التقييم: ' + error.message,'error');
+            if (review?.media?.length) {
+                const paths = review.media.map(file => file.path).filter(Boolean);
+                if (paths.length) await supabaseClient.storage.from('customer-reviews').remove(paths);
             }
-        }
-
-        function deleteReview(revId) {
-            appState.reviews = appState.reviews.filter(r => r.id !== revId);
-            saveState();
-            renderAdminReviews();
-            showToast('تم حذف التعليق.');
+            await loadCustomerReviews(); renderAdminReviews(); renderAll();
+            showToast('تم حذف التقييم ومرفقاته.');
         }
 
         function resetDemoData() {
@@ -2597,6 +2726,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
                 const {data: authData} = await supabaseClient.auth.getSession();
                 updateMediaAuthUI(authData.session);
+                await loadCustomerReviews();
                 const {data, error} = await supabaseClient
                     .from('storefront_state')
                     .select('state')
@@ -2622,6 +2752,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 }
             }
             if (!appState.whatsapp) appState.whatsapp = JSON.parse(JSON.stringify(DEFAULT_STATE.whatsapp));
+            if (!supabaseClient) appState.reviews = appState.reviews || [];
             renderAll();
         }
         window.addEventListener('DOMContentLoaded', initializeStorefront);
