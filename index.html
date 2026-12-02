@@ -545,7 +545,7 @@
 
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">صورة إضافية (اختياري)</label>
-                            <input type="file" id="prod-image2-file" accept="image/*" onchange="uploadSelectedMedia(this,'prod-image2','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                            <input type="file" id="prod-image2-file" accept="*/*" onchange="uploadSelectedMedia(this,'prod-image2','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-xs text-white">
                             <input type="hidden" id="prod-image2">
                             <img id="prod-image2-preview" class="hidden mt-2 h-20 w-20 rounded-xl object-cover border border-dark-600" alt="معاينة الصورة الإضافية">
                         </div>
@@ -633,27 +633,27 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                                 <div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-1" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 1">
-                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-1','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-1','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-1">
                                     <p class="text-[10px] text-gray-500 mt-1">الصورة 1</p>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-2" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 2">
-                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-2','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-2','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-2">
                                     <p class="text-[10px] text-gray-500 mt-1">الصورة 2</p>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-3" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 3">
-                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-3','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-3','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-3">
                                     <p class="text-[10px] text-gray-500 mt-1">الصورة 3</p>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-4" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 4">
-                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-4','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-4','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-4">
                                     <p class="text-[10px] text-gray-500 mt-1">الصورة 4</p>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-5" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 5">
-                                    <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'admin-hero-image-5','image')" class="w-full text-[11px] text-gray-300">
+                                    <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-5','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-5">
                                     <p class="text-[10px] text-gray-500 mt-1">الصورة 5</p>
                                 </div>
@@ -681,7 +681,7 @@
                             <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-video-url">
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
-                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-cover">
                             <select id="reel-product-select" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                                 <!-- Populated with products -->
@@ -698,10 +698,10 @@
                             <input type="text" id="fb-reel-customer" required placeholder="اسم العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                             <input type="text" id="fb-reel-quote" required placeholder="ملخص رأي العميل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
                             <label class="block text-xs text-gray-400">ارفع فيديو تجربة العميل</label>
-                            <input type="file" accept="video/*" onchange="uploadSelectedMedia(this,'fb-reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'fb-reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-video-url">
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
-                            <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-cover">
                             <button type="submit" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">إضافة إلى تجارب العملاء</button>
                         </form>
