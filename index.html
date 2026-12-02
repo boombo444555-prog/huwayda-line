@@ -135,6 +135,26 @@ body:before{display:none!important}
 .section{max-width:1440px!important}
 @media(max-width:900px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:0!important}.hero-art{min-height:300px!important}.hero-image-frame{height:390px}}
 @media(max-width:700px){.hero{grid-template-columns:1fr!important;padding:42px 18px!important;text-align:start!important;gap:24px!important}.hero-copy{margin:0!important}.hero h1{font-size:42px!important}.hero-buttons,.hero-note{justify-content:flex-start!important}.hero-art{min-height:0!important}.hero-image-frame{height:340px}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.category-tile-label{font-size:12px;padding-top:8px}.products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.photo{aspect-ratio:3/4!important}}
+
+/* Full-width editorial campaign banners, stacked vertically for mobile-first browsing */
+.hero{display:flex!important;flex-direction:column!important;min-height:0!important;padding:42px clamp(16px,4vw,64px) 24px!important;gap:26px!important;background:#eeece6!important}
+.hero-copy{width:100%!important;max-width:1100px!important;margin:0 auto!important;text-align:center!important}
+.hero-copy .eyebrow,.hero-copy .hero-note{justify-content:center!important}
+.hero-copy .hero-buttons{justify-content:center!important}
+.hero h1{font-size:clamp(34px,4.2vw,58px)!important}
+.hero-banners{width:100%;max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.hero-banner{width:100%;height:clamp(190px,38vw,560px);overflow:hidden;background:#dedbd2}
+.hero-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-banner:empty{display:none}
+@media(max-width:760px){
+ .hero{padding:30px 0 16px!important;gap:20px!important}
+ .hero-copy{padding:0 18px!important}
+ .hero h1{font-size:34px!important}
+ .hero-copy>p{font-size:13px!important}
+ .hero-banners{gap:10px}
+ .hero-banner{height:auto;aspect-ratio:16/9}
+}
+
 </style></head>
 <body>
 <div class="topline"></div>
@@ -145,7 +165,13 @@ body:before{display:none!important}
 </header>
 <section class="hero" id="story">
 <div class="hero-copy"><span class="eyebrow"><i></i> YOUR STYLE, YOUR STORY</span><h1>كل قطعة إلها<br><span class="gradient-text">حكاية… اختاري</span><br>حكايتك 💗</h1><p>جميع القطع المميزة بتلاقوها عنا 😍✌️ اكتشفي تشكيلتنا، اختاري اللي بشبهك، وخلي إطلالتك تحكي عنك.</p><div class="hero-buttons"><a class="btn btn-primary" href="#shop">اكتشفي التشكيلة <span>←</span></a><a class="btn btn-ghost" href="https://www.instagram.com/huwayda_line/" target="_blank" rel="noopener">تابعينا على إنستغرام ↗</a></div><div class="hero-note"><span></span> اختيارات بتحبيها، وتجربة تسوق أسهل</div></div>
-<div class="hero-art"><div class="hero-image-frame"><img id="storeHeroImage" alt="Huwayda Line collection" loading="eager"><div class="hero-image-caption"><span>HUWAYDA LINE</span><small>THE NEW COLLECTION</small></div></div></div>
+<div class="hero-banners" id="heroBanners" aria-label="Huwayda Line collections">
+<div class="hero-banner" data-banner="0"><img alt="Huwayda Line collection 1" loading="eager"></div>
+<div class="hero-banner" data-banner="1"><img alt="Huwayda Line collection 2" loading="lazy"></div>
+<div class="hero-banner" data-banner="2"><img alt="Huwayda Line collection 3" loading="lazy"></div>
+<div class="hero-banner" data-banner="3"><img alt="Huwayda Line collection 4" loading="lazy"></div>
+<div class="hero-banner" data-banner="4"><img alt="Huwayda Line collection 5" loading="lazy"></div>
+</div>
 </section>
 <div class="marquee"><div class="marquee-track"><span>HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b> HUWAYDA LINE <b>✦</b> NEW LOOKS <b>✦</b> YOUR STYLE <b>✦</b> MADE WITH LOVE <b>✦</b></span></div></div>
 <main>
@@ -388,7 +414,7 @@ idleTimer=setTimeout(idle,6500);
 if(!db)return;
 try{
 const [settingsResult,storiesResult]=await Promise.all([db.from('site_settings').select('value').eq('id','storefront').maybeSingle(),db.from('stories').select('*').eq('active',true).order('created_at',{ascending:true}).limit(30)]);
-const settings=settingsResult.data?.value;if(settings){const lang=currentLang();const hero=settings.hero?.[lang]||settings.hero?.ar;const intro=settings.intro?.[lang]||settings.intro?.ar;const heroImage=document.getElementById("storeHeroImage");if(heroImage&&settings.images?.hero){heroImage.src=settings.images.hero;heroImage.parentElement.classList.add("has-image")}const categoryLabels={shoes:{ar:"أحذية",he:"נעליים",en:"Shoes"},sport:{ar:"ملابس رياضية",he:"בגדי ספורט",en:"Sport Wear"},tools:{ar:"أدوات رياضية",he:"ציוד ספורט",en:"Sports Tools"},casual:{ar:"كاجوال",he:"בגדי יום-יום",en:"Casual Wear"},dress:{ar:"فساتين",he:"שמלות",en:"Dresses"},used:{ar:"Pre-Loved",he:"יד שנייה",en:"Pre-Loved"},swim:{ar:"ملابس سباحة",he:"בגדי ים",en:"Swimwear"},lingerie:{ar:"لانجري",he:"הלבשה תחתונה",en:"Lingerie"}};document.querySelectorAll("#categoryGrid .category-tile").forEach(tile=>{const key=tile.dataset.cat;const url=settings.images?.categories?.[key];const image=tile.querySelector(".category-tile-image");if(url)image.style.backgroundImage="url("+JSON.stringify(url)+")";const label=tile.querySelector(".category-tile-label");if(label&&categoryLabels[key])label.textContent=categoryLabels[key][lang]||categoryLabels[key].ar});const h=document.querySelector('.hero h1');if(hero&&h){const safeText=String(hero).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));h.textContent=safeText}const p=document.querySelector('.hero-copy > p');if(intro&&p)p.textContent=intro;if(settings.design?.accent)document.documentElement.style.setProperty('--accent',settings.design.accent);if(settings.design?.secondary)document.documentElement.style.setProperty('--purple',settings.design.secondary);if(settings.design?.theme&&!localStorage.getItem('huwayda-theme'))document.documentElement.dataset.theme=settings.design.theme;if(settings.design?.catVisible===false)document.querySelector('.companion').style.display='none';if(settings.overrides){Object.entries(settings.overrides).forEach(([key,value])=>{const el=document.querySelector('[data-hl-editor-key=\"'+key+'\"]');if(el)el.textContent=value;else{const all=[...document.querySelectorAll('.hero h1,.hero-copy p,.section h2,.section-sub,.promo h2,.promo p')];const match=key.match(/-(\\d+)$/);if(match&&all[Number(match[1])])all[Number(match[1])].textContent=value}})}}
+const settings=settingsResult.data?.value;if(settings){const lang=currentLang();const hero=settings.hero?.[lang]||settings.hero?.ar;const intro=settings.intro?.[lang]||settings.intro?.ar;const bannerImages=Array.isArray(settings.images?.heroSlides)?settings.images.heroSlides:[];document.querySelectorAll("#heroBanners .hero-banner").forEach((banner,i)=>{const img=banner.querySelector("img");const url=bannerImages[i]||(i===0?settings.images?.hero:"");if(url){img.src=url;banner.style.display="block"}else{banner.style.display="none"}})const categoryLabels={shoes:{ar:"أحذية",he:"נעליים",en:"Shoes"},sport:{ar:"ملابس رياضية",he:"בגדי ספורט",en:"Sport Wear"},tools:{ar:"أدوات رياضية",he:"ציוד ספורט",en:"Sports Tools"},casual:{ar:"كاجوال",he:"בגדי יום-יום",en:"Casual Wear"},dress:{ar:"فساتين",he:"שמלות",en:"Dresses"},used:{ar:"Pre-Loved",he:"יד שנייה",en:"Pre-Loved"},swim:{ar:"ملابس سباحة",he:"בגדי ים",en:"Swimwear"},lingerie:{ar:"لانجري",he:"הלבשה תחתונה",en:"Lingerie"}};document.querySelectorAll("#categoryGrid .category-tile").forEach(tile=>{const key=tile.dataset.cat;const url=settings.images?.categories?.[key];const image=tile.querySelector(".category-tile-image");if(url)image.style.backgroundImage="url("+JSON.stringify(url)+")";const label=tile.querySelector(".category-tile-label");if(label&&categoryLabels[key])label.textContent=categoryLabels[key][lang]||categoryLabels[key].ar});const h=document.querySelector('.hero h1');if(hero&&h){const safeText=String(hero).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));h.textContent=safeText}const p=document.querySelector('.hero-copy > p');if(intro&&p)p.textContent=intro;if(settings.design?.accent)document.documentElement.style.setProperty('--accent',settings.design.accent);if(settings.design?.secondary)document.documentElement.style.setProperty('--purple',settings.design.secondary);if(settings.design?.theme&&!localStorage.getItem('huwayda-theme'))document.documentElement.dataset.theme=settings.design.theme;if(settings.design?.catVisible===false)document.querySelector('.companion').style.display='none';if(settings.overrides){Object.entries(settings.overrides).forEach(([key,value])=>{const el=document.querySelector('[data-hl-editor-key=\"'+key+'\"]');if(el)el.textContent=value;else{const all=[...document.querySelectorAll('.hero h1,.hero-copy p,.section h2,.section-sub,.promo h2,.promo p')];const match=key.match(/-(\\d+)$/);if(match&&all[Number(match[1])])all[Number(match[1])].textContent=value}})}}
 const stories=(storiesResult.data||[]).filter(x=>x.featured||!x.expires_at||new Date(x.expires_at)>new Date());const strip=document.getElementById('storeStories');if(!strip||!stories.length)return;
 strip.innerHTML=stories.map((x,i)=>'<button class="story-bubble" type="button" data-story-index="'+i+'"><span class="story-ring">'+(x.media_type==='video'?'<video muted playsinline src="'+x.media_url+'"></video>':'<img loading="lazy" src="'+x.media_url+'" alt="">')+'</span><small>'+String(x.title||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</small></button>').join('');
 let index=0,timer=null;const viewer=document.getElementById('storyViewer'),media=document.getElementById('storyMedia'),progress=document.getElementById('storyProgress');
