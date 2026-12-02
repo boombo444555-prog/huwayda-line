@@ -1769,17 +1769,13 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     const {data:publicData} = supabaseClient.storage.from('customer-reviews').getPublicUrl(uploaded.path);
                     media.push({url:publicData.publicUrl, path:uploaded.path, type:isVideo?'video':'image'});
                 }
-                const {data:row, error} = await supabaseClient.from('reviews').insert({
+                const {error} = await supabaseClient.from('reviews').insert({
                     product_id:productId, author, rating, comment, status:'pending',
                     featured_home:false, media
-                }).select('id,product_id,author,rating,comment,status,media,featured_home,created_at').single();
-                if (error) throw error;
-                appState.reviews.unshift({
-                    id:row.id, productId:row.product_id, author:row.author, rating:Number(row.rating),
-                    comment:row.comment || '', status:row.status, media:row.media || [],
-                    featuredHome:false, date:row.created_at ? new Date(row.created_at).toISOString().slice(0,10) : ''
                 });
+                if (error) throw error;
                 form.reset();
+                await loadCustomerReviews();
                 showToast('وصل تقييمك بنجاح، وسيظهر بعد موافقة إدارة المتجر.', 'warning');
                 openProductModal(productId);
             } catch (error) {
