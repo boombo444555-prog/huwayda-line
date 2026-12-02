@@ -130,6 +130,22 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 @media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
 @media(min-width:768px){.mobile-store-nav{display:none!important}}
 
+        /* Mobile-first reel viewer: fit the phone viewport and respect safe areas */
+        #reel-modal { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        #reel-modal > div { width: min(100%, 420px); max-height: 94dvh; }
+        #reel-modal-body { height: min(82dvh, 760px); max-height: 94dvh; aspect-ratio: auto; }
+        #reel-modal video, #reel-modal iframe { display:block; }
+        .reel-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        @media (max-width: 640px) {
+          #reel-modal { padding: 0 !important; align-items: center; }
+          #reel-modal > div { width: 100%; max-width: 100%; max-height: 100dvh; min-height: 100dvh; border-radius: 0; border: 0; margin: 0; display: flex; align-items: stretch; }
+          #reel-modal-body { width: 100%; height: 100dvh; min-height: 100dvh; max-height: 100dvh; }
+          #reel-modal button { touch-action: manipulation; }
+        }
+        @supports not (height: 100dvh) {
+          #reel-modal-body { height: 100vh; max-height: 100vh; }
+          @media (max-width: 640px) { #reel-modal > div { min-height: 100vh; } #reel-modal-body { height: 100vh; min-height: 100vh; max-height: 100vh; } }
+        }
     </style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
@@ -1588,9 +1604,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const prod = appState.products.find(p => p.id === reel.productId);
             const instagramEmbed = reel.instagramUrl ? getInstagramEmbedUrl(reel.instagramUrl) : '';
             const mediaLayer = instagramEmbed
-                ? `<iframe src="${instagramEmbed}" class="absolute inset-0 w-full h-full border-0 bg-black" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
+                ? `<iframe src="${instagramEmbed}" title="Instagram Reel" class="absolute inset-0 w-full h-full border-0 bg-black" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="${reel.instagramUrl}" target="_blank" rel="noopener noreferrer" class="absolute top-16 right-4 z-30 bg-black/80 text-white text-xs font-bold px-3 py-2 rounded-full border border-white/20">إذا لم يعمل الفيديو، افتحه على Instagram</a>`
                 : reel.videoUrl
-                    ? `<video src="${reel.videoUrl}" class="absolute inset-0 w-full h-full object-cover" controls autoplay playsinline></video>`
+                    ? `<video src="${reel.videoUrl}" class="absolute inset-0 w-full h-full object-contain bg-black" controls autoplay playsinline webkit-playsinline preload="metadata"></video>`
                     : `<img src="${reel.cover}" class="absolute inset-0 w-full h-full object-cover">`;
 
             const body = document.getElementById('reel-modal-body');
@@ -1628,6 +1644,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 </div>
             `;
 
+            const player = body.querySelector('video');
+            if (player) { player.playsInline = true; player.setAttribute('webkit-playsinline', ''); const playAttempt = player.play(); if (playAttempt && playAttempt.catch) playAttempt.catch(() => {}); }
             const modal = document.getElementById('reel-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1639,7 +1657,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             const body = document.getElementById('reel-modal-body');
             const feedbackMedia = fb.videoUrl
-                ? `<video src="${fb.videoUrl}" class="absolute inset-0 w-full h-full object-cover" controls autoplay playsinline></video>`
+                ? `<video src="${fb.videoUrl}" class="absolute inset-0 w-full h-full object-contain bg-black" controls autoplay playsinline webkit-playsinline preload="metadata"></video>`
                 : `<img src="${fb.cover}" class="absolute inset-0 w-full h-full object-cover">`;
             body.innerHTML = `
                 ${feedbackMedia}
