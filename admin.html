@@ -27,6 +27,15 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 #storiesPanel .grid{gap:16px}
 @media(max-width:700px){header{align-items:flex-start!important}main{padding:0 12px!important}.panel{padding:17px!important}}
 
+</style><style>
+.image-manager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.image-field{min-width:0;border:1px solid #e5e0d8;border-radius:6px;padding:12px;background:#fff}
+.image-field label{display:block;font-weight:700;margin-bottom:9px}
+.image-field input{width:100%;font-size:12px}
+.image-preview{display:block;width:100%;height:190px;object-fit:cover;background:#f2efe9;margin-top:10px;border:1px solid #e5e0d8}
+.image-preview.wide{height:180px;object-fit:cover}
+@media(max-width:760px){.image-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.image-manager-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header><div><h1>HUWAYDA LINE ♡</h1><div id="adminSubtitle">لوحة إدارة المتجر</div></div><div><select id="adminLanguage" aria-label="Language" style="padding:9px;border:1px solid #e7cddd;border-radius:10px;background:white;font:inherit"><option value="ar">العربية</option><option value="he">עברית</option><option value="en">English</option></select><a href="./" style="color:#a33e76">عرض المتجر</a> <button id="logout" class="btn secondary hidden">تسجيل خروج</button></div></header>
 <main>
@@ -37,6 +46,15 @@ label{color:#4d4841!important;font-size:13px!important;font-weight:600!important
 <div class="panel"><h2>المنتجات الحالية</h2><div id="products" class="grid">جاري التحميل...</div></div>
 
 <div class="panel" id="editorPanel"><h2>محرر واجهة المتجر</h2><p class="muted">عدّلي النصوص الأساسية من المعاينة المباشرة، واحفظيها كإعدادات منشورة.</p><div class="grid"><div><label>عنوان الواجهة بالعربي</label><input id="heroAr" placeholder="كل قطعة إلها حكاية…"></div><div><label>العنوان بالإنجليزي</label><input id="heroEn" placeholder="Every piece has a story"></div><div><label>العنوان بالعبرية</label><input id="heroHe" placeholder="לכל פריט יש סיפור"></div><div><label>النص التعريفي بالعربي</label><textarea id="introAr" rows="2"></textarea></div><div><label>النص التعريفي بالإنجليزي</label><textarea id="introEn" rows="2"></textarea></div><div><label>النص التعريفي بالعبرية</label><textarea id="introHe" rows="2"></textarea></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="saveSettings">حفظ ونشر الإعدادات</button><button class="btn secondary" id="previewStore">معاينة المتجر</button></div><div id="settingsMsg" class="muted"></div><p class="muted">المعاينة المباشرة: اضغطي على عنوان أو نص داخل المعاينة لتعديله.</p><iframe id="visualPreview" title="معاينة المتجر المباشرة" src="./" style="display:none;width:100%;height:650px;border:1px solid #ead5e3;border-radius:16px;background:white"></iframe></div>
+<div class="panel" id="imageManager"><h2>صور المتجر والواجهة</h2><p class="muted">ارفعي الصور وشوفي شكلها قبل الحفظ. استخدمي صوراً أصلية واضحة، ويفضل WebP أو JPG.</p><div class="image-manager-grid">
+<div class="image-field"><label>صورة الواجهة الرئيسية · 1920 × 1000</label><input id="heroImageFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="heroImagePreview" class="image-preview wide" alt="معاينة صورة الواجهة"></div>
+<div class="image-field"><label>ملابس رياضية · 800 × 1000</label><input id="categorySportFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categorySportPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>كاجوال · 800 × 1000</label><input id="categoryCasualFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryCasualPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>فساتين · 800 × 1000</label><input id="categoryDressFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryDressPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>Pre-Loved · 800 × 1000</label><input id="categoryUsedFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryUsedPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>ملابس سباحة · 800 × 1000</label><input id="categorySwimFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categorySwimPreview" class="image-preview" alt="معاينة"></div>
+<div class="image-field"><label>لانجري · 800 × 1000</label><input id="categoryLingerieFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="categoryLingeriePreview" class="image-preview" alt="معاينة"></div>
+</div><button class="btn" id="saveStoreImages" type="button">حفظ صور الواجهة</button><div id="imagesMsg" class="muted"></div></div>
 <div class="panel" id="storiesPanel"><h2>قصص المتجر · مثل Instagram</h2><p class="muted">ارفعي صورة أو فيديو، حددي عنوان القصة ومدة ظهورها. القصص المميزة تبقى دائماً.</p><form id="storyForm"><div class="grid"><div><label>عنوان القصة</label><input id="storyTitle" required placeholder="وصل حديثاً"></div><div><label>الوسائط (صورة أو فيديو)</label><input id="storyFile" type="file" accept="image/*,video/mp4,video/webm" required></div><div><label>مدة الظهور</label><select id="storyDuration"><option value="24">24 ساعة</option><option value="48">48 ساعة</option><option value="72">3 أيام</option><option value="168">أسبوع</option><option value="0">بدون انتهاء</option></select></div><div style="display:flex;align-items:center;gap:8px"><input id="storyFeatured" type="checkbox" style="width:auto"><label for="storyFeatured">قصة مميزة تبقى دائماً</label></div></div><button class="btn" type="submit">رفع ونشر القصة</button></form><div id="storiesMsg" class="muted"></div><div id="storiesList" class="grid" style="margin-top:15px"></div></div>
 <div class="panel"><h2>إعدادات الواجهة</h2><div class="grid"><div><label>اللون الرئيسي</label><input id="accentColor" type="color" value="#c34d96"></div><div><label>لون مساعد</label><input id="secondaryColor" type="color" value="#a78bfa"></div><div><label>إظهار القطة المرافقة</label><select id="catVisible"><option value="true">إظهار</option><option value="false">إخفاء</option></select></div><div><label>الوضع الافتراضي</label><select id="defaultTheme"><option value="light">نهاري</option><option value="dark">ليلي</option></select></div></div><button class="btn" id="saveDesign">حفظ إعدادات التصميم</button></div>
 </section></main>
@@ -81,8 +99,46 @@ const observer=new MutationObserver(()=>apply(select.value));observer.observe(do
 </script>
 <script>
 const settingsDefaults={hero:{ar:"",en:"",he:""},intro:{ar:"",en:"",he:""},design:{accent:"#c34d96",secondary:"#a78bfa",catVisible:true,theme:"light"}};
-let siteSettings={...settingsDefaults};
-async function loadEditorData(){if(!client)return;const s=await client.from('site_settings').select('value').eq('id','storefront').maybeSingle();if(s.data?.value){siteSettings={...settingsDefaults,...s.data.value};$('heroAr').value=siteSettings.hero?.ar||'';$('heroEn').value=siteSettings.hero?.en||'';$('heroHe').value=siteSettings.hero?.he||'';$('introAr').value=siteSettings.intro?.ar||'';$('introEn').value=siteSettings.intro?.en||'';$('introHe').value=siteSettings.intro?.he||'';$('accentColor').value=siteSettings.design?.accent||settingsDefaults.design.accent;$('secondaryColor').value=siteSettings.design?.secondary||settingsDefaults.design.secondary;$('catVisible').value=String(siteSettings.design?.catVisible!==false);$('defaultTheme').value=siteSettings.design?.theme||'light'}await loadStories()}
+let siteSettings={...settingsDefaults,images:{hero:"",categories:{}}};
+// Storefront image manager with local previews and Supabase Storage uploads.
+const storeImageFields=[
+ {key:"hero",input:"heroImageFile",preview:"heroImagePreview"},
+ {key:"sport",input:"categorySportFile",preview:"categorySportPreview"},
+ {key:"casual",input:"categoryCasualFile",preview:"categoryCasualPreview"},
+ {key:"dress",input:"categoryDressFile",preview:"categoryDressPreview"},
+ {key:"used",input:"categoryUsedFile",preview:"categoryUsedPreview"},
+ {key:"swim",input:"categorySwimFile",preview:"categorySwimPreview"},
+ {key:"lingerie",input:"categoryLingerieFile",preview:"categoryLingeriePreview"}
+];
+function setStoreImagePreview(field,url){const img=$(field.preview);if(img){img.src=url||"";img.style.display=url?"block":"none"}}
+storeImageFields.forEach(field=>$(field.input)?.addEventListener("change",()=>{
+ const file=$(field.input).files[0];if(!file)return;
+ if(file.size>8*1024*1024){$("imagesMsg").textContent="حجم الصورة يجب أن يكون أقل من 8MB.";$(field.input).value="";return}
+ setStoreImagePreview(field,URL.createObjectURL(file));
+}));
+async function saveStoreImages(){
+ if(!client)return;
+ $("imagesMsg").textContent="جاري رفع الصور...";
+ siteSettings.images=siteSettings.images||{categories:{}};
+ siteSettings.images.categories=siteSettings.images.categories||{};
+ for(const field of storeImageFields){
+  const file=$(field.input).files[0];if(!file)continue;
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path="storefront/"+field.key+"-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+  const up=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){$("imagesMsg").textContent="فشل رفع "+field.key+": "+up.error.message;return}
+  const url=client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  if(field.key==="hero")siteSettings.images.hero=url;else siteSettings.images.categories[field.key]=url;
+  setStoreImagePreview(field,url);$(field.input).value="";
+ }
+ const {error}=await client.from("site_settings").upsert({id:"storefront",value:siteSettings,updated_at:new Date().toISOString()});
+ $("imagesMsg").textContent=error?"فشل حفظ الصور: "+error.message:"تم حفظ الصور. افتحي المعاينة لتشاهدي شكل المتجر.";
+ const frame=$("visualPreview");
+ if(frame&&frame.style.display!=="none")frame.src="./?preview="+Date.now();
+}
+$("saveStoreImages").addEventListener("click",saveStoreImages);
+
+async function loadEditorData(){if(!client)return;const s=await client.from('site_settings').select('value').eq('id','storefront').maybeSingle();if(s.data?.value){siteSettings={...settingsDefaults,...s.data.value,images:s.data.value.images||{hero:'',categories:{}}};$('heroAr').value=siteSettings.hero?.ar||'';$('heroEn').value=siteSettings.hero?.en||'';$('heroHe').value=siteSettings.hero?.he||'';$('introAr').value=siteSettings.intro?.ar||'';$('introEn').value=siteSettings.intro?.en||'';$('introHe').value=siteSettings.intro?.he||'';$('accentColor').value=siteSettings.design?.accent||settingsDefaults.design.accent;$('secondaryColor').value=siteSettings.design?.secondary||settingsDefaults.design.secondary;$('catVisible').value=String(siteSettings.design?.catVisible!==false);$('defaultTheme').value=siteSettings.design?.theme||'light'}for(const field of storeImageFields){const url=field.key==='hero'?siteSettings.images?.hero:siteSettings.images?.categories?.[field.key];if(url)setStoreImagePreview(field,url)}await loadStories()}
 async function saveSettings(){siteSettings={overrides:siteSettings.overrides||{},hero:{ar:$('heroAr').value,en:$('heroEn').value,he:$('heroHe').value},intro:{ar:$('introAr').value,en:$('introEn').value,he:$('introHe').value},design:{accent:$('accentColor').value,secondary:$('secondaryColor').value,catVisible:$('catVisible').value==='true',theme:$('defaultTheme').value}};const {error}=await client.from('site_settings').upsert({id:'storefront',value:siteSettings,updated_at:new Date().toISOString()});$('settingsMsg').textContent=error?'فشل الحفظ: '+error.message:'تم حفظ الإعدادات ونشرها. حدّثي المتجر لمشاهدة التغييرات.'}
 async function loadStories(){const {data,error}=await client.from('stories').select('*').order('created_at',{ascending:false});if(error){$('storiesList').textContent=error.message;return}const now=Date.now();const rows=(data||[]).filter(x=>x.featured||!x.expires_at||new Date(x.expires_at).getTime()>now);$('storiesList').innerHTML=rows.map(x=>'<article class="product"><img src="'+esc(x.media_url)+'" alt="" style="width:72px;height:90px;object-fit:cover;border-radius:10px"><div><b>'+esc(x.title)+'</b><div class="muted">'+(x.featured?'مميزة':x.expires_at?'تنتهي '+new Date(x.expires_at).toLocaleString('ar'):'بدون انتهاء')+'</div><button class="btn danger" onclick="removeStory(\''+x.id+'\')">حذف</button></div></article>').join('')||'لا توجد قصص منشورة.'}
 window.removeStory=async id=>{if(!confirm('حذف القصة؟'))return;const {error}=await client.from('stories').delete().eq('id',id);if(error)alert(error.message);else loadStories()};
