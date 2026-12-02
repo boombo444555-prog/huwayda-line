@@ -143,8 +143,9 @@
       const shoe=shoeForm();$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=!shoe;
       if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();
     }
+    const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.saveProduct=function(e){
-      const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),selected=shoe?adminSizes():[];
+      const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),shoeType=$('shoe-type').value,selected=shoe?adminSizes():[];
       const variants=draft.length?variantsFromDraft(old&&old.colorVariants||[]):(old&&old.colorVariants||[]);
       if(shoe){
         if(!selected.length){showToast('اختر نمرة أوروبية واحدة على الأقل.','error');e.preventDefault();return}
@@ -156,11 +157,10 @@
       const result=saveOriginal.call(this,e);
       const p=id?appState.products.find(x=>x.id===id):appState.products[0];
       if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}
-      if(p&&shoe){p.shoeType=$('shoe-type').value;p.sizes=selected}
+      if(p&&shoe){p.shoeType=shoeType;p.sizes=selected}
       if(p){saveState();renderAdminAll()}
       draft=[];colorStock={};renderDraft();return result;
     };
-    const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.editProduct=function(id){
       editOriginal.call(this,id);const p=appState.products.find(x=>x.id===id);
       draft=(p&&p.colorVariants||[]).flatMap(v=>(v.images||[]).map((url,i)=>({url,color:v.color,cover:url===v.thumbnail||(!v.thumbnail&&i===0)})));
