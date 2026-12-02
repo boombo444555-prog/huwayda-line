@@ -1012,10 +1012,28 @@
             const url = publicData.publicUrl;
             document.getElementById(targetId).value = url;
             const previewId = targetId + '-preview';
-            const preview = document.getElementById(previewId);
-            if (preview && kind === 'image') {
+            let preview = document.getElementById(previewId);
+            if (kind === 'image') {
+                if (preview) {
+                    preview.src = url;
+                    preview.classList.remove('hidden');
+                }
+            } else {
+                if (!preview) {
+                    preview = document.createElement('video');
+                    preview.id = previewId;
+                    preview.controls = true;
+                    preview.playsInline = true;
+                    preview.preload = 'metadata';
+                    preview.muted = true;
+                    preview.className = 'mt-3 w-full max-w-sm max-h-64 rounded-xl bg-black border border-dark-600 object-contain';
+                    const target = document.getElementById(targetId);
+                    if (target) target.insertAdjacentElement('afterend', preview);
+                }
                 preview.src = url;
                 preview.classList.remove('hidden');
+                preview.load();
+                preview.onerror = () => showToast('تم رفع الفيديو، لكن المتصفح لا يستطيع معاينة هذه الصيغة. جرّب MP4 بترميز H.264.', 'warning');
             }
             if (targetId.startsWith('admin-hero-image-')) {
                 const n = targetId.split('-').pop();
