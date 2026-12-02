@@ -728,9 +728,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <h3 class="text-base font-black mb-4 text-fire-red">إضافة ريل تسويقي (Shoppable Reel)</h3>
                         <form onsubmit="addShoppableReel(event)" class="space-y-3">
                             <input type="text" id="reel-title" required placeholder="عنوان الريل" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                            <input type="url" id="reel-instagram-url" placeholder="رابط Instagram Reel (اختياري)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white" dir="ltr">
-                            <label class="block text-xs text-gray-400">أو ارفع فيديو من جهازك</label>
-                            <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-xs text-gray-400">ارفع فيديو من جهازك (MP4 موصى به)</label>
+                            <input type="file" accept="video/*" onchange="uploadSelectedMedia(this,'reel-video-url','video')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="reel-video-url">
                             <label class="block text-xs text-gray-400">صورة غلاف (اختياري)</label>
                             <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
@@ -1122,17 +1121,6 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             showToast(isVideo ? 'تم رفع الفيديو بنجاح.' : 'تم رفع الصورة بنجاح.');
         }
 
-        function getInstagramEmbedUrl(rawUrl) {
-            try {
-                const parsed = new URL(rawUrl);
-                if (!/(^|\.)instagram\.com$/i.test(parsed.hostname)) return '';
-                const match = parsed.pathname.match(/^\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
-                if (!match) return '';
-                const kind = parsed.pathname.split('/').filter(Boolean)[0] || 'reel';
-                return `https://www.instagram.com/${kind}/${match[1]}/embed`;
-            } catch (error) { return ''; }
-        }
-
         // --- 3. TOAST NOTIFICATIONS ---
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -1262,6 +1250,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const visibleCatIds = appState.categories.filter(c => c.visible).map(c => c.id);
 
             const validReels = appState.shoppableReels.filter(reel => {
+                if (!reel.videoUrl) return false;
                 const prod = appState.products.find(p => p.id === reel.productId);
                 const reelTheme = reel.theme || 'both';
                 const productTheme = prod?.theme || 'both';
@@ -1426,7 +1415,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function renderFeedbackReels() {
             const container = document.getElementById('feedback-reels-grid');
-            container.innerHTML = appState.feedbackReels.filter(fb => !fb.theme || fb.theme === 'both' || fb.theme === activeTheme).map(fb => `
+            container.innerHTML = appState.feedbackReels.filter(fb => !!fb.videoUrl && (!fb.theme || fb.theme === 'both' || fb.theme === activeTheme)).map(fb => `
                 <div onclick="openFeedbackReelModal('${fb.id}')" 
                      class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
                     ${fb.videoUrl
@@ -1602,12 +1591,11 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const reel = appState.shoppableReels.find(r => r.id === reelId);
             if (!reel) return;
             const prod = appState.products.find(p => p.id === reel.productId);
-            const instagramEmbed = reel.instagramUrl ? getInstagramEmbedUrl(reel.instagramUrl) : '';
-            const mediaLayer = instagramEmbed
-                ? `<iframe src="${instagramEmbed}" title="Instagram Reel" class="absolute inset-0 w-full h-full border-0 bg-black" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="${reel.instagramUrl}" target="_blank" rel="noopener noreferrer" class="absolute top-16 right-4 z-30 bg-black/80 text-white text-xs font-bold px-3 py-2 rounded-full border border-white/20">إذا لم يعمل الفيديو، افتحه على Instagram</a>`
-                : reel.videoUrl
-                    ? `<video src="${reel.videoUrl}" class="absolute inset-0 w-full h-full object-contain bg-black" controls autoplay playsinline webkit-playsinline preload="metadata"></video>`
-                    : `<img src="${reel.cover}" class="absolute inset-0 w-full h-full object-cover">`;
+            if (!reel.videoUrl) {
+                showToast('هذا الريل لا يحتوي على فيديو مرفوع. أعد رفع الفيديو من لوحة التحكم.', 'error');
+                return;
+            }
+            const mediaLayer = `<video src="${reel.videoUrl}" class="absolute inset-0 w-full h-full object-contain bg-black" controls playsinline webkit-playsinline preload="metadata"></video>`;
 
             const body = document.getElementById('reel-modal-body');
             body.innerHTML = `
@@ -2122,14 +2110,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function addShoppableReel(e) {
             e.preventDefault();
-            const instagramUrl = document.getElementById('reel-instagram-url').value.trim();
             const videoUrl = document.getElementById('reel-video-url').value.trim();
-            if (!instagramUrl && !videoUrl) {
-                showToast('أضف رابط ريل إنستغرام أو ارفع فيديو.', 'error');
-                return;
-            }
-            if (instagramUrl && !getInstagramEmbedUrl(instagramUrl)) {
-                showToast('رابط إنستغرام غير صحيح. استخدم رابط Reel عام.', 'error');
+            if (!videoUrl) {
+                showToast('ارفع فيديو من جهازك أولاً قبل إضافة الريل.', 'error');
                 return;
             }
             appState.shoppableReels.unshift({
@@ -2137,7 +2120,6 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 theme: document.getElementById('reel-theme-target').value || 'both',
                 title: document.getElementById('reel-title').value.trim(),
                 cover: document.getElementById('reel-cover').value.trim(),
-                instagramUrl,
                 videoUrl,
                 productId: document.getElementById('reel-product-select').value,
                 views: 'ريل'
@@ -2158,8 +2140,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             e.preventDefault();
             const videoUrl = document.getElementById('fb-reel-video-url').value.trim();
             const cover = document.getElementById('fb-reel-cover').value.trim();
-            if (!videoUrl && !cover) {
-                showToast('ارفع فيديو التجربة أو صورة الغلاف على الأقل.', 'error');
+            if (!videoUrl) {
+                showToast('ارفع فيديو تجربة العميل أولاً. صورة الغلاف وحدها لا تكفي.', 'error');
                 return;
             }
             appState.feedbackReels.unshift({
