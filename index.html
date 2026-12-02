@@ -1368,7 +1368,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
                         <!-- Bottom Linked Product Pill -->
                         <div class="absolute bottom-3 inset-x-3 space-y-2">
-                            <p class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2">${reel.title}</p>
+                            <p class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2">${reel.title || 'ريل المتجر'}</p>
                             ${prod ? `
                                 <div class="bg-dark-900/90 backdrop-blur-md border border-dark-600/80 p-2 rounded-xl flex items-center gap-2">
                                     <img src="${prod.image}" class="w-8 h-8 rounded-lg object-cover shrink-0">
@@ -2244,7 +2244,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <div class="bg-dark-900 border border-dark-600 p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <img src="${r.cover || 'https://placehold.co/120x180/13161f/ff2a2a?text=REEL'}" class="w-10 h-14 rounded-lg object-cover shrink-0">
-                        <span class="text-xs font-bold truncate">${r.title}</span>
+                        <span class="text-xs font-bold truncate">${r.title || 'ريل بدون عنوان'}</span>
                     </div>
                     <button onclick="deleteShoppableReel('${r.id}')" class="text-red-400 hover:text-red-300 px-2 text-xs font-bold">حذف</button>
                 </div>
