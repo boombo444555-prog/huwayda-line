@@ -216,7 +216,8 @@
         const g=groups.get(btn.dataset.useGroup);
         if(!g || typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
         const colorName=g.color.replace(/-/g,' ');
-        window.addArchivedImagesToProduct(g.images,colorName,g.category);
+        const categoryValue = ({'أحذية':'أحذية','ملابس-رياضية':'ملابس رياضية','لانجري':'لانجري','أدوات-رياضية':'أدوات رياضية'})[g.category] || g.category.replace(/-/g,' ');
+        window.addArchivedImagesToProduct(g.images,colorName,categoryValue);
         document.querySelector('#admin-tab-btn-products')?.click();
         document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
       }));
