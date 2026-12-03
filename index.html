@@ -188,7 +188,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3"><select id="store-language" aria-label="Language" onchange="setStoreLanguage(this.value)" class="bg-dark-800 border border-dark-600 rounded-xl px-2 py-2 text-xs font-bold text-white"><option value="ar">العربية</option><option value="he">עברית</option><option value="en">English</option></select>
                 <button id="theme-toggle-button" class="theme-switch-btn" onclick="toggleStoreTheme()"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i><span id="theme-toggle-label">الثيم الزهري 🌸</span></button>
                 <!-- Admin Panel Toggle Button -->
                 <button onclick="openAdminAuth()" title="لوحة التحكم" 
@@ -438,8 +438,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <input type="text" id="cust-name" placeholder="الاسم الكامل *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
                 <div class="grid grid-cols-2 gap-2">
                     <input type="tel" id="cust-phone" placeholder="رقم الهاتف *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
-                    <input type="text" id="cust-city" placeholder="المدينة / العنوان *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
-                </div>
+                    <input type="text" id="cust-city" placeholder="المدينة / العنوان *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red"></div>
+                <input type="tel" id="cust-phone2" placeholder="رقم هاتف ثاني للتواصل (اختياري)" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
+                <div class="grid grid-cols-2 gap-2"><label class="flex items-center gap-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm"><input type="radio" name="order-kind" value="شراء" checked class="accent-orange-500"><span>شراء</span></label><label class="flex items-center gap-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm"><input type="radio" name="order-kind" value="تبديل" class="accent-orange-500"><span>تبديل</span></label></div>
             </div>
 
             <div class="pt-2 border-t border-dark-600/80 flex items-center justify-between">
@@ -562,10 +563,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
                             <select id="prod-category" onchange="autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
-                                <option value="أحذية">أحذية (SH-)</option>
-                                <option value="ملابس رياضية">ملابس رياضية (SD-)</option>
-                                <option value="لانجري">لانجري (LG-)</option>
-                                <option value="أدوات رياضية">أدوات رياضية (EQ-)</option>
+                                <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (JK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
 
@@ -586,7 +584,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">المقاسات المتوفرة (مفصولة بفاصلة) *</label>
-                            <input type="text" id="prod-sizes" required value="S, M, L, XL" placeholder="S, M, L, XL أو 40, 41, 42, 43" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
+                            <input type="text" id="prod-sizes" required value="XS, S, M, L, XL, XXL" placeholder="XS, S, M, L, XL, XXL أو 2, 4, 6, 8, 10, 12, 14 أو 40, 41, 42" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
                         </div>
 
                         <div>
@@ -844,7 +842,11 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 { id: 'ملابس رياضية', name: 'ملابس رياضية', prefix: 'SD', visible: true, icon: 'fa-shirt' },
                 { id: 'أحذية', name: 'أحذية', prefix: 'SH', visible: true, icon: 'fa-shoe-prints' },
                 { id: 'لانجري', name: 'لانجري', prefix: 'LG', visible: true, icon: 'fa-heart-pulse' },
-                { id: 'أدوات رياضية', name: 'أدوات رياضية', prefix: 'EQ', visible: true, icon: 'fa-dumbbell' }
+                { id: 'أدوات رياضية', name: 'أدوات رياضية', prefix: 'EQ', visible: true, icon: 'fa-dumbbell' },
+                { id: 'ملابس أطفال', name: 'ملابس أطفال', prefix: 'KB', visible: true, icon: 'fa-child' },
+                { id: 'لبس سبور', name: 'لبس سبور', prefix: 'SP', visible: true, icon: 'fa-person-running' },
+                { id: 'جاكيتات', name: 'جاكيتات', prefix: 'JK', visible: true, icon: 'fa-person-booth' },
+                { id: 'بنطلونات', name: 'بنطلونات', prefix: 'PT', visible: true, icon: 'fa-person' }
             ],
             products: [
                 {
@@ -1020,6 +1022,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
+        let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
+        const languageLabels={en:{'الرئيسية':'Home','الريلز':'Reels','آراء العملاء':'Customer reviews','العودة للمتجر':'Back to store','إدارة المنتجات والموديلات':'Product management','إظهار / إخفاء الأقسام':'Show / hide categories','الواجهة والريلز':'Homepage & reels','إعدادات واتساب':'WhatsApp settings','مراجعة التعليقات':'Review comments','بيانات التوصيل السريع:':'Delivery details:','الاسم الكامل *':'Full name *','رقم الهاتف *':'Phone number *','المدينة / العنوان *':'City / address *','رقم هاتف ثاني للتواصل (اختياري)':'Second contact phone (optional)','شراء':'Purchase','تبديل':'Exchange','الإجمالي الكلي:':'Grand total:','القسم *':'Category *','اسم المنتج *':'Product name *','السعر (₪) *':'Price (₪) *'},he:{'الرئيسية':'ראשי','الريلز':'סרטונים','آراء العملاء':'חוות דעת לקוחות','العودة للمتجر':'חזרה לחנות','إدارة المنتجات والموديلات':'ניהול מוצרים ודגמים','إظهار / إخفاء الأقسام':'הצגה / הסתרת קטגוריות','الواجهة والريلز':'עמוד הבית וסרטונים','إعدادات واتساب':'הגדרות WhatsApp','مراجعة التعليقات':'בדיקת תגובות','بيانات التوصيل السريع:':'פרטי משלוח:','الاسم الكامل *':'שם מלא *','رقم الهاتف *':'מספר טלפון *','المدينة / العنوان *':'עיר / כתובת *','رقم هاتف ثاني للتواصل (اختياري)':'טלפון נוסף ליצירת קשר (לא חובה)','شراء':'רכישה','تبديل':'החלפה','الإجمالي الكلي:':'סה״כ לתשלום:','القسم *':'קטגוריה *','اسم المنتج *':'שם המוצר *','السعر (₪) *':'מחיר (₪) *'}};
+        function setStoreLanguage(lang){storeLanguage=['ar','he','en'].includes(lang)?lang:'ar';localStorage.setItem('huwayda-language',storeLanguage);document.documentElement.lang=storeLanguage;document.documentElement.dir=storeLanguage==='en'?'ltr':'rtl';const el=document.getElementById('store-language');if(el)el.value=storeLanguage;const dict=languageLabels[storeLanguage]||{};document.querySelectorAll('[data-i18n]').forEach(n=>{if(dict[n.dataset.i18n])n.textContent=dict[n.dataset.i18n]});document.querySelectorAll('[data-i18n-placeholder]').forEach(n=>{if(dict[n.dataset.i18nPlaceholder])n.placeholder=dict[n.dataset.i18nPlaceholder]});renderNavigationAndTabs();}
         let adminThemeTarget = 'fire';
         const CUTE_HERO_DEFAULT = {
             title: 'تألقي بإطلالة ناعمة وأناقة تليق بك',
@@ -1322,6 +1327,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (slides.length > 1) heroSlideTimer = setInterval(paint, 5000);
         }
 
+        function localizedCategoryName(category){const n={'ملابس رياضية':{en:'Sportswear',he:'בגדי ספורט'},'أحذية':{en:'Shoes',he:'נעליים'},'لانجري':{en:'Lingerie',he:'הלבשה תחתונה'},'أدوات رياضية':{en:'Sports Equipment',he:'ציוד ספורט'},'ملابس أطفال':{en:'Kids Clothing',he:'בגדי ילדים'},'لبس سبور':{en:'Sport Outfits',he:'חליפות ספורט'},'جاكيتات':{en:'Jackets',he:'מעילים'},'بنطلونات':{en:'Pants',he:'מכנסיים'}};return n[category]?.[storeLanguage]||category;}
         function renderNavigationAndTabs() {
             const visibleCategories = appState.categories.filter(c => c.visible);
             
@@ -1331,7 +1337,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <a href="#hero-section" onclick="setCategory('الكل')" class="hover:text-fire-red transition">الرئيسية</a>
                 <a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>
                 ${visibleCategories.map(cat => `
-                    <a href="#catalog-section" onclick="setCategory('${cat.id}')" class="hover:text-fire-red transition">${cat.name}</a>
+                    <a href="#catalog-section" onclick="setCategory('${cat.id}')" class="hover:text-fire-red transition">${localizedCategoryName(cat.name)}</a>
                 `).join('')}
                 <a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>
             `;
@@ -1343,7 +1349,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             // Catalog Filter Tabs
             const tabsEl = document.getElementById('category-tabs');
-            const allTabs = [{ id: 'الكل', name: 'الكل', icon: 'fa-border-all' }, ...visibleCategories];
+            const allTabs = [{ id: 'الكل', name: storeLanguage==='en'?'All':storeLanguage==='he'?'הכל':'الكل', icon: 'fa-border-all' }, ...visibleCategories.map(c=>({...c,name:localizedCategoryName(c.name)}))];
             
             tabsEl.innerHTML = allTabs.map(tab => {
                 const isActive = activeCategory === tab.id;
@@ -2096,6 +2102,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             const name = document.getElementById('cust-name').value.trim();
             const phone = document.getElementById('cust-phone').value.trim();
+            const phone2 = document.getElementById('cust-phone2')?.value.trim() || '';
+            const orderKind = document.querySelector('input[name="order-kind"]:checked')?.value || 'شراء';
             const city = document.getElementById('cust-city').value.trim();
 
             if (!name || !phone || !city) {
@@ -2106,7 +2114,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             let orderText = `🔥 *طلب جديد من متجر Huwayda Line* 🔥\n\n`;
             orderText += `👤 *الاسم:* ${name}\n`;
             orderText += `📱 *الهاتف:* ${phone}\n`;
+            if (phone2) orderText += `📞 *هاتف إضافي:* ${phone2}\n`;
             orderText += `📍 *العنوان:* ${city}\n`;
+            orderText += `🧾 *نوع الطلب:* ${orderKind}\n`;
             orderText += `--------------------------\n`;
             orderText += `🛒 *تفاصيل المنتجات:*\n`;
 
@@ -2721,6 +2731,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         // --- 9. INITIALIZE APP ---
         async function initializeStorefront() {
+            setStoreLanguage(storeLanguage);
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             if (supabaseClient) {
                 supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
