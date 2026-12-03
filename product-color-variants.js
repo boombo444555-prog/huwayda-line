@@ -172,7 +172,9 @@
       }
       const paths = entries.map(entry => entry.name.split('/').filter(Boolean));
       const first = paths[0] && paths[0][0];
-      const hasBatchRoot = paths.length > 0 && paths.every(parts => parts.length > 1 && parts[0] === first);
+      const rootName = String(first || '').toLowerCase();
+      const hasBatchRoot = paths.length > 0 && paths.every(parts => parts.length > 1 && parts[0] === first) &&
+        (/(batch|stilo|women|shoes|products|export|catalog)/i.test(rootName) || paths.every(parts => parts.length > 3));
       const normalized = paths.map(parts => parts.slice(hasBatchRoot ? 1 : 0));
       const products = new Map();
       for (let i = 0; i < entries.length; i++) {
