@@ -77,7 +77,8 @@
     if (file.size > 12 * 1024 * 1024) return {ok:false,reason:'الصورة أكبر من 12MB'};
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
     const path = ROOT + '/' + slug(category) + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-    const mimeMap = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};\n    const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || mimeMap[ext] || 'image/jpeg'});
+    const mimeMap = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};
+    const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || mimeMap[ext] || 'image/jpeg'});
     if (error) return {ok:false,reason:error.message};
     return {ok:true};
   }
