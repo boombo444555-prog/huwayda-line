@@ -55,17 +55,28 @@
         <div><strong id="archive-count" class="text-sm">0 صورة غير مصنفة</strong><p class="text-[11px] text-gray-400">حدد الصور التي تخص نفس الموديل واللون.</p></div>
         <button type="button" id="archive-select-all" class="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs">تحديد الكل</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 bg-dark-900 border border-dark-600 rounded-xl p-3">
-        <input id="archive-model" type="text" placeholder="اسم الموديل (اختياري)" class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white">
-        <input id="archive-color" type="text" placeholder="اللون (مثلاً أسود) *" class="bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white">
-        <button type="button" id="archive-classify" class="bg-fire-gradient text-white rounded-lg px-4 py-2 text-xs font-extrabold">تصنيف الصور المحددة</button>
-      </div>
-      <div id="archive-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      <p class="text-xs text-gray-400 bg-dark-900 border border-dark-600 rounded-xl p-3">حدد الصور التي تريد جمعها في صنف واحد. سيظهر شريط ثابت أسفل الشاشة فيه خيارات التصنيف والحذف حتى أثناء التنقل بين الصور.</p>
+      <div id="archive-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pb-28"></div>
       <div class="border-t border-dark-600 pt-4">
         <div class="flex items-center justify-between gap-2 mb-3"><h4 class="font-black">المجموعات المصنفة</h4><span class="text-[11px] text-gray-400">جاهزة لإضافتها إلى نموذج المنتج</span></div>
         <div id="archive-classified-list" class="space-y-3"><p class="text-xs text-gray-500">اضغط تحديث الأرشيف لعرض المجموعات.</p></div>
       </div>`;
     nav.parentElement.insertAdjacentElement('afterend', panel);
+    const sticky = document.createElement('div');
+    sticky.id = 'archive-selection-bar';
+    sticky.className = 'hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[min(96vw,760px)] bg-dark-900 border border-fire-orange/70 shadow-2xl rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
+    sticky.innerHTML = '<div class="text-sm font-black text-white"><span id="archive-sticky-count">0</span> صورة محددة</div><div class="flex flex-wrap gap-2"><button type="button" id="archive-sticky-clear" class="bg-dark-700 text-gray-200 rounded-xl px-3 py-2 text-xs font-bold">إلغاء التحديد</button><button type="button" id="archive-sticky-delete" class="bg-red-700 text-white rounded-xl px-3 py-2 text-xs font-bold"><i class="fa-solid fa-trash ml-1"></i> حذف المحدد</button><button type="button" id="archive-sticky-classify" class="bg-fire-gradient text-white rounded-xl px-4 py-2 text-xs font-extrabold"><i class="fa-solid fa-folder-plus ml-1"></i> صنّف</button></div>';
+    document.body.appendChild(sticky);
+    const modal = document.createElement('div');
+    modal.id = 'archive-model-modal';
+    modal.className = 'hidden fixed inset-0 z-[110] bg-black/80 p-3 sm:p-6 overflow-y-auto';
+    modal.innerHTML = '<div class="max-w-xl mx-auto mt-8 bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6"><div class="flex items-center justify-between gap-3 mb-4"><h3 id="archive-modal-title" class="text-lg font-black">صنف جديد</h3><button type="button" id="archive-modal-close" class="text-gray-300 text-2xl leading-none">×</button></div><div id="archive-modal-content"></div></div>';
+    document.body.appendChild(modal);
+    $('archive-modal-close').addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+    $('archive-sticky-clear').addEventListener('click', () => { selected.clear(); renderArchive(); });
+    $('archive-sticky-delete').addEventListener('click', deleteSelectedArchiveImages);
+    $('archive-sticky-classify').addEventListener('click', openCreateModelModal);
     $('archive-files').addEventListener('change', e => uploadImages(Array.from(e.target.files || []), e.target));
     $('archive-folder').addEventListener('change', e => uploadFolder(Array.from(e.target.files || []), e.target));
     $('archive-zip').addEventListener('change', e => uploadZip(e.target));
@@ -74,7 +85,6 @@
       selected = selected.size === archiveItems.length ? new Set() : new Set(archiveItems.map(x => x.path));
       renderArchive();
     });
-    $('archive-classify').addEventListener('click', classifySelected);
   }
   function openArchive() {
     document.querySelectorAll('#admin-panel-view .admin-tab-content').forEach(el => el.classList.add('hidden'));
@@ -199,6 +209,7 @@
   }
   function renderArchive() {
     $('archive-count').textContent=archiveItems.length+' صورة غير مصنفة — المحدد '+selected.size;
+    updateSelectionBar();
     if(!archiveItems.length){$('archive-grid').innerHTML='<p class="text-xs text-gray-400 col-span-full py-8 text-center">الأرشيف فارغ حالياً. ارفع ألبوم صور أو ملف ZIP بالأعلى.</p>';return;}
     $('archive-grid').innerHTML=archiveItems.map(item=>{
       const {data}=storage().getPublicUrl(item.path),url=data.publicUrl,checked=selected.has(item.path);
@@ -207,51 +218,114 @@
     $('archive-grid').querySelectorAll('[data-archive-select]').forEach(el=>el.addEventListener('change',()=>{
       if(el.checked)selected.add(el.dataset.archiveSelect);else selected.delete(el.dataset.archiveSelect);
       $('archive-count').textContent=archiveItems.length+' صورة غير مصنفة — المحدد '+selected.size;
+      updateSelectionBar();
     }));
   }
-  async function classifySelected() {
+  function updateSelectionBar() {
+    const bar=$('archive-selection-bar');
+    if(!bar)return;
+    $('archive-sticky-count').textContent=selected.size;
+    bar.classList.toggle('hidden',selected.size===0);
+  }
+  function openCreateModelModal() {
     if(!selected.size)return showToast('حدد الصور التي تريد تصنيفها أولاً.','warning');
-    const color=$('archive-color').value.trim(); if(!color)return showToast('اكتب اسم اللون أولاً.','warning');
-    const model=$('archive-model').value.trim()||'بدون اسم موديل';
-    const targets=[...selected];
-    const categories=new Set(targets.map(path=>path.split('/')[1]||''));
-    if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل عملية تصنيف.','warning');
-    const category=[...categories][0];
-    const modelSlug=safeSegment(model),colorSlug=safeSegment(color);
-    if(!confirm('سيتم نقل '+targets.length+' صورة من الأرشيف إلى مجموعة '+model+' / '+color+'. هل تريد المتابعة؟'))return;
-    let moved=0,failed=0;
+    const modal=$('archive-model-modal');
+    $('archive-modal-title').textContent='إنشاء صنف جديد';
+    $('archive-modal-content').innerHTML='<p class="text-xs text-gray-400 mb-4">سيتم جمع '+selected.size+' صورة في صنف جديد. بعد إنشائه يمكنك فتحه وتقسيم الصور إلى ألوان.</p><label class="block text-xs text-gray-300 mb-1">اسم الصنف / الموديل</label><input id="archive-new-model-name" type="text" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-3" placeholder="مثلاً: حذاء رياضي 2026"><label class="block text-xs text-gray-300 mb-1">السعر (شيكل)</label><input id="archive-new-model-price" type="number" min="0" step="0.01" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-4" placeholder="مثلاً: 120"><button type="button" id="archive-create-model-submit" class="w-full bg-fire-gradient text-white rounded-xl px-4 py-3 text-sm font-black">إنشاء الصنف</button>';
+    $('archive-create-model-submit').addEventListener('click',createModelFromSelection);
+    modal.classList.remove('hidden');
+  }
+  async function createModelFromSelection() {
+    const name=$('archive-new-model-name').value.trim(),priceText=$('archive-new-model-price').value.trim(),price=Number(priceText);
+    if(!name)return showToast('اكتب اسم الصنف.','warning');
+    if(!priceText||!Number.isFinite(price)||price<0)return showToast('اكتب سعراً صحيحاً للصنف.','warning');
+    const targets=[...selected],categories=new Set(targets.map(path=>path.split('/')[1]||''));
+    if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل صنف.','warning');
+    const category=[...categories][0],modelSlug=safeSegment(name)+'-'+Date.now().toString(36),modelPath=CLASSIFIED+'/'+category+'/'+modelSlug;
+    const metadata={name,price,category,createdAt:new Date().toISOString()};
+    const {error:metaError}=await storage().upload(modelPath+'/__model.json',new Blob([JSON.stringify(metadata)],{type:'application/json'}),{contentType:'application/json',upsert:false});
+    if(metaError)return showToast('تعذر إنشاء الصنف: '+metaError.message,'error');
+    const unassigned=safeSegment('غير مصنف');let moved=0,failed=0;
     for(let i=0;i<targets.length;i++){
-      const source=targets[i],name=source.split('/').pop(),dest=CLASSIFIED+'/'+category+'/'+modelSlug+'/'+colorSlug+'/'+Date.now()+'-'+i+'-'+name;
+      const source=targets[i],namePart=source.split('/').pop(),dest=modelPath+'/'+unassigned+'/'+Date.now()+'-'+i+'-'+namePart;
       const {error}=await storage().move(source,dest);
-      if(error){failed++;console.warn('Archive classify failed',source,error.message);}else{moved++;selected.delete(source);}
-      if((i+1)%10===0 || i===targets.length-1)$('archive-upload-status').textContent='جاري التصنيف: '+(i+1)+' / '+targets.length;
+      if(error){failed++;console.warn('Archive model create failed',source,error.message);}
+      else{moved++;selected.delete(source);}
+      if((i+1)%10===0||i===targets.length-1)$('archive-upload-status').textContent='إنشاء الصنف ونقل الصور: '+(i+1)+' / '+targets.length;
     }
-    $('archive-model').value='';$('archive-color').value='';
-    showToast('تم تصنيف '+moved+' صورة.'+(failed?' تعذر نقل '+failed+' صورة.':''));
+    $('archive-model-modal').classList.add('hidden');
+    showToast('تم إنشاء «'+name+'» بسعر '+price+' شيكل ونقل '+moved+' صورة.'+(failed?' تعذر نقل '+failed+' صورة.':''));
     await refreshArchive();
+    if(moved)openModelManager(category,modelSlug,metadata);
+  }
+  async function deleteSelectedArchiveImages() {
+    const paths=[...selected];if(!paths.length)return;
+    if(!confirm('حذف '+paths.length+' صورة نهائياً من الأرشيف؟ لا يمكن التراجع عن الحذف.'))return;
+    const {error}=await storage().remove(paths);
+    if(error){showToast('تعذر حذف الصور: '+error.message,'error');return;}
+    selected.clear();showToast('تم حذف الصور المحددة.');await refreshArchive();
+  }
+  async function openModelManager(category,model,metadata) {
+    const modal=$('archive-model-modal'),modelPath=CLASSIFIED+'/'+category+'/'+model;
+    $('archive-modal-title').textContent='إدارة الصنف: '+(metadata.name||displaySegment(model));
+    $('archive-modal-content').innerHTML='<p class="text-xs text-gray-400 mb-3">السعر: '+esc(metadata.price==null?'—':metadata.price+' شيكل')+' · حدد الصور التي تريد جمعها في لون واحد، ثم اكتب اسم اللون.</p><div class="flex flex-wrap gap-2 mb-3"><input id="archive-manager-color" class="flex-1 min-w-[150px] bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" placeholder="اسم اللون (مثلاً أسود)"><button type="button" id="archive-manager-move" class="bg-fire-gradient text-white rounded-xl px-3 py-2 text-xs font-bold">نقل المحدد للون</button></div><div id="archive-manager-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"><p class="text-xs text-gray-400">جاري تحميل صور الصنف...</p></div><div class="flex justify-end mt-4"><button type="button" id="archive-manager-done" class="bg-dark-700 text-white rounded-xl px-4 py-2 text-xs font-bold">تم</button></div>';
+    modal.classList.remove('hidden');
+    $('archive-manager-done').addEventListener('click',()=>modal.classList.add('hidden'));
+    const all=await listRecursive(modelPath),images=all.filter(x=>IMAGE_EXTS.includes((x.name.split('.').pop()||'').toLowerCase()));
+    const grid=$('archive-manager-grid');
+    if(!images.length){grid.innerHTML='<p class="text-xs text-gray-400 col-span-full">لا توجد صور داخل هذا الصنف.</p>';return;}
+    grid.innerHTML=images.map(item=>{
+      const {data}=storage().getPublicUrl(item.path),parts=item.path.split('/'),color=parts[3]||'';
+      return '<label class="bg-dark-900 border border-dark-600 rounded-xl p-2 cursor-pointer"><div class="relative"><input type="checkbox" data-manager-image="'+esc(item.path)+'" class="absolute top-2 right-2 z-10 w-5 h-5 accent-orange-500"><img src="'+esc(data.publicUrl)+'" loading="lazy" class="w-full aspect-square object-cover rounded-lg" alt=""></div><span class="block text-[10px] text-gray-300 mt-1 truncate">'+esc(displaySegment(color))+'</span></label>';
+    }).join('');
+    $('archive-manager-move').addEventListener('click',async()=>{
+      const chosen=[...grid.querySelectorAll('[data-manager-image]:checked')].map(el=>el.dataset.managerImage),color=$('archive-manager-color').value.trim();
+      if(!chosen.length)return showToast('حدد صوراً من الصنف أولاً.','warning');
+      if(!color)return showToast('اكتب اسم اللون.','warning');
+      let moved=0,failed=0;const colorSlug=safeSegment(color);
+      for(let i=0;i<chosen.length;i++){
+        const source=chosen[i],namePart=source.split('/').pop(),dest=modelPath+'/'+colorSlug+'/'+Date.now()+'-'+i+'-'+namePart;
+        const {error}=await storage().move(source,dest);if(error)failed++;else moved++;
+      }
+      showToast('تم نقل '+moved+' صورة إلى لون '+color+(failed?'، وفشل نقل '+failed:'')+'.');
+      await openModelManager(category,model,metadata);
+      await renderClassified();
+    });
   }
   async function renderClassified() {
     const host=$('archive-classified-list');
     try {
-      const all=await listRecursive(CLASSIFIED);
-      const groups=new Map();
+      const all=await listRecursive(CLASSIFIED),models=new Map();
       for(const item of all){
+        const parts=item.path.split('/'),category=parts[1]||'',model=parts[2]||'';
+        if(!category||!model)continue;
+        if(!models.has(category+'/'+model))models.set(category+'/'+model,{category,model,colors:new Map(),metadata:{name:displaySegment(model),price:null}});
+        const entry=models.get(category+'/'+model);
+        if(item.name==='__model.json'){
+          try{const {data,error}=await storage().download(item.path);if(!error&&data)entry.metadata=JSON.parse(await data.text());}catch(e){}
+          continue;
+        }
         if(!IMAGE_EXTS.includes((item.name.split('.').pop()||'').toLowerCase()))continue;
-        const parts=item.path.split('/');
-        const category=parts[1]||'',model=parts[2]||'',color=parts[3]||'';
-        const id=[category,model,color].join('/');
-        if(!groups.has(id))groups.set(id,{category,model,color,images:[]});
+        const color=parts[3]||safeSegment('غير مصنف');
+        if(!entry.colors.has(color))entry.colors.set(color,[]);
         const {data}=storage().getPublicUrl(item.path);
-        groups.get(id).images.push(data.publicUrl);
+        entry.colors.get(color).push(data.publicUrl);
       }
-      if(!groups.size){host.innerHTML='<p class="text-xs text-gray-500">لا توجد مجموعات مصنفة بعد.</p>';return;}
-      host.innerHTML=[...groups.entries()].map(([id,g])=>'<div class="bg-dark-900 border border-dark-600 rounded-xl p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><p class="text-sm font-bold">'+esc(displaySegment(g.model))+' — '+esc(displaySegment(g.color))+'</p><p class="text-[10px] text-gray-400">'+esc(categoryLabel(g.category))+' · '+g.images.length+' صورة</p></div><button type="button" data-use-group="'+esc(id)+'" class="bg-fire-gradient text-white rounded-lg px-3 py-2 text-xs font-bold">استخدام في المنتج</button></div><div class="flex gap-2 overflow-x-auto">'+g.images.slice(0,12).map(url=>'<img src="'+esc(url)+'" loading="lazy" class="w-14 h-14 rounded-lg object-cover shrink-0" alt="">').join('')+'</div></div>').join('');
-      host.querySelectorAll('[data-use-group]').forEach(btn=>btn.addEventListener('click',()=>{
-        const g=groups.get(btn.dataset.useGroup);
-        if(!g || typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
-        const colorName=displaySegment(g.color);
-        const categoryValue = categoryLabel(g.category);
-        window.addArchivedImagesToProduct(g.images,colorName,categoryValue);
+      if(!models.size){host.innerHTML='<p class="text-xs text-gray-500">لا توجد أصناف مصنفة بعد.</p>';return;}
+      host.innerHTML=[...models.entries()].map(([id,g])=>{
+        const colors=[...g.colors.entries()];
+        const colorCards=colors.map(([color,images])=>'<div class="bg-dark-800 border border-dark-600 rounded-xl p-2"><div class="flex items-center justify-between gap-2 mb-2"><strong class="text-xs">'+esc(displaySegment(color))+'</strong><span class="text-[10px] text-gray-400">'+images.length+' صور</span></div><div class="flex gap-1 overflow-x-auto mb-2">'+images.slice(0,6).map(url=>'<img src="'+esc(url)+'" loading="lazy" class="w-12 h-12 rounded-lg object-cover shrink-0" alt="">').join('')+'</div>'+(color===safeSegment('غير مصنف')?'':'<button type="button" data-use-color="'+esc(id+'|'+color)+'" class="w-full bg-fire-gradient text-white rounded-lg px-2 py-2 text-[11px] font-bold">إضافة هذا اللون للمنتج</button>')+'</div>').join('');
+        return '<section class="bg-dark-900 border border-dark-600 rounded-xl p-3"><div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><p class="text-sm font-black">'+esc(g.metadata.name||displaySegment(g.model))+'</p><p class="text-[11px] text-gray-400">'+esc(categoryLabel(g.category))+' · '+(g.metadata.price==null?'السعر غير محدد':esc(g.metadata.price)+' شيكل')+' · '+colors.reduce((n,x)=>n+x[1].length,0)+' صورة</p></div><button type="button" data-manage-model="'+esc(id)+'" class="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-xs font-bold">فتح الصنف وفرز الألوان</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">'+colorCards+'</div></section>';
+      }).join('');
+      host.querySelectorAll('[data-manage-model]').forEach(btn=>btn.addEventListener('click',()=>{
+        const [category,model]=btn.dataset.manageModel.split('/');
+        const g=models.get(btn.dataset.manageModel);openModelManager(category,model,g.metadata);
+      }));
+      host.querySelectorAll('[data-use-color]').forEach(btn=>btn.addEventListener('click',()=>{
+        const [id,color]=btn.dataset.useColor.split('|'),g=models.get(id),images=g&&g.colors.get(color);
+        if(!images||!images.length)return;
+        if(typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
+        window.addArchivedImagesToProduct(images,displaySegment(color),categoryLabel(g.category),g.metadata.price,g.metadata.name);
         document.querySelector('#admin-tab-btn-products')?.click();
         document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
       }));
