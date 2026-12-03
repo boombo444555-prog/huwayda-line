@@ -9,6 +9,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const key = s => String(s || '').trim().toLowerCase();
   const shoeForm = () => $('prod-category') && $('prod-category').value === 'أحذية';
+  const apparelSizes = category => category==='ملابس أطفال' ? ['2','4','6','8','10','12','14'] : ['XS','S','M','L','XL','XXL'];
   const isShoe = p => p && p.category === 'أحذية';
   const adminSizes = () => Array.from(document.querySelectorAll('[data-shoe-size]:checked')).map(x=>x.value);
   function stockFor(k, sizes) {
@@ -276,7 +277,7 @@
       $('product-color-images-input').addEventListener('change',e=>uploadFiles(e.target,''));
       $('product-images-zip').addEventListener('change',e=>importProductImagesZip(e.target));
       $('shoe-type').addEventListener('change',()=>renderShoeAdminSizes());
-      $('prod-category').addEventListener('change',updateShoeVisibility);
+      $('prod-category').addEventListener('change',()=>{if(!$('edit-product-id').value)$('prod-sizes').value=apparelSizes($('prod-category').value).join(', ');updateShoeVisibility()});
     }
     function renderShoeAdminSizes(checked){
       const type=$('shoe-type').value,list=sizesByType[type]||sizesByType.women,selected=checked||list;
@@ -284,10 +285,7 @@
       $('shoe-size-checkboxes').querySelectorAll('[data-shoe-size]').forEach(el=>el.addEventListener('change',()=>{$('prod-sizes').value=adminSizes().join(', ');renderDraft()}));
       $('prod-sizes').value=adminSizes().join(', ');renderDraft();
     }
-    function updateShoeVisibility(){
-      const shoe=shoeForm();$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=!shoe;
-      if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();
-    }
+    function updateShoeVisibility(){const shoe=shoeForm(),category=$('prod-category').value;$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=!shoe;if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();if(!shoe&&!$('edit-product-id').value)$('prod-sizes').value=apparelSizes(category).join(', ');}
     const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.saveProduct=function(e){
       const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),shoeType=$('shoe-type').value,selected=shoe?adminSizes():[];
@@ -345,6 +343,14 @@
       const item=cart[index],p=item&&appState.products.find(x=>x.id===item.productId);
       if(delta>0&&isShoe(p)){const v=(p.colorVariants||[]).find(x=>x.color===item.color);if(item.qty+delta>quantityFor(v,item.size)){showToast('وصلت للكمية المتوفرة من هذا اللون والنمرة.','error');return}}
       updateOriginal.call(this,index,delta);
+    };
+    window.addArchivedImageGroupsToProduct = function(groups,category,price,productName) {
+      if(!Array.isArray(groups)||!groups.length)return;
+      $('prod-category').value=category||'ملابس رياضية';updateShoeVisibility();
+      if(productName)$('prod-title').value=productName;
+      if(price!=null&&Number(price)>0)$('prod-price').value=Number(price);
+      draft=groups.flatMap(group=>(group.images||[]).map((url,index)=>({url,color:group.color,cover:index===0})));
+      renderDraft();showToast('تم تجهيز '+draft.length+' صورة ضمن '+groups.length+' لون في نموذج المنتج. أكمل المقاسات والمخزون ثم احفظ للنشر.');
     };
     window.addArchivedImagesToProduct = function(images,color,category,price,productName) {
       if (!Array.isArray(images) || !images.length) return;
