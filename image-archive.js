@@ -26,14 +26,15 @@
     panel.className = 'admin-tab-content hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h3 class="text-xl font-black">أرشيف الصور</h3><p class="text-xs text-gray-400 mt-1">ارفع ألبوم صور أو ZIP، وبعدها فرز الصور على دفعات. الصور المصنفة تختفي من هذه القائمة.</p></div>
+        <div><h3 class="text-xl font-black">أرشيف الصور</h3><p class="text-xs text-gray-400 mt-1">ارفع ألبوم صور أو مجلداً كاملاً أو ZIP، وبعدها فرز الصور على دفعات. الصور المصنفة تختفي من هذه القائمة.</p></div>
         <button type="button" id="archive-refresh" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i> تحديث الأرشيف</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-dark-900 border border-dark-600 rounded-xl p-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 bg-dark-900 border border-dark-600 rounded-xl p-3">
         <div><label class="block text-xs font-bold text-gray-300 mb-2">القسم قبل الرفع</label><select id="archive-category" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2.5 text-sm text-white"><option value="أحذية">أحذية</option><option value="ملابس رياضية">ملابس رياضية</option><option value="لانجري">لانجري</option><option value="أدوات رياضية">أدوات رياضية</option></select></div>
         <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ألبوم صور</label><input id="archive-files" type="file" accept="image/*" multiple class="w-full text-xs text-gray-300"></div>
+        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع مجلد كامل</label><input id="archive-folder" type="file" webkitdirectory directory multiple accept="image/*" class="w-full text-xs text-gray-300"><p class="text-[10px] text-gray-500 mt-1">اختر المجلد الذي يحتوي الصور والمجلدات الفرعية.</p></div>
         <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ملف ZIP</label><input id="archive-zip" type="file" accept=".zip,application/zip" class="w-full text-xs text-gray-300"></div>
-        <p id="archive-upload-status" class="md:col-span-3 text-xs text-gray-400" aria-live="polite">اختر القسم أولاً، ثم ارفع الصور. يمكن رفع مئات الصور على دفعات.</p>
+        <p id="archive-upload-status" class="md:col-span-3 text-xs text-gray-400" aria-live="polite">اختر القسم أولاً، ثم ارفع ألبوم صور أو مجلداً أو ZIP. يمكن رفع مئات الصور على دفعات.</p>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div><strong id="archive-count" class="text-sm">0 صورة غير مصنفة</strong><p class="text-[11px] text-gray-400">حدد الصور التي تخص نفس الموديل واللون.</p></div>
@@ -51,6 +52,7 @@
       </div>`;
     nav.parentElement.insertAdjacentElement('afterend', panel);
     $('archive-files').addEventListener('change', e => uploadImages(Array.from(e.target.files || []), e.target));
+    $('archive-folder').addEventListener('change', e => uploadFolder(Array.from(e.target.files || []), e.target));
     $('archive-zip').addEventListener('change', e => uploadZip(e.target));
     $('archive-refresh').addEventListener('click', refreshArchive);
     $('archive-select-all').addEventListener('click', () => {
@@ -104,6 +106,21 @@
       $('archive-upload-status').textContent = err.message || String(err);
       showToast(err.message || String(err),'error');
     } finally { if(input) input.value=''; }
+  }
+  async function uploadFolder(files,input) {
+    if (!files.length) return;
+    const images = files.filter(file => {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      return (file.type && file.type.startsWith('image/')) || IMAGE_EXTS.includes(ext);
+    });
+    if (!images.length) {
+      $('archive-upload-status').textContent = 'المجلد المحدد لا يحتوي صوراً مدعومة.';
+      showToast('لم نعثر على صور داخل المجلد المحدد.','warning');
+      input.value = '';
+      return;
+    }
+    $('archive-upload-status').textContent = 'تم العثور على '+images.length+' صورة داخل المجلد. جاري الرفع...';
+    await uploadImages(images,input);
   }
   async function uploadZip(input) {
     const file=input.files && input.files[0]; if(!file)return;
