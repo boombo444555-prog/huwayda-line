@@ -8,7 +8,22 @@
   let loading = false;
   const $ = id => document.getElementById(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const slug = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,70) || 'group';
+  const slug = value => String(value || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70) || 'group';
+  const CATEGORY_FOLDERS = {'أحذية':'shoes','ملابس رياضية':'sportswear','لانجري':'lingerie','أدوات رياضية':'equipment'};
+  const CATEGORY_LABELS = {shoes:'أحذية',sportswear:'ملابس رياضية',lingerie:'لانجري',equipment:'أدوات رياضية'};
+  function safeSegment(value) {
+    const raw = String(value || '').trim();
+    if (/^[a-zA-Z0-9_-]+$/.test(raw)) return slug(raw);
+    return 'u' + Array.from(new TextEncoder().encode(raw)).map(byte => byte.toString(16).padStart(2,'0')).join('');
+  }
+  function displaySegment(value) {
+    if (/^u(?:[0-9a-f]{2})+$/i.test(value)) {
+      try { return new TextDecoder().decode(new Uint8Array((value.slice(1).match(/.{2}/g)||[]).map(pair=>parseInt(pair,16)))); } catch(e) {}
+    }
+    return String(value || '').replace(/-/g,' ');
+  }
+  function categoryFolder(value) { return CATEGORY_FOLDERS[value] || safeSegment(value); }
+  function categoryLabel(value) { return CATEGORY_LABELS[value] || displaySegment(value); }
   const storage = () => supabaseClient.storage.from(BUCKET);
   function ensureUI() {
     if ($('image-archive-panel')) return;
@@ -78,7 +93,7 @@
     if (!file.type.startsWith('image/') && !IMAGE_EXTS.includes((file.name.split('.').pop() || '').toLowerCase())) return {ok:false,reason:'نوع غير مدعوم'};
     if (file.size > 12 * 1024 * 1024) return {ok:false,reason:'الصورة أكبر من 12MB'};
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
-    const path = ROOT + '/' + slug(category) + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+    const path = ROOT + '/' + categoryFolder(category) + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
     const mimeMap = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};
     const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || mimeMap[ext] || 'image/jpeg'});
     if (error) return {ok:false,reason:error.message};
@@ -90,15 +105,15 @@
       await checkSession();
       const category = $('archive-category').value;
       const batch = Date.now().toString(36);
-      let done=0,failed=0;
+      let done=0,failed=0; const failureReasons=new Map();
       $('archive-upload-status').textContent = 'جاري رفع الصور إلى أرشيف ' + category + '...';
       for (let i=0;i<files.length;i+=4) {
         const chunk=files.slice(i,i+4);
         const results=await Promise.all(chunk.map(file=>uploadOne(file,batch,category)));
-        results.forEach(r=>r.ok?done++:failed++);
+        results.forEach(r=>{if(r.ok)done++;else{failed++;const reason=r.reason||'خطأ غير معروف';failureReasons.set(reason,(failureReasons.get(reason)||0)+1);}});
         $('archive-upload-status').textContent = 'تم رفع ' + done + ' من ' + files.length + ' صورة' + (failed?'، تعذر رفع '+failed:'') + '...';
       }
-      $('archive-upload-status').textContent = 'اكتمل رفع ' + done + ' صورة إلى أرشيف ' + category + '.';
+      $('archive-upload-status').textContent = 'اكتمل رفع ' + done + ' من ' + files.length + ' صورة إلى أرشيف ' + category + (failed ? '. فشل '+failed+'؛ السبب: '+[...failureReasons].slice(0,2).map(([reason,count])=>reason+' ('+count+')').join('، ') : '.');
       if (failed) showToast('تعذر رفع ' + failed + ' صورة. راجع حجمها وصيغتها.','warning');
       if (done) showToast('تمت إضافة ' + done + ' صورة إلى الأرشيف.');
       await refreshArchive();
@@ -202,11 +217,11 @@
     const categories=new Set(targets.map(path=>path.split('/')[1]||''));
     if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل عملية تصنيف.','warning');
     const category=[...categories][0];
-    const modelSlug=slug(model),colorSlug=slug(color);
+    const modelSlug=safeSegment(model),colorSlug=safeSegment(color);
     if(!confirm('سيتم نقل '+targets.length+' صورة من الأرشيف إلى مجموعة '+model+' / '+color+'. هل تريد المتابعة؟'))return;
     let moved=0,failed=0;
     for(let i=0;i<targets.length;i++){
-      const source=targets[i],name=source.split('/').pop(),dest=CLASSIFIED+'/'+slug(category)+'/'+modelSlug+'/'+colorSlug+'/'+Date.now()+'-'+i+'-'+name;
+      const source=targets[i],name=source.split('/').pop(),dest=CLASSIFIED+'/'+category+'/'+modelSlug+'/'+colorSlug+'/'+Date.now()+'-'+i+'-'+name;
       const {error}=await storage().move(source,dest);
       if(error){failed++;console.warn('Archive classify failed',source,error.message);}else{moved++;selected.delete(source);}
       if((i+1)%10===0 || i===targets.length-1)$('archive-upload-status').textContent='جاري التصنيف: '+(i+1)+' / '+targets.length;
@@ -230,12 +245,12 @@
         groups.get(id).images.push(data.publicUrl);
       }
       if(!groups.size){host.innerHTML='<p class="text-xs text-gray-500">لا توجد مجموعات مصنفة بعد.</p>';return;}
-      host.innerHTML=[...groups.entries()].map(([id,g])=>'<div class="bg-dark-900 border border-dark-600 rounded-xl p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><p class="text-sm font-bold">'+esc(g.model.replace(/-/g,' '))+' — '+esc(g.color.replace(/-/g,' '))+'</p><p class="text-[10px] text-gray-400">'+esc(g.category)+' · '+g.images.length+' صورة</p></div><button type="button" data-use-group="'+esc(id)+'" class="bg-fire-gradient text-white rounded-lg px-3 py-2 text-xs font-bold">استخدام في المنتج</button></div><div class="flex gap-2 overflow-x-auto">'+g.images.slice(0,12).map(url=>'<img src="'+esc(url)+'" loading="lazy" class="w-14 h-14 rounded-lg object-cover shrink-0" alt="">').join('')+'</div></div>').join('');
+      host.innerHTML=[...groups.entries()].map(([id,g])=>'<div class="bg-dark-900 border border-dark-600 rounded-xl p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><p class="text-sm font-bold">'+esc(displaySegment(g.model))+' — '+esc(displaySegment(g.color))+'</p><p class="text-[10px] text-gray-400">'+esc(categoryLabel(g.category))+' · '+g.images.length+' صورة</p></div><button type="button" data-use-group="'+esc(id)+'" class="bg-fire-gradient text-white rounded-lg px-3 py-2 text-xs font-bold">استخدام في المنتج</button></div><div class="flex gap-2 overflow-x-auto">'+g.images.slice(0,12).map(url=>'<img src="'+esc(url)+'" loading="lazy" class="w-14 h-14 rounded-lg object-cover shrink-0" alt="">').join('')+'</div></div>').join('');
       host.querySelectorAll('[data-use-group]').forEach(btn=>btn.addEventListener('click',()=>{
         const g=groups.get(btn.dataset.useGroup);
         if(!g || typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
-        const colorName=g.color.replace(/-/g,' ');
-        const categoryValue = ({'أحذية':'أحذية','ملابس-رياضية':'ملابس رياضية','لانجري':'لانجري','أدوات-رياضية':'أدوات رياضية'})[g.category] || g.category.replace(/-/g,' ');
+        const colorName=displaySegment(g.color);
+        const categoryValue = categoryLabel(g.category);
         window.addArchivedImagesToProduct(g.images,colorName,categoryValue);
         document.querySelector('#admin-tab-btn-products')?.click();
         document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
