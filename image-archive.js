@@ -236,9 +236,9 @@
     modal.classList.remove('hidden');
   }
   async function createModelFromSelection() {
-    const name=$('archive-new-model-name').value.trim(),price=Number($('archive-new-model-price').value);
+    const name=$('archive-new-model-name').value.trim(),priceText=$('archive-new-model-price').value.trim(),price=Number(priceText);
     if(!name)return showToast('اكتب اسم الصنف.','warning');
-    if(!Number.isFinite(price)||price<0)return showToast('اكتب سعراً صحيحاً للصنف.','warning');
+    if(!priceText||!Number.isFinite(price)||price<0)return showToast('اكتب سعراً صحيحاً للصنف.','warning');
     const targets=[...selected],categories=new Set(targets.map(path=>path.split('/')[1]||''));
     if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل صنف.','warning');
     const category=[...categories][0],modelSlug=safeSegment(name)+'-'+Date.now().toString(36),modelPath=CLASSIFIED+'/'+category+'/'+modelSlug;
