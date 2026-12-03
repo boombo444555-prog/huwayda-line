@@ -1021,7 +1021,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        function ensureStoreCategories(){DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});}
+        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});}
         ensureStoreCategories();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
         let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
