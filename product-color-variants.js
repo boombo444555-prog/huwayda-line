@@ -346,6 +346,17 @@
       if(delta>0&&isShoe(p)){const v=(p.colorVariants||[]).find(x=>x.color===item.color);if(item.qty+delta>quantityFor(v,item.size)){showToast('وصلت للكمية المتوفرة من هذا اللون والنمرة.','error');return}}
       updateOriginal.call(this,index,delta);
     };
+    window.addArchivedImagesToProduct = function(images,color,category) {
+      if (!Array.isArray(images) || !images.length) return;
+      const targetCategory = category || 'أحذية';
+      if (draft.length && !confirm('سيتم إضافة صور الأرشيف إلى الصور الموجودة حالياً في نموذج المنتج. هل تريد المتابعة؟')) return;
+      $('prod-category').value = targetCategory;
+      updateShoeVisibility();
+      const hasCover = draft.some(item => key(item.color) === key(color) && item.cover);
+      images.forEach((url,index) => draft.push({url,color,cover:!hasCover && index===0}));
+      renderDraft();
+      showToast('تمت إضافة '+images.length+' صورة من الأرشيف إلى نموذج المنتج. أكمل البيانات واحفظ المنتج.');
+    };
     updateShoeVisibility();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
