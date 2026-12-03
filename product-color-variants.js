@@ -1,5 +1,5 @@
 (() => {
-  let draft = [], colorStock = {}, activeColors = {};
+  let draft = [], colorStock = {}, activeColors = {}, zipProductQueue = [], activeZipQueueId = '';
   const $ = id => document.getElementById(id);
   const sizesByType = {
     women: Array.from({length:6}, (_,i)=>String(36+i)),
@@ -92,11 +92,45 @@
     if(added)showToast(forcedColor?'تمت إضافة '+added+' صورة إلى مجموعة '+forcedColor+'.':'تم رفع الصور. سمِّ الصور حسب اللون لتجميعها.');
     return added;
   }
+  function renderZipImportQueue() {
+    const host = $('product-images-zip-queue');
+    if (!host) return;
+    if (!zipProductQueue.length) {
+      host.innerHTML = '';
+      return;
+    }
+    host.innerHTML = '<p class="text-xs font-bold text-gray-200 mb-2">الموديلات المرفوعة — اختر موديلًا لإضافة صوره للمنتج:</p>' +
+      zipProductQueue.map(item => '<div class="flex items-center gap-2 bg-dark-800 border border-dark-600 rounded-lg p-2"><div class="flex-1 min-w-0"><p class="text-xs font-bold text-white truncate">' + esc(item.name) + '</p><p class="text-[10px] text-gray-400">' + item.images.length + ' صورة</p></div><button type="button" onclick="window.applyZipProductToDraft(\'' + item.id + '\')" class="bg-fire-gradient text-white px-3 py-2 rounded-lg text-[11px] font-bold">تحميل الصور</button><button type="button" onclick="window.removeZipProductFromQueue(\'' + item.id + '\')" class="text-red-400 px-2 text-xs">حذف</button></div>').join('');
+  }
+
+  function applyZipProductToDraft(id) {
+    const item = zipProductQueue.find(entry => entry.id === id);
+    if (!item) return;
+    if (draft.length && !confirm('سيتم استبدال الصور الموجودة حاليًا في نموذج المنتج. هل تريد المتابعة؟')) return;
+    $('prod-category').value = 'أحذية';
+    updateShoeVisibility();
+    draft = item.images.map((image,index) => ({...image,cover:!!image.cover || index===0}));
+    colorStock = {};
+    activeZipQueueId = id;
+    renderDraft();
+    const status = $('product-images-zip-status');
+    if (status) status.textContent = 'تم تحميل صور ' + item.name + ' في النموذج. أدخل اسم المنتج والسعر والمخزون ثم احفظه لإزالة هذا الموديل من قائمة الانتظار.';
+    $('prod-title').value = item.name;
+    showToast('تم تجهيز صور ' + item.name + ' في نموذج المنتج. أكمل البيانات واحفظ.');
+    $('admin-product-form').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  window.applyZipProductToDraft = applyZipProductToDraft;
+  window.removeZipProductFromQueue = id => {
+    zipProductQueue = zipProductQueue.filter(item => item.id !== id);
+    if (activeZipQueueId === id) activeZipQueueId = '';
+    renderZipImportQueue();
+  };
+
   async function importProductImagesZip(input) {
     const file = input.files && input.files[0];
     const status = $('product-images-zip-status');
-    if (!file) return;
     const say = message => { if (status) status.textContent = message; };
+    if (!file) return;
     if (!window.JSZip) {
       say('تعذر تحميل قارئ ZIP. حدّث الصفحة وحاول مرة ثانية.');
       showToast('تعذر تحميل أداة قراءة ZIP.', 'error');
@@ -125,49 +159,70 @@
       return;
     }
     try {
-      say('جاري قراءة الملف المضغوط...');
+      say('جاري قراءة ملف ZIP...');
       const zip = await window.JSZip.loadAsync(file);
-      const imageEntries = Object.values(zip.files).filter(entry => {
+      const entries = Object.values(zip.files).filter(entry => {
         if (entry.dir) return false;
-        const ext = entry.name.split('.').pop().toLowerCase();
-        return ['jpg','jpeg','png','webp','gif','avif'].includes(ext);
+        return ['jpg','jpeg','png','webp','gif','avif'].includes(entry.name.split('.').pop().toLowerCase());
       });
-      if (!imageEntries.length) {
+      if (!entries.length) {
         say('ما لقينا صور داخل ملف ZIP.');
         input.value = '';
         return;
       }
-      const totalBytes = imageEntries.reduce((sum, entry) => sum + (entry._data && entry._data.uncompressedSize || 0), 0);
+      const paths = entries.map(entry => entry.name.split('/').filter(Boolean));
+      const first = paths[0] && paths[0][0];
+      const hasBatchRoot = paths.length > 0 && paths.every(parts => parts.length > 1 && parts[0] === first);
+      const normalized = paths.map(parts => parts.slice(hasBatchRoot ? 1 : 0));
+      const products = new Map();
+      for (let i = 0; i < entries.length; i++) {
+        const parts = normalized[i];
+        const productName = parts.length > 1 ? parts[0] : 'صور المنتج';
+        const color = parts.length > 2 ? parts[1] : '';
+        const ext = entries[i].name.split('.').pop().toLowerCase();
+        const mime = ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'})[ext];
+        if (!products.has(productName)) products.set(productName, []);
+        products.get(productName).push({entry:entries[i],name:parts[parts.length-1],color,mime,ext});
+      }
+      const totalBytes = entries.reduce((sum, entry) => sum + (entry._data && entry._data.uncompressedSize || 0), 0);
       if (totalBytes > 250 * 1024 * 1024) {
         say('مجموع الصور بعد فك الضغط أكبر من 250MB. قسّم الملف.');
         input.value = '';
         return;
       }
-      const paths = imageEntries.map(entry => entry.name.split('/').filter(Boolean));
-      const first = paths[0] && paths[0][0];
-      const hasSingleRoot = paths.length > 0 && paths.every(parts => parts.length > 1 && parts[0] === first);
-      const grouped = new Map();
-      for (let i = 0; i < imageEntries.length; i++) {
-        const entry = imageEntries[i];
-        const parts = paths[i].slice(hasSingleRoot ? 1 : 0);
-        const color = parts.length > 1 ? parts[parts.length - 2] : '';
-        const blob = await entry.async('blob');
-        const ext = entry.name.split('.').pop().toLowerCase();
-        const mime = ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'})[ext] || 'application/octet-stream';
-        const imageFile = new File([blob], parts[parts.length - 1] || ('image-' + i + '.' + ext), {type:mime});
-        const groupKey = key(color);
-        if (!grouped.has(groupKey)) grouped.set(groupKey, {color, files:[]});
-        grouped.get(groupKey).files.push(imageFile);
+      const batchId = Date.now().toString(36);
+      let uploaded = 0, failed = 0, productIndex = 0;
+      for (const [productName, files] of products.entries()) {
+        productIndex++;
+        const productImages = [];
+        say('رفع الموديل ' + productIndex + ' من ' + products.size + ': ' + productName);
+        for (let j = 0; j < files.length; j++) {
+          const item = files[j];
+          const blob = await item.entry.async('blob');
+          const imageFile = new File([blob], item.name, {type:item.mime});
+          if (imageFile.size > 12 * 1024 * 1024) {
+            failed++;
+            continue;
+          }
+          const safeProduct = productName.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,60) || 'product';
+          const ext = item.ext.replace(/[^a-z0-9]/g,'') || 'jpg';
+          const path = 'image/import-' + batchId + '/' + safeProduct + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+          const {data,error} = await supabaseClient.storage.from('huwayda-media').upload(path,imageFile,{cacheControl:'3600',upsert:false,contentType:item.mime});
+          if (error) {
+            failed++;
+            console.warn('ZIP image upload failed:', item.name, error.message);
+            continue;
+          }
+          const {data:publicData} = supabaseClient.storage.from('huwayda-media').getPublicUrl(data.path);
+          productImages.push({url:publicData.publicUrl,color:item.color,cover:!productImages.some(image=>key(image.color)===key(item.color))});
+          uploaded++;
+        }
+        if (productImages.length) zipProductQueue.push({id:batchId+'-'+productIndex,name:productName,images:productImages});
       }
-      let uploaded = 0, groupIndex = 0;
-      for (const group of grouped.values()) {
-        groupIndex++;
-        say('جاري رفع المجموعة ' + groupIndex + ' من ' + grouped.size + ' — ' + group.files.length + ' صورة...');
-        uploaded += Number(await uploadFiles({files:group.files, value:''}, group.color) || 0);
-      }
-      say('اكتمل الرفع: ' + uploaded + ' من ' + imageEntries.length + ' صورة. راجع الصور ومجموعات الألوان قبل حفظ المنتج.');
-      if (uploaded) showToast('تم رفع ' + uploaded + ' صورة من ملف ZIP وإضافتها لمسودة المنتج.');
-      else showToast('لم يتم رفع أي صورة. راجع رسائل الأخطاء.', 'warning');
+      renderZipImportQueue();
+      say('اكتمل رفع ' + uploaded + ' صورة ضمن ' + zipProductQueue.length + ' موديل. ' + (failed ? 'تعذر رفع ' + failed + ' صورة.' : '') + ' اختر كل موديل وأكمل بياناته ثم احفظه.');
+      if (uploaded) showToast('تم رفع صور ' + products.size + ' مجلد/موديل إلى التخزين. اختر الموديلات من القائمة لإكمال إضافتها.');
+      else showToast('لم يتم رفع أي صورة. تأكد من صيغ الصور وحجمها.', 'warning');
     } catch (error) {
       console.error('ZIP image import failed:', error);
       say('فشل فك أو قراءة ZIP: ' + (error && error.message || error));
@@ -214,7 +269,7 @@
       shoePanel.innerHTML='<p class="text-sm font-black text-white mb-3">إعدادات الأحذية والنمر الأوروبية</p><label class="block text-xs font-bold text-gray-300 mb-1">فئة الحذاء</label><select id="shoe-type" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white mb-3"><option value="women">نسوان</option><option value="men">رجالي</option><option value="kids">أطفال</option></select><p class="text-xs font-bold text-gray-300 mb-2">اختر نمر EU المتوفرة لهذا المنتج</p><div id="shoe-size-checkboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div><p class="text-[11px] text-gray-400 mt-2">ستظهر للزبون النمر التي تختارها فقط.</p>';
       sizeField.insertAdjacentElement('afterend',shoePanel);
       const colorPanel=document.createElement('div');colorPanel.className='md:col-span-3 bg-dark-900/70 border border-dark-600 rounded-xl p-4';
-      colorPanel.innerHTML='<label class="block text-xs font-bold text-gray-200 mb-2">صور المنتج ومجموعات الألوان</label><p class="text-[11px] text-gray-400 mb-3">ارفع صوراً كثيرة دفعة واحدة، ثم اكتب اسم اللون لكل صورة. بعد تجميع اللون ستجد خيار إضافة صور أخرى من زوايا مختلفة لنفس اللون.</p><input type="file" id="product-color-images-input" accept="image/*" multiple class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white"><div class="mt-4 border-t border-dark-700 pt-4"><label class="block text-xs font-bold text-fire-orange mb-2">أو ارفع ZIP لصور هذا المنتج</label><p class="text-[11px] text-gray-400 mb-2">اختر ZIP لمنتج واحد. إذا وضعت الصور داخل مجلدات فرعية، سيُستخدم اسم المجلد كمجموعة لون. كل الصور ستظهر هنا قبل حفظ المنتج.</p><input type="file" id="product-images-zip" accept=".zip,application/zip" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white"><p id="product-images-zip-status" class="text-[11px] text-gray-400 mt-2" aria-live="polite"></p></div><div id="product-color-images-list" class="space-y-3 mt-3"></div>';
+      colorPanel.innerHTML='<label class="block text-xs font-bold text-gray-200 mb-2">صور المنتج ومجموعات الألوان</label><p class="text-[11px] text-gray-400 mb-3">ارفع صوراً كثيرة دفعة واحدة، ثم اكتب اسم اللون لكل صورة. بعد تجميع اللون ستجد خيار إضافة صور أخرى من زوايا مختلفة لنفس اللون.</p><input type="file" id="product-color-images-input" accept="image/*" multiple class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white"><div class="mt-4 border-t border-dark-700 pt-4"><label class="block text-xs font-bold text-fire-orange mb-2">استيراد دفعة أحذية من ملف ZIP</label><p class="text-[11px] text-gray-400 mb-2">ارفع ZIP يحتوي مجلدًا لكل موديل. الأداة ترفع صور كل مجلد إلى التخزين وتعرض الموديلات هنا. اختر موديلًا لتحميل صوره إلى نموذج المنتج، ثم أدخل الاسم والسعر والمخزون واحفظه. المجلدات الفرعية داخل الموديل تُعامل كمجموعات ألوان.</p><input type="file" id="product-images-zip" accept=".zip,application/zip" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white"><p id="product-images-zip-status" class="text-[11px] text-gray-400 mt-2" aria-live="polite"></p><div id="product-images-zip-queue" class="space-y-2 mt-3"></div></div><div id="product-color-images-list" class="space-y-3 mt-3"></div>';
       const image2=$('prod-image2')&&$('prod-image2').parentElement;if(image2)image2.insertAdjacentElement('afterend',colorPanel);else form.appendChild(colorPanel);
       $('product-color-images-input').addEventListener('change',e=>uploadFiles(e.target,''));
       $('product-images-zip').addEventListener('change',e=>importProductImagesZip(e.target));
@@ -242,11 +297,13 @@
         $('prod-sizes').value=selected.join(', ');
       }
       if(variants.length)$('prod-image').value=variants[0].thumbnail||variants[0].images[0];
+      const queuedId=activeZipQueueId;
       const result=saveOriginal.call(this,e);
       const p=id?appState.products.find(x=>x.id===id):appState.products[0];
       if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}
       if(p&&shoe){p.shoeType=shoeType;p.sizes=selected}
       if(p){saveState();renderAdminAll()}
+      if(p&&queuedId){zipProductQueue=zipProductQueue.filter(item=>item.id!==queuedId);renderZipImportQueue();activeZipQueueId='';}
       draft=[];colorStock={};renderDraft();return result;
     };
     window.editProduct=function(id){
