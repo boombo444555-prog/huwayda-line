@@ -23,7 +23,7 @@
     nav.appendChild(btn);
     const panel = document.createElement('section');
     panel.id = 'image-archive-panel';
-    panel.className = 'hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
+    panel.className = 'admin-tab-content hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h3 class="text-xl font-black">أرشيف الصور</h3><p class="text-xs text-gray-400 mt-1">ارفع ألبوم صور أو ZIP، وبعدها فرز الصور على دفعات. الصور المصنفة تختفي من هذه القائمة.</p></div>
@@ -77,7 +77,7 @@
     if (file.size > 12 * 1024 * 1024) return {ok:false,reason:'الصورة أكبر من 12MB'};
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
     const path = ROOT + '/' + slug(category) + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
-    const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || 'image/jpeg'});
+    const mimeMap = {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'};\n    const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || mimeMap[ext] || 'image/jpeg'});
     if (error) return {ok:false,reason:error.message};
     return {ok:true};
   }
