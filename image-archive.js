@@ -180,10 +180,11 @@
     if(!selected.size)return showToast('حدد الصور التي تريد تصنيفها أولاً.','warning');
     const color=$('archive-color').value.trim(); if(!color)return showToast('اكتب اسم اللون أولاً.','warning');
     const model=$('archive-model').value.trim()||'بدون اسم موديل';
+    const targets=[...selected];
     const categories=new Set(targets.map(path=>path.split('/')[1]||''));
     if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل عملية تصنيف.','warning');
     const category=[...categories][0];
-    const modelSlug=slug(model),colorSlug=slug(color),targets=[...selected];
+    const modelSlug=slug(model),colorSlug=slug(color);
     if(!confirm('سيتم نقل '+targets.length+' صورة من الأرشيف إلى مجموعة '+model+' / '+color+'. هل تريد المتابعة؟'))return;
     let moved=0,failed=0;
     for(let i=0;i<targets.length;i++){
