@@ -344,6 +344,14 @@
       if(delta>0&&isShoe(p)){const v=(p.colorVariants||[]).find(x=>x.color===item.color);if(item.qty+delta>quantityFor(v,item.size)){showToast('وصلت للكمية المتوفرة من هذا اللون والنمرة.','error');return}}
       updateOriginal.call(this,index,delta);
     };
+    window.addArchivedImageGroupsToProduct = function(groups,category,price,productName) {
+      if(!Array.isArray(groups)||!groups.length)return;
+      $('prod-category').value=category||'ملابس رياضية';updateShoeVisibility();
+      if(productName)$('prod-title').value=productName;
+      if(price!=null&&Number(price)>0)$('prod-price').value=Number(price);
+      draft=groups.flatMap(group=>(group.images||[]).map((url,index)=>({url,color:group.color,cover:index===0})));
+      renderDraft();showToast('تم تجهيز '+draft.length+' صورة ضمن '+groups.length+' لون في نموذج المنتج. أكمل المقاسات والمخزون ثم احفظ للنشر.');
+    };
     window.addArchivedImagesToProduct = function(images,color,category,price,productName) {
       if (!Array.isArray(images) || !images.length) return;
       const targetCategory = category || 'أحذية';
