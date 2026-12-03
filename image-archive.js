@@ -72,11 +72,11 @@
     const {data,error} = await supabaseClient.auth.getSession();
     if (error || !data.session) throw new Error('سجّل دخول حساب الإدارة من تبويب الواجهة والريلز أولاً.');
   }
-  async function uploadOne(file, batch) {
+  async function uploadOne(file, batch, category) {
     if (!file.type.startsWith('image/') && !IMAGE_EXTS.includes((file.name.split('.').pop() || '').toLowerCase())) return {ok:false,reason:'نوع غير مدعوم'};
     if (file.size > 12 * 1024 * 1024) return {ok:false,reason:'الصورة أكبر من 12MB'};
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
-    const path = ROOT + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
+    const path = ROOT + '/' + slug(category) + '/' + batch + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,10) + '.' + ext;
     const {error} = await storage().upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type || 'image/jpeg'});
     if (error) return {ok:false,reason:error.message};
     return {ok:true};
@@ -91,7 +91,7 @@
       $('archive-upload-status').textContent = 'جاري رفع الصور إلى أرشيف ' + category + '...';
       for (let i=0;i<files.length;i+=4) {
         const chunk=files.slice(i,i+4);
-        const results=await Promise.all(chunk.map(file=>uploadOne(file,batch)));
+        const results=await Promise.all(chunk.map(file=>uploadOne(file,batch,category)));
         results.forEach(r=>r.ok?done++:failed++);
         $('archive-upload-status').textContent = 'تم رفع ' + done + ' من ' + files.length + ' صورة' + (failed?'، تعذر رفع '+failed:'') + '...';
       }
@@ -125,7 +125,7 @@
           const blob=await entry.async('blob');
           const mime=({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif'})[ext];
           const f=new File([blob],entry.name.split('/').pop()||('image.'+ext),{type:mime});
-          const result=await uploadOne(f,batch);
+          const result=await uploadOne(f,batch,category);
           if(result.ok)done++;else failed++;
         } catch(e){failed++;}
         if((i+1)%10===0 || i===entries.length-1) $('archive-upload-status').textContent='جاري رفع صور ZIP: '+(i+1)+' / '+entries.length+' — نجح '+done+'، تعذر '+failed;
@@ -179,7 +179,10 @@
   async function classifySelected() {
     if(!selected.size)return showToast('حدد الصور التي تريد تصنيفها أولاً.','warning');
     const color=$('archive-color').value.trim(); if(!color)return showToast('اكتب اسم اللون أولاً.','warning');
-    const category=$('archive-category').value, model=$('archive-model').value.trim()||'بدون اسم موديل';
+    const model=$('archive-model').value.trim()||'بدون اسم موديل';
+    const categories=new Set(targets.map(path=>path.split('/')[1]||''));
+    if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل عملية تصنيف.','warning');
+    const category=[...categories][0];
     const modelSlug=slug(model),colorSlug=slug(color),targets=[...selected];
     if(!confirm('سيتم نقل '+targets.length+' صورة من الأرشيف إلى مجموعة '+model+' / '+color+'. هل تريد المتابعة؟'))return;
     let moved=0,failed=0;
