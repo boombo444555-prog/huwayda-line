@@ -484,8 +484,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
     <!-- ==================== PRODUCT DETAIL & REVIEWS MODAL ==================== -->
     <div id="product-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <button type="button" aria-label="إغلاق تفاصيل المنتج" onclick="closeProductModal()" class="product-modal-close w-11 h-11 rounded-full bg-dark-900/95 border border-dark-600 text-white shadow-xl flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
         <div class="bg-dark-800 border border-dark-600 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl my-8 animate-fade-in relative">
-            <button type="button" aria-label="إغلاق تفاصيل المنتج" onclick="closeProductModal()" class="product-modal-close w-11 h-11 rounded-full bg-dark-900/95 border border-dark-600 text-white shadow-xl flex items-center justify-center transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <div id="product-modal-content" class="grid grid-cols-1 md:grid-cols-2">
