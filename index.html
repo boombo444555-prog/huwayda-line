@@ -581,7 +581,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 id="product-form-title" class="text-lg font-black mb-4 flex items-center gap-2">
                         <i class="fa-solid fa-plus-circle text-fire-red"></i>
-                        <span>إضافة منتج جديد (توليد كود الموديل تلقائياً)</span>
+                        <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>
                     </h3>
                     <form id="admin-product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <input type="hidden" id="edit-product-id">
@@ -689,8 +689,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             <!-- TAB 2: CATEGORIES VISIBILITY -->
             <div id="admin-tab-categories" class="admin-tab-content hidden">
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6 max-w-2xl">
-                    <h3 class="text-lg font-black mb-2">التحكم بظهور الأقسام في المتجر</h3>
-                    <p class="text-xs text-gray-400 mb-6">يمكنك إخفاء أي قسم مؤقتاً (مثل قسم اللانجري أو الأدوات الرياضية) وسيختفي فوراً من القائمة الرئيسية وأزرار التصفية والمنتجات المعروضة.</p>
+                    <h3 class="text-lg font-black mb-2">ترتيب وعرض الأقسام في الصفحة الرئيسية</h3>
+                    <p class="text-xs text-gray-400 mb-6">رتّب الأقسام كما تريد، وحدد عدد المنتجات الظاهرة من كل قسم في الصفحة الرئيسية. عند إخفاء قسم يختفي بالكامل من الرئيسية والقائمة والفلاتر.</p>
                     <div id="admin-categories-list" class="space-y-3">
                         <!-- Populated via JS -->
                     </div>
@@ -2425,7 +2425,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             setSelectedProductSizes([]);
             document.getElementById('prod-image-preview').classList.add('hidden');
             document.getElementById('prod-image2-preview').classList.add('hidden');
-            document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-plus-circle text-fire-red"></i> <span>إضافة منتج جديد (كود الكرتونة)</span>';
+            document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-plus-circle text-fire-red"></i> <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
             autoGenerateSKU();
         }
