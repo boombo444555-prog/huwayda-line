@@ -563,7 +563,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
             <!-- Admin Navigation Tabs -->
-            <div class="flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
+            <div id="admin-navigation-tabs" class="w-full min-w-0 flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
                 <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-shirt"></i> إدارة المنتجات والموديلات
                 </button>
@@ -2334,7 +2334,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         let adminOrdersFilter='all';
         let orderPreparationEnabled=localStorage.getItem('huwayda_order_preparation_enabled')!=='false';
         let adminOrdersCache=null,adminOrdersPage=1;
-        const ADMIN_ORDERS_PAGE_SIZE=30;
+        const ADMIN_ORDERS_PAGE_SIZE=10;
         const orderPrepQueues=new Map();
         function setOrderPreparationEnabled(enabled){orderPreparationEnabled=!!enabled;localStorage.setItem('huwayda_order_preparation_enabled',String(orderPreparationEnabled));renderAdminOrders(false);}
         function setAdminOrdersFilter(filter){adminOrdersFilter=filter;adminOrdersPage=1;renderAdminOrders(false);}
@@ -2361,7 +2361,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(!rows.length){list.innerHTML='<div class="text-center py-10 text-gray-400 bg-dark-900 rounded-xl border border-dark-600">لسه ما وصلتنا طلبات محفوظة.</div>';return;}
             const visibleRows=adminOrdersFilter==='all'?rows:rows.filter(x=>x.status===adminOrdersFilter);
             if(!visibleRows.length){list.innerHTML='<div class="text-center py-8 text-gray-400 bg-dark-900 rounded-xl border border-dark-600">ما في طلبات بهذا التصنيف حالياً.</div>';return;}
-            const productById=new Map((appState.products||[]).map(p=>[String(p.id),p]));\n            const pageRows=visibleRows.slice(0,adminOrdersPage*ADMIN_ORDERS_PAGE_SIZE);\n            list.innerHTML=pageRows.map(o=>{
+            const productById=new Map((appState.products||[]).map(p=>[String(p.id),p]));
+            const pageRows=visibleRows.slice(0,adminOrdersPage*ADMIN_ORDERS_PAGE_SIZE);
+            list.innerHTML=pageRows.map(o=>{
                 const items=Array.isArray(o.order_data)?o.order_data:[];
                 const statusClass=o.status==='shipped'?'text-green-400':o.status==='ready'?'text-emerald-300':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
                 const itemRows=items.map((it,itemIndex)=>{const prepared=!!it.prepared;const preparationControl=orderPreparationEnabled?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" data-prepared="'+prepared+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!prepared)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(prepared?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز')+'">'+(prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=productById.get(String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+preparationControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');

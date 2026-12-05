@@ -27,7 +27,7 @@
   const storage = () => supabaseClient.storage.from(BUCKET);
   function ensureUI() {
     if ($('image-archive-panel')) return;
-    const nav = document.querySelector('#admin-panel-view .max-w-7xl > div');
+    const nav = document.getElementById('admin-navigation-tabs');
     if (!nav) return;
     const btn = document.createElement('button');
     btn.id = 'admin-tab-btn-image-archive';
@@ -38,7 +38,7 @@
     nav.appendChild(btn);
     const panel = document.createElement('section');
     panel.id = 'image-archive-panel';
-    panel.className = 'admin-tab-content hidden w-full max-w-7xl mx-auto mb-8 bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
+    panel.className = 'admin-tab-content hidden w-full min-w-0 max-w-7xl mx-auto mb-8 bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5 box-border';
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h3 class="text-xl font-black">أرشيف الصور</h3><p class="text-xs text-gray-400 mt-1">ارفع ألبوم صور أو مجلداً كاملاً أو ZIP، وبعدها فرز الصور على دفعات. الصور المصنفة تختفي من هذه القائمة.</p></div>
@@ -61,7 +61,7 @@
         <div class="flex items-center justify-between gap-2 mb-3"><h4 class="font-black">المجموعات المصنفة</h4><span class="text-[11px] text-gray-400">جاهزة لإضافتها إلى نموذج المنتج</span></div>
         <div id="archive-classified-list" class="space-y-3"><p class="text-xs text-gray-500">اضغط تحديث الأرشيف لعرض المجموعات.</p></div>
       </div>`;
-    nav.parentElement.insertAdjacentElement('afterend', panel);
+    nav.insertAdjacentElement('afterend', panel);
     const sticky = document.createElement('div');
     sticky.id = 'archive-selection-bar';
     sticky.className = 'hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[min(96vw,760px)] bg-dark-900 border border-fire-orange/70 shadow-2xl rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
