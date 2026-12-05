@@ -37,3 +37,6 @@ The visual preview currently supports click-to-edit for selected text elements. 
 
 Run `supabase/reviews.sql` after `schema.sql`. Customers can submit a rating and comment without signing in; submissions stay pending until the single administrator approves or deletes them in `/admin.html`.
 
+## WhatsApp order register
+
+After running `supabase/inventory-orders.sql`, run `supabase/whatsapp_order_management.sql` in the Supabase SQL Editor. The storefront saves each order before opening WhatsApp and assigns a sequential reference such as `HL-000001`. In the admin dashboard, open **الطلبات** and sign in with the single Supabase administrator account to review orders, update shipping status, or edit customer and item details.
