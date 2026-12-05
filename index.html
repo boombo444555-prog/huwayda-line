@@ -154,6 +154,25 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
           #reel-modal-body { height: 100vh; max-height: 100vh; }
           @media (max-width: 640px) { #reel-modal > div { min-height: 100vh; } #reel-modal-body { height: 100vh; min-height: 100vh; max-height: 100vh; } }
         }
+
+        /* Product image viewer: isolated touch layer with safe-area controls */
+        #product-modal { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        #product-modal > div { isolation: isolate; }
+        #product-modal .product-gallery-main { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        #product-image-zoom { position:fixed; inset:0; z-index:130; display:none; align-items:center; justify-content:center; padding:calc(env(safe-area-inset-top) + 64px) 12px calc(env(safe-area-inset-bottom) + 20px); background:rgba(0,0,0,.97); touch-action:none; overscroll-behavior:contain; }
+        #product-image-zoom.is-open { display:flex; }
+        #product-image-zoom .zoom-stage { position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; }
+        #product-image-zoom img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; transform-origin:center center; user-select:none; -webkit-user-drag:none; pointer-events:auto; touch-action:none; will-change:transform; }
+        #product-image-zoom .zoom-close { position:fixed; top:calc(env(safe-area-inset-top) + 10px); left:14px; z-index:132; width:46px; height:46px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:rgba(30,30,30,.92); color:white; border:1px solid rgba(255,255,255,.35); font-size:20px; touch-action:manipulation; }
+        #product-image-zoom .zoom-hint { position:fixed; bottom:calc(env(safe-area-inset-bottom) + 16px); left:0; right:0; text-align:center; color:rgba(255,255,255,.75); font-size:12px; pointer-events:none; }
+        #product-modal .product-modal-close { position:fixed; top:calc(env(safe-area-inset-top) + 10px); left:14px; z-index:120; }
+        @media(max-width:767px) {
+          #product-modal { align-items:flex-start !important; padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 18px) !important; }
+          #product-modal > div { margin:0 !important; border-radius:20px 20px 0 0; width:100%; min-height:calc(100dvh - env(safe-area-inset-top) - 64px); }
+          #product-modal-content > div:first-child { padding:14px !important; }
+          #product-modal-content > div:last-child { max-height:none !important; overflow:visible !important; padding:18px !important; }
+          #product-modal .product-modal-close { top:calc(env(safe-area-inset-top) + 10px); left:12px; }
+        }
     </style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
@@ -465,16 +484,23 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
     <!-- ==================== PRODUCT DETAIL & REVIEWS MODAL ==================== -->
     <div id="product-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <button type="button" aria-label="إغلاق تفاصيل المنتج" onclick="closeProductModal()" class="product-modal-close w-11 h-11 rounded-full bg-dark-900/95 border border-dark-600 text-white shadow-xl flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
         <div class="bg-dark-800 border border-dark-600 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl my-8 animate-fade-in relative">
-            <button onclick="closeProductModal()" class="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-dark-900/90 border border-dark-600 text-gray-300 hover:text-white flex items-center justify-center transition">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
             <div id="product-modal-content" class="grid grid-cols-1 md:grid-cols-2">
                 <!-- Populated dynamically via JS -->
             </div>
         </div>
     </div>
 
+    <div id="product-image-zoom" aria-label="تكبير صورة المنتج" aria-modal="true" role="dialog" onclick="if(event.target===this)closeProductImageZoom()">
+        <button type="button" class="zoom-close" aria-label="إغلاق الصورة المكبرة" onclick="closeProductImageZoom()"><i class="fa-solid fa-xmark"></i></button>
+        <div id="product-image-zoom-stage" class="zoom-stage">
+            <img id="product-image-zoom-img" alt="صورة المنتج مكبرة" draggable="false">
+        </div>
+        <div class="zoom-hint">كبّر بإصبعين · اسحب لتحريك الصورة · اضغط × للرجوع</div>
+    </div>
     <!-- ==================== REEL VIEWER MODAL ==================== -->
     <div id="reel-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md">
         <div class="relative w-full max-w-sm bg-dark-900 border border-dark-600 rounded-3xl overflow-hidden shadow-2xl animate-fade-in">
@@ -1600,17 +1626,17 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             content.innerHTML = `
                 <!-- Left: Images Gallery -->
                 <div class="bg-dark-900 p-6 flex flex-col justify-between">
-                    <div class="relative aspect-square rounded-2xl overflow-hidden border border-dark-600 mb-4">
-                        <img id="modal-main-img" src="${prod.image}" class="w-full h-full object-cover">
+                    <div class="relative aspect-square rounded-2xl overflow-hidden border border-dark-600 mb-4 product-gallery-main">
+                        <img id="modal-main-img" src="${prod.image}" onclick="openProductImageZoom()" onkeydown="if(event.key==='Enter'||event.key===' ')openProductImageZoom()" tabindex="0" role="button" aria-label="اضغط لتكبير صورة المنتج" draggable="false" class="w-full h-full object-cover cursor-zoom-in select-none">
                         <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-fire-orange text-xs font-black px-3 py-1 rounded-lg" dir="ltr">
                             ${prod.sku}
                         </span>
                     </div>
                     ${prod.image2 ? `
                         <div class="flex gap-3">
-                            <img onclick="document.getElementById('modal-main-img').src='${prod.image}'" src="${prod.image}" 
+                            <img onclick="setProductModalImage('${prod.image}')" src="${prod.image}" 
                                  class="w-20 h-20 rounded-xl object-cover border-2 border-fire-red cursor-pointer">
-                            <img onclick="document.getElementById('modal-main-img').src='${prod.image2}'" src="${prod.image2}" 
+                            <img onclick="setProductModalImage('${prod.image2}')" src="${prod.image2}" 
                                  class="w-20 h-20 rounded-xl object-cover border border-dark-600 hover:border-fire-red cursor-pointer">
                         </div>
                     ` : ''}
@@ -1698,6 +1724,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.dataset.productModalPreviousOverflow = document.body.style.overflow || '';
+            document.body.style.overflow = 'hidden';
         }
 
         function selectModalSize(prodId, size, btnEl) {
@@ -1710,10 +1738,102 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         function closeProductModal() {
+            closeProductImageZoom();
             const modal = document.getElementById('product-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = document.body.dataset.productModalPreviousOverflow || '';
+            delete document.body.dataset.productModalPreviousOverflow;
         }
+
+        let productZoomState = { scale:1, x:0, y:0, pointers:new Map(), startDistance:0, startScale:1, startX:0, startY:0, lastX:0, lastY:0 };
+        function setProductModalImage(src) {
+            const image = document.getElementById('modal-main-img');
+            if (image) image.src = src;
+        }
+        function openProductImageZoom() {
+            const source = document.getElementById('modal-main-img');
+            const viewer = document.getElementById('product-image-zoom');
+            const image = document.getElementById('product-image-zoom-img');
+            if (!source || !source.src || !viewer || !image) return;
+            image.src = source.src;
+            resetProductZoom();
+            viewer.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            viewer.setAttribute('aria-hidden','false');
+        }
+        function closeProductImageZoom() {
+            const viewer = document.getElementById('product-image-zoom');
+            if (!viewer) return;
+            viewer.classList.remove('is-open');
+            viewer.setAttribute('aria-hidden','true');
+            resetProductZoom();
+            const productModal = document.getElementById('product-modal');
+            if (productModal && !productModal.classList.contains('hidden')) document.body.style.overflow='hidden';
+        }
+        function resetProductZoom() {
+            productZoomState.scale=1; productZoomState.x=0; productZoomState.y=0;
+            productZoomState.pointers.clear(); productZoomState.startDistance=0;
+            applyProductZoom();
+        }
+        function applyProductZoom() {
+            const image=document.getElementById('product-image-zoom-img');
+            if(image) image.style.transform='translate3d('+productZoomState.x+'px,'+productZoomState.y+'px,0) scale('+productZoomState.scale+')';
+        }
+        function productPointerDistance(a,b) { return Math.hypot(a.x-b.x,a.y-b.y); }
+        function initProductImageZoomGestures() {
+            const stage=document.getElementById('product-image-zoom-stage');
+            if(!stage || stage.dataset.gesturesReady==='true') return;
+            stage.dataset.gesturesReady='true';
+            stage.addEventListener('pointerdown',event=>{
+                if(event.pointerType==='mouse' && event.button!==0)return;
+                event.preventDefault();
+                stage.setPointerCapture?.(event.pointerId);
+                productZoomState.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+                if(productZoomState.pointers.size===2){
+                    const pts=[...productZoomState.pointers.values()];
+                    productZoomState.startDistance=productPointerDistance(pts[0],pts[1]);
+                    productZoomState.startScale=productZoomState.scale;
+                } else if(productZoomState.pointers.size===1){
+                    productZoomState.lastX=event.clientX; productZoomState.lastY=event.clientY;
+                    productZoomState.startX=productZoomState.x; productZoomState.startY=productZoomState.y;
+                }
+            });
+            stage.addEventListener('pointermove',event=>{
+                if(!productZoomState.pointers.has(event.pointerId))return;
+                event.preventDefault();
+                productZoomState.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+                if(productZoomState.pointers.size>=2){
+                    const pts=[...productZoomState.pointers.values()].slice(0,2);
+                    const distance=productPointerDistance(pts[0],pts[1]);
+                    if(productZoomState.startDistance>0) productZoomState.scale=Math.min(4,Math.max(1,productZoomState.startScale*distance/productZoomState.startDistance));
+                    applyProductZoom();
+                } else if(productZoomState.scale>1){
+                    productZoomState.x+=event.clientX-productZoomState.lastX;
+                    productZoomState.y+=event.clientY-productZoomState.lastY;
+                    productZoomState.lastX=event.clientX; productZoomState.lastY=event.clientY;
+                    applyProductZoom();
+                }
+            });
+            const end=event=>{
+                productZoomState.pointers.delete(event.pointerId);
+                if(productZoomState.pointers.size===1){
+                    const p=[...productZoomState.pointers.values()][0];
+                    productZoomState.lastX=p.x; productZoomState.lastY=p.y;
+                } else if(!productZoomState.pointers.size) productZoomState.startDistance=0;
+            };
+            stage.addEventListener('pointerup',end);
+            stage.addEventListener('pointercancel',end);
+            stage.addEventListener('lostpointercapture',end);
+            stage.addEventListener('dblclick',event=>{
+                event.preventDefault();
+                productZoomState.scale=productZoomState.scale>1?1:2;
+                if(productZoomState.scale===1){productZoomState.x=0;productZoomState.y=0;}
+                applyProductZoom();
+            });
+        }
+        document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeProductImageZoom();}});
+        initProductImageZoomGestures();
 
         function maskReviewName(value) { const c=Array.from(String(value||'').trim()); if(!c.length)return 'زائرة'; if(c.length<=4)return c[0]+'***'; return c.slice(0,2).join('')+'*****'+c.slice(-2).join(''); }
         function renderProductSpecifications(x) { if(!x)return ''; const a=[['نوع القماش',x.fabric],['طول القطعة',x.lengthType],['الطول',x.lengthCm&&x.lengthCm+' cm'],['عرض الخصر',x.waistWidthCm&&x.waistWidthCm+' cm'],['الجيوب',x.pockets==='yes'?'تحتوي على جيوب':x.pockets==='no'?'بدون جيوب':''],['اللمعة',x.shine==='yes'?'لامعة':x.shine==='no'?'بدون لمعة':'']].filter(r=>r[1]); return a.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+a.map(r=>'<p class="text-xs text-gray-300">'+r[0]+': '+escapeReviewText(r[1])+'</p>').join('')+'</div></div>':''; }
