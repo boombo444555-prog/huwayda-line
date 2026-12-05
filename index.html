@@ -173,7 +173,14 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
           #product-modal-content > div:last-child { max-height:none !important; overflow:visible !important; padding:18px !important; }
           #product-modal .product-modal-close { top:calc(env(safe-area-inset-top) + 10px); left:12px; }
         }
-    </style>
+    
+        /* Keep the cart above the mobile navigation and make its checkout form scrollable on iOS. */
+        #cart-drawer{height:100dvh;max-height:100dvh;overscroll-behavior:contain}
+        #cart-items-container{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+        #cart-footer{max-height:56dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
+        #cart-drawer input,#cart-drawer button{touch-action:manipulation}
+        #cart-drawer input{font-size:16px}
+</style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
 
@@ -351,7 +358,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             </div>
 
             <!-- Products Grid -->
-            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div id="products-grid" class="flex flex-col gap-8">
                 <!-- Populated dynamically via JS -->
             </div>
 
@@ -428,8 +435,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
     </footer>
 
     <!-- ==================== SLIDE-OUT SHOPPING CART ==================== -->
-    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] hidden transition-opacity"></div>
-    <aside id="cart-drawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-dark-800 border-r border-dark-600 z-[70] transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[80] hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 left-0 h-[100dvh] max-h-[100dvh] w-full max-w-md bg-dark-800 border-r border-dark-600 z-[90] transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
         <!-- Cart Header -->
         <div class="p-5 border-b border-dark-600 flex items-center justify-between bg-dark-900">
             <div class="flex items-center gap-2.5">
@@ -443,12 +450,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         </div>
 
         <!-- Cart Items List -->
-        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <div id="cart-items-container" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 space-y-3">
             <!-- Populated via JS -->
         </div>
 
         <!-- Cart Footer & Customer Checkout Form -->
-        <div id="cart-footer" class="p-5 bg-dark-900 border-t border-dark-600 space-y-4">
+        <div id="cart-footer" class="shrink-0 max-h-[56dvh] overflow-y-auto overscroll-contain p-5 pb-8 bg-dark-900 border-t border-dark-600 space-y-4">
             <div class="space-y-2.5">
                 <p class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
                     <i class="fa-solid fa-location-dot text-fire-orange"></i>
@@ -588,7 +595,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
-                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU();renderProductSizeOptions()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
+                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU();renderProductSizeOptions(false)" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                                 <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (GK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
@@ -604,7 +611,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU();renderProductSizeOptions()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU();renderProductSizeOptions(false)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
                             <input type="text" id="prod-title" required placeholder="مثال: حذاء الجري الناري X-Pro" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
 
@@ -616,10 +623,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <div>
                             <div class="md:col-span-2">
                             <div class="flex items-center justify-between gap-3 mb-2"><label class="block text-xs font-bold text-gray-400">المقاسات المتوفرة *</label><button type="button" onclick="toggleAllProductSizes()" class="px-4 py-1.5 rounded-lg bg-fire-gradient text-white text-xs font-black">ALL</button></div>
-                            <div id="prod-size-options" class="space-y-3 bg-dark-900 border border-dark-600 rounded-xl p-3">
-                                <div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الملابس</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXS"><span>XXXS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXS"><span>XXS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XS"><span>XS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="S"><span>S</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="M"><span>M</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="L"><span>L</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XL"><span>XL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXL"><span>XXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXL"><span>XXXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXXL"><span>XXXXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="5XL"><span>5XL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="6XL"><span>6XL</span></label></div></div><div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الأطفال</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="2"><span>2</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="4"><span>4</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="6"><span>6</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="8"><span>8</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="10"><span>10</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="12"><span>12</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="14"><span>14</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="16"><span>16</span></label></div></div><div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الأحذية EU</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="18"><span>18</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="19"><span>19</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="20"><span>20</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="21"><span>21</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="22"><span>22</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="23"><span>23</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="24"><span>24</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="25"><span>25</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="26"><span>26</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="27"><span>27</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="28"><span>28</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="29"><span>29</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="30"><span>30</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="31"><span>31</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="32"><span>32</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="33"><span>33</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="34"><span>34</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="35"><span>35</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="36"><span>36</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="37"><span>37</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="38"><span>38</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="39"><span>39</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="40"><span>40</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="41"><span>41</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="42"><span>42</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="43"><span>43</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="44"><span>44</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="45"><span>45</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="46"><span>46</span></label></div></div>
-                                <div><p class="text-[11px] font-bold text-fire-orange mb-2">أوزان الأدوات الرياضية</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="5 KG"><span>5 KG</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="10 KG"><span>10 KG</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="15 KG"><span>15 KG</span></label></div></div>
-                            </div>
+                            <div id="prod-size-options" class="space-y-3 bg-dark-900 border border-dark-600 rounded-xl p-3"><p class="text-xs text-gray-400">اختر القسم والفئة أولاً لعرض المقاسات المناسبة فقط.</p></div>
                             <p class="text-[10px] text-gray-500 mt-1">حدد المقاسات أو الأوزان المتوفرة فقط. لا يوجد إدخال حر.</p>
                         </div>
                         </div>
@@ -1526,7 +1530,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 const rows=visibleCategories.map(cat=>{
                     const products=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
                     if(!products.length)return '';
-                    return `<section class="col-span-full mb-8">
+                    return `<section class="mb-0">
                         <div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-xl sm:text-2xl font-black">${escapeReviewText(localizedCategoryName(cat.name))}</h3><button onclick="setCategory('${cat.id}')" class="text-xs font-bold text-fire-orange hover:text-white">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${products.map(renderProductCard).join('')}</div>
                     </section>`;
@@ -2114,6 +2118,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     productId: prod.id,
                     sku: prod.sku,
                     title: prod.title,
+                    category: prod.category,
                     price: prod.price,
                     image: prod.image,
                     size: size,
@@ -2347,39 +2352,59 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(editing&&!document.getElementById('prod-sku-prefix').textContent)return;
             document.getElementById('prod-sku-prefix').textContent=getProductSkuPrefix();syncProductSKU();
         }
-        // Show only size choices that match the selected product category and audience.
-        function renderProductSizeOptions(){
+
+        // Size presets are strictly separated by audience and product category.
+        const PRODUCT_SIZE_PRESETS = {
+            clothing: {
+                WO: ['XXXS','XXS','XS','S','M','L','XL','XXL','XXXL','XXXXL','5XL','6XL'],
+                ME: ['XS','S','M','L','XL','XXL','XXXL','XXXXL','5XL','6XL'],
+                CH: ['2','4','6','8','10','12','14','16']
+            },
+            shoes: {
+                WO: ['35','36','37','38','39','40','41'],
+                ME: ['40','41','42','43','44','45','46'],
+                CH: ['18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34']
+            },
+            tools: ['5 KG','10 KG','15 KG']
+        };
+        function renderProductSizeOptions(preserveSelection=false){
             const category=document.getElementById('prod-category')?.value||'';
-            const audience=document.getElementById('prod-audience')?.value||'WO';
+            const audienceSelect=document.getElementById('prod-audience');
+            let audience=audienceSelect?.value||'WO';
             const config=appState.categories.find(c=>c.id===category);
             const prefix=String(config?.prefix||'').replace(/-$/,'').toUpperCase();
             const isShoes=category==='أحذية'||prefix==='SH';
             const isTools=category==='أدوات رياضية'||prefix==='EQ';
-            const isKidsClothing=category==='ملابس أطفال'||(!isShoes&&!isTools&&audience==='CH');
+            const isKidsCategory=category==='ملابس أطفال'||prefix==='KB';
+            if(isKidsCategory){
+                audience='CH';
+                if(audienceSelect)audienceSelect.value='CH';
+            }
+            const selected=new Set(preserveSelection?getSelectedProductSizes():[]);
+            let label='',sizes=[];
+            if(isTools){
+                label='أوزان الأدوات الرياضية';
+                sizes=PRODUCT_SIZE_PRESETS.tools;
+            }else if(isShoes){
+                label=audience==='CH'?'مقاسات أحذية الأطفال':audience==='ME'?'مقاسات الأحذية الرجالية':'مقاسات الأحذية النسائية';
+                sizes=PRODUCT_SIZE_PRESETS.shoes[audience]||PRODUCT_SIZE_PRESETS.shoes.WO;
+            }else if(audience==='CH'){
+                label='مقاسات ملابس الأطفال';
+                sizes=PRODUCT_SIZE_PRESETS.clothing.CH;
+            }else if(audience==='ME'){
+                label='مقاسات الملابس الرجالية';
+                sizes=PRODUCT_SIZE_PRESETS.clothing.ME;
+            }else{
+                label='مقاسات الملابس النسائية';
+                sizes=PRODUCT_SIZE_PRESETS.clothing.WO;
+            }
             const container=document.getElementById('prod-size-options');
             if(!container)return;
-            Array.from(container.children).forEach(group=>{
-                const heading=group.querySelector('p')?.textContent||'';
-                let showGroup=false;
-                if(heading.includes('مقاسات الملابس'))showGroup=!isShoes&&!isTools&&!isKidsClothing;
-                else if(heading.includes('مقاسات الأطفال'))showGroup=isKidsClothing;
-                else if(heading.includes('مقاسات الأحذية'))showGroup=isShoes;
-                else if(heading.includes('أوزان الأدوات'))showGroup=isTools;
-                const boxes=Array.from(group.querySelectorAll('.prod-size-checkbox'));
-                boxes.forEach(box=>{
-                    let show=showGroup;
-                    if(isShoes&&/^\\d+$/.test(box.value)){
-                        const n=Number(box.value);
-                        show=audience==='CH' ? n>=18&&n<=34 : n>=35&&n<=46;
-                    }
-                    const label=box.closest('label');
-                    if(label)label.style.display=show?'inline-flex':'none';
-                    if(!show)box.checked=false;
-                    box.disabled=!show;
-                });
-                group.style.display=showGroup?'block':'none';
-            });
-            const title=document.querySelector('#prod-size-options')?.previousElementSibling?.querySelector('label');
+            container.innerHTML='<div><p class="text-[11px] font-bold text-fire-orange mb-2">'+label+'</p><div class="flex flex-wrap gap-2">'+sizes.map(size=>{
+                const safe=String(size).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+                return '<label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="'+safe+'" '+(selected.has(String(size))?'checked':'')+'><span>'+safe+'</span></label>';
+            }).join('')+'</div></div>';
+            const title=container.previousElementSibling?.querySelector('label');
             if(title)title.textContent=isTools?'الأوزان المتوفرة *':'المقاسات المتوفرة *';
         }
         function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).filter(el=>!el.disabled).map(el=>el.value);}
