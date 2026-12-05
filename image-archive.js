@@ -38,18 +38,18 @@
     nav.appendChild(btn);
     const panel = document.createElement('section');
     panel.id = 'image-archive-panel';
-    panel.className = 'admin-tab-content hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
+    panel.className = 'admin-tab-content hidden w-full max-w-7xl mx-auto mb-8 bg-dark-800 border border-dark-600 rounded-2xl p-4 sm:p-6 space-y-5';
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><h3 class="text-xl font-black">أرشيف الصور</h3><p class="text-xs text-gray-400 mt-1">ارفع ألبوم صور أو مجلداً كاملاً أو ZIP، وبعدها فرز الصور على دفعات. الصور المصنفة تختفي من هذه القائمة.</p></div>
         <button type="button" id="archive-refresh" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i> تحديث الأرشيف</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 bg-dark-900 border border-dark-600 rounded-xl p-3">
-        <div><label class="block text-xs font-bold text-gray-300 mb-2">القسم قبل الرفع</label><select id="archive-category" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2.5 text-sm text-white"><option value="أحذية">أحذية</option><option value="ملابس رياضية">ملابس رياضية</option><option value="لانجري">لانجري</option><option value="أدوات رياضية">أدوات رياضية</option><option value="ملابس أطفال">ملابس أطفال</option><option value="لبس سبور">لبس سبور</option><option value="جاكيتات">جاكيتات</option><option value="بنطلونات">بنطلونات</option></select></div>
-        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ألبوم صور</label><input id="archive-files" type="file" accept="image/*" multiple class="w-full text-xs text-gray-300"></div>
-        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع مجلد كامل</label><input id="archive-folder" type="file" webkitdirectory directory multiple accept="image/*" class="w-full text-xs text-gray-300"><p class="text-[10px] text-gray-500 mt-1">اختر المجلد الذي يحتوي الصور والمجلدات الفرعية.</p></div>
-        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ملف ZIP</label><input id="archive-zip" type="file" accept=".zip,application/zip" class="w-full text-xs text-gray-300"></div>
-        <p id="archive-upload-status" class="md:col-span-3 text-xs text-gray-400" aria-live="polite">اختر القسم أولاً، ثم ارفع ألبوم صور أو مجلداً أو ZIP. يمكن رفع مئات الصور على دفعات.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-dark-900 border border-dark-600 rounded-xl p-4">
+        <div><label class="block text-xs font-bold text-gray-300 mb-2">القسم قبل الرفع</label><select id="archive-category" class="block w-full min-w-0 max-w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2.5 text-sm text-white"><option value="أحذية">أحذية</option><option value="ملابس رياضية">ملابس رياضية</option><option value="لانجري">لانجري</option><option value="أدوات رياضية">أدوات رياضية</option><option value="ملابس أطفال">ملابس أطفال</option><option value="لبس سبور">لبس سبور</option><option value="جاكيتات">جاكيتات</option><option value="بنطلونات">بنطلونات</option></select></div>
+        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ألبوم صور</label><input id="archive-files" type="file" accept="image/*" multiple class="block w-full min-w-0 max-w-full text-xs text-gray-300 file:max-w-full"></div>
+        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع مجلد كامل</label><input id="archive-folder" type="file" webkitdirectory directory multiple accept="image/*" class="block w-full min-w-0 max-w-full text-xs text-gray-300 file:max-w-full"><p class="text-[10px] text-gray-500 mt-1">اختر المجلد الذي يحتوي الصور والمجلدات الفرعية.</p></div>
+        <div><label class="block text-xs font-bold text-gray-300 mb-2">رفع ملف ZIP</label><input id="archive-zip" type="file" accept=".zip,application/zip" class="block w-full min-w-0 max-w-full text-xs text-gray-300 file:max-w-full"></div>
+        <p id="archive-upload-status" class="sm:col-span-2 min-w-0 text-xs text-gray-400 break-words" aria-live="polite">اختر القسم أولاً، ثم ارفع ألبوم صور أو مجلداً أو ZIP. يمكن رفع مئات الصور على دفعات.</p>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div><strong id="archive-count" class="text-sm">0 صورة غير مصنفة</strong><p class="text-[11px] text-gray-400">حدد الصور التي تخص نفس الموديل واللون.</p></div>
