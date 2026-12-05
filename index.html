@@ -623,6 +623,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </div>
                         </div>
 
+                        <div><label class="block text-xs font-bold text-gray-400 mb-1.5">الكمية المتوفرة في المخزون</label><input type="number" id="prod-stock-quantity" min="0" step="1" value="0" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white" dir="ltr"></div>
+
                         <div>
                             <div><label class="block text-xs font-bold text-gray-400 mb-1.5">ظهور المنتج في الثيم</label><select id="prod-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري فقط</option><option value="cute">البناتي الزهري فقط</option></select></div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">وسم مميز (اختياري)</label>
@@ -672,6 +674,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                     <th class="py-3.5 px-4">القسم</th>
                                     <th class="py-3.5 px-4">السعر</th>
                                     <th class="py-3.5 px-4">المقاسات</th>
+                                    <th class="py-3.5 px-4">المخزون</th>
                                     <th class="py-3.5 px-4 text-center">إجراءات</th>
                                 </tr>
                             </thead>
@@ -2375,61 +2378,55 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
-        function autoGenerateSKU() {
-            if (document.getElementById('edit-product-id').value) return;
-            const cat=document.getElementById('prod-category').value, aud=document.getElementById('prod-audience')?.value||'WO';
-            const map={'أحذية':'SH','ملابس رياضية':'CL','ملابس أطفال':'CL','لانجري':'LG','أدوات رياضية':'EQ','لبس سبور':'SP','جاكيتات':'JK','بنطلونات':'PN'};
-            const type=map[cat]||(appState.categories.find(c=>c.id===cat)?.prefix||'PR').replace(/-$/,'').toUpperCase(), prefix=type+'-'+aud+'-';
-            let max=0; appState.products.forEach(p=>{const m=String(p.sku||'').match(new RegExp('^'+prefix+'(\\d+)$'));if(m)max=Math.max(max,Number(m[1])||0)});
-            document.getElementById('prod-sku').value=prefix+String(max+1).padStart(4,'0');
+        function getProductSkuPrefix(){
+            const cat=document.getElementById('prod-category').value,aud=document.getElementById('prod-audience')?.value||'WO';
+            const map={'أحذية':'SH','ملابس رياضية':'CL','ملابس أطفال':'CL','لانجري':'LG','أدوات رياضية':'EQ','لبس سبور':'SP','جاكيتات':'GK','بنطلونات':'PN'};
+            const type=map[cat]||(appState.categories.find(c=>c.id===cat)?.prefix||'PR').replace(/-$/,'').toUpperCase();
+            return type+'-'+aud+'-';
         }
+        function syncProductSKU(){
+            const prefix=document.getElementById('prod-sku-prefix'),suffix=document.getElementById('prod-sku-suffix'),hidden=document.getElementById('prod-sku');
+            if(!prefix||!suffix||!hidden)return '';
+            suffix.value=String(suffix.value||'').toUpperCase().replace(/\s+/g,'');
+            hidden.value=prefix.textContent+suffix.value;return hidden.value;
+        }
+        function autoGenerateSKU(){
+            if(document.getElementById('edit-product-id').value)return;
+            document.getElementById('prod-sku-prefix').textContent=getProductSkuPrefix();syncProductSKU();
+        }
+        function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).map(el=>el.value);}
+        function setSelectedProductSizes(values){const chosen=new Set((values||[]).map(String));document.querySelectorAll('.prod-size-checkbox').forEach(el=>{el.checked=chosen.has(el.value);});}
+        function toggleAllProductSizes(){const boxes=Array.from(document.querySelectorAll('.prod-size-checkbox')),shouldCheck=!boxes.length||boxes.some(el=>!el.checked);boxes.forEach(el=>{el.checked=shouldCheck;});}
 
-        async function saveProduct(e) {
+        async function saveProduct(e){
             e.preventDefault();
-            const editId = document.getElementById('edit-product-id').value;
-            const category = document.getElementById('prod-category').value;
-            const sku = editId ? (appState.products.find(p=>p.id===editId)?.sku || document.getElementById('prod-sku').value.trim().toUpperCase()) : document.getElementById('prod-sku').value.trim().toUpperCase();
-            const audience=document.getElementById('prod-audience')?.value||'WO';
-            const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
-            const title = document.getElementById('prod-title').value.trim();
-            const price = parseFloat(document.getElementById('prod-price').value);
-            const sizes = document.getElementById('prod-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
-            const badge = document.getElementById('prod-badge').value.trim();
-            const image = document.getElementById('prod-image').value.trim();
-            const image2 = document.getElementById('prod-image2').value.trim();
-            const description = document.getElementById('prod-desc').value.trim();
-            const theme = document.getElementById('prod-theme-target').value || 'both';
-            if (!image) {
-                showToast('ارفع صورة المنتج الرئيسية أولاً.', 'error');
-                return;
-            }
-
-            if (editId) {
-                const idx = appState.products.findIndex(p => p.id === editId);
-                if (idx > -1) {
-                    appState.products[idx] = { ...appState.products[idx], category, audience, sku:appState.products[idx].sku||sku, title, price, sizes, badge, image, image2, description, theme, specifications };
-                    showToast('تم تحديث بيانات المنتج بنجاح!');
+            const editId=document.getElementById('edit-product-id').value,category=document.getElementById('prod-category').value,audience=document.getElementById('prod-audience')?.value||'WO';
+            const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=existingProduct?.sku||syncProductSKU().trim().toUpperCase();
+            const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',pieceCount:document.getElementById('prod-spec-piece-count')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
+            const title=document.getElementById('prod-title').value.trim(),price=parseFloat(document.getElementById('prod-price').value),sizes=getSelectedProductSizes(),stockQuantity=Math.max(0,Math.floor(Number(document.getElementById('prod-stock-quantity')?.value)||0));
+            const badge=document.getElementById('prod-badge').value.trim(),image=document.getElementById('prod-image').value.trim(),image2=document.getElementById('prod-image2').value.trim(),description=document.getElementById('prod-desc').value.trim(),theme=document.getElementById('prod-theme-target').value||'both';
+            if(!existingProduct){
+                const suffix=document.getElementById('prod-sku-suffix').value.trim();
+                if(!suffix||! /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(suffix.toUpperCase())){showToast('اكتب رقم أو أحرف الكرتونة بالإنجليزية، بدون رموز خاصة.','error');return;}
+                const duplicate=appState.products.find(p=>String(p.sku||'').toUpperCase()===sku);
+                if(duplicate){
+                    let amount=stockQuantity;
+                    if(amount<=0){const answer=prompt('هذا الكود موجود لمنتج سابق. كم قطعة جديدة تريد إضافتها إلى مخزونه؟','1');if(answer===null)return;amount=Math.floor(Number(answer));}
+                    if(!Number.isFinite(amount)||amount<=0){showToast('أدخل كمية صحيحة أكبر من صفر.','error');return;}
+                    duplicate.stockQuantity=Math.max(0,Number(duplicate.stockQuantity)||0)+amount;
+                    resetProductForm();saveState();renderAdminAll();showToast('المنتج موجود مسبقاً؛ تمت إضافة '+amount+' قطعة إلى مخزونه بدون إنشاء نسخة مكررة.');return;
                 }
-            } else {
-                appState.products.unshift({
-                    id: 'prod_' + Date.now(),
-                    sku, audience, specifications,
-                    title,
-                    category,
-                    price,
-                    sizes,
-                    badge,
-                    image,
-                    image2,
-                    description,
-                    theme
-                });
-                showToast(`تمت إضافة المنتج بكود (${sku}) بنجاح!`);
             }
-
-            resetProductForm();
-            saveState();
-            renderAdminAll();
+            if(!sizes.length){showToast('حدد مقاساً واحداً على الأقل من الخيارات الجاهزة.','error');return;}
+            if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
+            if(existingProduct){
+                const idx=appState.products.findIndex(p=>p.id===editId);
+                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku:appState.products[idx].sku||sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications};showToast('تم تحديث بيانات المنتج بنجاح!');}
+            }else{
+                appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme});
+                showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
+            }
+            resetProductForm();saveState();renderAdminAll();
         }
 
         function editProduct(prodId) {
@@ -2492,6 +2489,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     <td class="py-3 px-4 text-gray-300">${p.category}</td>
                     <td class="py-3 px-4 font-bold">${p.price} ₪</td>
                     <td class="py-3 px-4 text-xs text-gray-400" dir="ltr">${p.sizes.join(', ')}</td>
+                    <td class="py-3 px-4 text-xs font-bold text-fire-orange" dir="ltr">${Number(p.stockQuantity)||0}</td>
                     <td class="py-3 px-4 text-center">
                         <div class="inline-flex gap-2">
                             <button onclick="editProduct('${p.id}')" class="bg-dark-700 hover:bg-fire-orange hover:text-dark-950 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">تعديل</button>
@@ -2503,40 +2501,43 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Categories Visibility Toggle
-        function renderAdminCategories() {
-            const list = document.getElementById('admin-categories-list');
-            list.innerHTML = appState.categories.map((cat, idx) => `
-                <div class="bg-dark-900 border border-dark-600 p-4 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-dark-800 flex items-center justify-center text-fire-orange">
-                            <i class="fa-solid ${cat.icon}"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-base">${cat.name}</h4>
-                            <span class="text-xs text-gray-400">بادئة كود الموديل: <strong class="text-fire-red">${cat.prefix}-</strong></span>
+        function renderAdminCategories(){
+            const list=document.getElementById('admin-categories-list'),ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            list.innerHTML=ordered.map(cat=>{
+                const idx=appState.categories.findIndex(item=>item.id===cat.id);
+                return `<div class="bg-dark-900 border border-dark-600 p-4 rounded-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-dark-800 flex items-center justify-center text-fire-orange"><i class="fa-solid ${cat.icon}"></i></div><div><h4 class="font-bold text-base">${cat.name}</h4><span class="text-xs text-gray-400">بادئة الكود: <strong class="text-fire-red">${cat.prefix}-</strong></span></div></div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="moveCategory('${cat.id}',-1)" class="bg-dark-700 hover:bg-dark-600 text-white px-3 py-2 rounded-lg text-xs" aria-label="رفع القسم"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" onclick="moveCategory('${cat.id}',1)" class="bg-dark-700 hover:bg-dark-600 text-white px-3 py-2 rounded-lg text-xs" aria-label="تنزيل القسم"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button onclick="toggleCategoryVisibility(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold ${cat.visible?'bg-green-500/20 text-green-400 border border-green-500/40':'bg-red-500/20 text-red-400 border border-red-500/40'}"><i class="fa-solid ${cat.visible?'fa-eye':'fa-eye-slash'}"></i> ${cat.visible?'ظاهر':'مخفي'}</button>
                         </div>
                     </div>
-                    <button onclick="toggleCategoryVisibility(${idx})" 
-                        class="px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition ${
-                            cat.visible 
-                            ? 'bg-green-500/20 text-green-400 border border-green-500/40' 
-                            : 'bg-red-500/20 text-red-400 border border-red-500/40'
-                        }">
-                        <i class="fa-solid ${cat.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
-                        <span>${cat.visible ? 'ظاهر في المتجر' : 'مخفي حالياً'}</span>
-                    </button>
-                </div>
-            `).join('');
+                    <div class="flex items-center gap-3 text-xs text-gray-300"><label for="home-limit-${idx}">عدد المنتجات المعروضة في الرئيسية</label><input id="home-limit-${idx}" type="number" min="1" max="48" value="${cat.homepageLimit??8}" onchange="updateCategoryHomepageLimit('${cat.id}',this.value)" class="w-20 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-white" dir="ltr"><span class="text-gray-500">منتج</span></div>
+                </div>`;
+            }).join('');
+        }
+        function moveCategory(categoryId,direction){
+            const ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)),from=ordered.findIndex(c=>c.id===categoryId),to=from+direction;
+            if(from<0||to<0||to>=ordered.length)return;
+            [ordered[from],ordered[to]]=[ordered[to],ordered[from]];
+            ordered.forEach((cat,index)=>{appState.categories.find(c=>c.id===cat.id).homepageOrder=index;});
+            saveState();renderAdminCategories();
+        }
+        function updateCategoryHomepageLimit(categoryId,value){
+            const category=appState.categories.find(c=>c.id===categoryId);if(!category)return;
+            category.homepageLimit=Math.max(1,Math.min(48,Math.floor(Number(value)||8)));
+            saveState();renderAdminCategories();renderProducts();
+        }
+        function toggleCategoryVisibility(index){
+            appState.categories[index].visible=!appState.categories[index].visible;
+            if(!appState.categories[index].visible&&activeCategory===appState.categories[index].id)activeCategory='الكل';
+            saveState();renderAdminCategories();renderProducts();renderNavigationAndTabs();
+            showToast('تم '+(appState.categories[index].visible?'إظهار':'إخفاء')+' قسم "'+appState.categories[index].name+'" من المتجر والرئيسية والفلاتر.');
         }
 
-        function toggleCategoryVisibility(index) {
-            appState.categories[index].visible = !appState.categories[index].visible;
-            saveState();
-            renderAdminCategories();
-            showToast(`تم ${appState.categories[index].visible ? 'إظهار' : 'إخفاء'} قسم "${appState.categories[index].name}"`);
-        }
-
-        // Hero & Reels Management
+                // Hero & Reels Management
         function switchAdminThemeEditor(theme) {
             adminThemeTarget = theme === 'cute' ? 'cute' : 'fire';
             renderAdminHeroAndReels();
