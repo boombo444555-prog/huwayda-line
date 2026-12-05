@@ -562,18 +562,18 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
-                            <select id="prod-category" onchange="autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
+                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                                 <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (JK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">كود الموديل التلقائي (SKU) *</label>
-                            <input type="text" id="prod-sku" required class="w-full bg-dark-900 border border-fire-orange/60 rounded-xl px-3.5 py-2.5 text-sm font-black text-fire-orange tracking-wider focus:outline-none" dir="ltr">
+                            <input type="text" id="prod-sku" required readonly aria-readonly="true" title="يُولّد تلقائياً ولا يمكن تعديله" class="w-full bg-dark-900 border border-fire-orange/60 rounded-xl px-3.5 py-2.5 text-sm font-black text-fire-orange tracking-wider focus:outline-none opacity-90" dir="ltr"><p class="text-[10px] text-gray-500 mt-1">كود ثابت تلقائي — لا يمكن تعديله. <span title="SH أحذية، JK جاكيت، PN بنطلون، CL ملابس، LG لانجري، EQ أدوات. WO نسائي، ME رجالي، CH أطفال." class="inline-flex items-center justify-center rounded-full border border-fire-orange text-fire-orange w-4 h-4 cursor-help">i</span> <span class="text-gray-400">SH أحذية · JK جاكيت · PN بنطلون · CL ملابس · LG لانجري · EQ أدوات | WO نسائي · ME رجالي · CH أطفال</span></p>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
                             <input type="text" id="prod-title" required placeholder="مثال: حذاء الجري الناري X-Pro" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
 
@@ -607,8 +607,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                             <img id="prod-image2-preview" class="hidden mt-2 h-20 w-20 rounded-xl object-cover border border-dark-600" alt="معاينة الصورة الإضافية">
                         </div>
 
-                        <div class="md:col-span-3">
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">وصف المنتج وتفاصيل الخامة</label>
+                        <div class="md:col-span-3 border border-dark-600 rounded-xl p-4 bg-dark-900/60"><details id="product-extra-specs"><summary class="cursor-pointer text-sm font-black text-fire-orange">خيارات إضافية عن مواصفات القطعة (اختياري)</summary><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"><label class="text-xs text-gray-300">نوع القماش<input id="prod-spec-fabric" maxlength="80" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">تصنيف طول القطعة<select id="prod-spec-length-type" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option>قصيرة</option><option>متوسطة</option><option>طويلة</option></select></label><label class="text-xs text-gray-300">طول القطعة (cm)<input id="prod-spec-length" type="number" min="0" max="300" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">عرض الخصر (cm)<input id="prod-spec-waist" type="number" min="0" max="200" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">الجيوب<select id="prod-spec-pockets" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">تحتوي على جيوب</option><option value="no">بدون جيوب</option></select></label><label class="text-xs text-gray-300">اللمعة<select id="prod-spec-shine" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">لامعة</option><option value="no">بدون لمعة</option></select></label></div><p class="text-[10px] text-gray-500 mt-2">كل المواصفات اختيارية، والفارغ لا يظهر للزبونة.</p></details></div><div class="md:col-span-3"><label class="block text-xs font-bold text-gray-400 mb-1.5">وصف المنتج وتفاصيل الخامة</label>
                             <textarea id="prod-desc" rows="2" placeholder="اكتب وصفاً جذاباً يوضح جودة الخامة والراحة أثناء التمرين..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:border-fire-red focus:outline-none"></textarea>
                         </div>
 
@@ -1623,7 +1622,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <span class="text-xs font-extrabold text-fire-orange uppercase">${prod.category}</span>
                         <h2 class="text-2xl font-black mt-1 mb-2">${prod.title}</h2>
                         <div class="text-3xl font-black text-fire-gradient mb-4">${prod.price} ₪</div>
-                        <p class="text-gray-300 text-sm leading-relaxed mb-6">${prod.description || 'منتج رياضي عالي الجودة من تشكيلة Huwayda Line.'}</p>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6">${prod.description || 'منتج رياضي عالي الجودة من تشكيلة Huwayda Line.'}</p>${renderProductSpecifications(prod.specifications)}
 
                         <!-- Size Selector -->
                         <div class="mb-6">
@@ -1660,10 +1659,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                 ${approvedReviews.length > 0 ? approvedReviews.map(r => `
                                     <div class="bg-dark-900 p-3 rounded-xl border border-dark-600/80">
                                         <div class="flex items-center justify-between mb-1">
-                                            <span class="font-bold text-xs text-white">${escapeReviewText(r.author)}</span>
+                                            <span class="font-bold text-xs text-white">${escapeReviewText(r.showFullName === true ? r.author : maskReviewName(r.author))}</span>
                                             <span class="text-yellow-400 text-[11px]">${'★'.repeat(r.rating)}</span>
                                         </div>
-                                        ${r.comment ? `<p class="text-xs text-gray-300 whitespace-pre-wrap">${escapeReviewText(r.comment)}</p>` : ''}
+                                        ${(r.height || r.weight) ? `<p class="text-[10px] text-gray-400 mb-1">${r.height ? 'الطول: '+escapeReviewText(r.height)+' cm' : ''}${r.height && r.weight ? ' · ' : ''}${r.weight ? 'الوزن: '+escapeReviewText(r.weight)+' kg' : ''}</p>` : ''}${r.comment ? `<p class="text-xs text-gray-300 whitespace-pre-wrap">${escapeReviewText(r.comment)}</p>` : ''}
                                         ${renderReviewMedia(r.media)}
                                     </div>
                                 `).join('') : '<p class="text-xs text-gray-500">لا توجد تقييمات منشورة بعد. كن أول من يقيّم هذا المنتج!</p>'}
@@ -1682,7 +1681,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                         <option value="1">★☆☆☆☆ (1/5 ضعيف)</option>
                                     </select>
                                 </div>
-                                <textarea id="rev-comment" maxlength="1200" rows="2" placeholder="اكتب رأيك حول المنتج (اختياري)..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white"></textarea>
+                                <div class="grid grid-cols-2 gap-2"><label class="text-[11px] text-gray-400">الطول (cm) اختياري<input id="rev-height" type="number" min="50" max="250" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white"></label><label class="text-[11px] text-gray-400">الوزن (kg) اختياري<input id="rev-weight" type="number" min="20" max="250" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white"></label></div><label class="flex items-center gap-2 text-[11px] text-gray-300"><input id="rev-show-full-name" type="checkbox"> إظهار اسمي بالكامل للزوار</label><textarea id="rev-comment" maxlength="1200" rows="2" placeholder="اكتب رأيك حول المنتج (اختياري)..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-1.5 text-xs text-white"></textarea>
                                 <div class="space-y-1">
                                     <label class="block text-xs text-gray-300 font-bold">صور أو فيديوهات تجربتك (حتى 3 ملفات)</label>
                                     <input id="rev-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white">
@@ -1716,6 +1715,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             modal.classList.remove('flex');
         }
 
+        function maskReviewName(value) { const c=Array.from(String(value||'').trim()); if(!c.length)return 'زائرة'; if(c.length<=4)return c[0]+'***'; return c.slice(0,2).join('')+'*****'+c.slice(-2).join(''); }
+        function renderProductSpecifications(x) { if(!x)return ''; const a=[['نوع القماش',x.fabric],['طول القطعة',x.lengthType],['الطول',x.lengthCm&&x.lengthCm+' cm'],['عرض الخصر',x.waistWidthCm&&x.waistWidthCm+' cm'],['الجيوب',x.pockets==='yes'?'تحتوي على جيوب':x.pockets==='no'?'بدون جيوب':''],['اللمعة',x.shine==='yes'?'لامعة':x.shine==='no'?'بدون لمعة':'']].filter(r=>r[1]); return a.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+a.map(r=>'<p class="text-xs text-gray-300">'+r[0]+': '+escapeReviewText(r[1])+'</p>').join('')+'</div></div>':''; }
         function escapeReviewText(value) {
             return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
@@ -1742,6 +1743,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 id: row.id, productId: row.product_id, author: row.author,
                 rating: Number(row.rating), comment: row.comment || '', status: row.status,
                 media: Array.isArray(row.media) ? row.media : [],
+                height:row.height==null?'':String(row.height), weight:row.weight==null?'':String(row.weight), showFullName:row.show_full_name===true,
                 featuredHome: !!row.featured_home,
                 date: row.created_at ? new Date(row.created_at).toISOString().slice(0,10) : ''
             }));
@@ -1754,6 +1756,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const author = document.getElementById('rev-author').value.trim();
             const rating = Number(document.getElementById('rev-rating').value);
             const comment = document.getElementById('rev-comment').value.trim();
+            const height = document.getElementById('rev-height').value.trim(), weight = document.getElementById('rev-weight').value.trim(), showFullName = document.getElementById('rev-show-full-name').checked;
             const files = Array.from(document.getElementById('rev-media').files || []);
             if (!author || author.length > 60) return showToast('اكتب اسمك بشكل صحيح.', 'error');
             if (!Number.isInteger(rating) || rating < 1 || rating > 5) return showToast('اختر تقييماً من نجمة إلى خمس نجوم.', 'error');
@@ -1782,7 +1785,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 }
                 const {error} = await supabaseClient.from('reviews').insert({
                     product_id:productId, author, rating, comment, status:'pending',
-                    featured_home:false, media
+                    featured_home:false, media, height:height?Number(height):null, weight:weight?Number(weight):null, show_full_name:showFullName
                 });
                 if (error) throw error;
                 form.reset();
@@ -2129,7 +2132,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             cart.forEach((item, i) => {
                 const sub = item.price * item.qty;
                 total += sub;
-                orderText += `${i + 1}. [${item.sku}] ${item.title}\n   المقاس: ${item.size} | الكمية: ${item.qty} | المجموع: ${sub} ₪\n`;
+                orderText += `${i + 1}) ${item.sku} | ${item.size} | ×${item.qty} | ${sub}₪\\n`;
             });
 
             orderText += `--------------------------\n`;
@@ -2243,31 +2246,21 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
         function autoGenerateSKU() {
-            if (document.getElementById('edit-product-id').value) return; // Don't overwrite when editing
-
-            const selectedCat = document.getElementById('prod-category').value;
-            const catObj = appState.categories.find(c => c.id === selectedCat);
-            const prefix = catObj ? catObj.prefix : 'PR';
-
-            // Find highest existing number for this prefix
-            let maxNum = 100;
-            appState.products.forEach(p => {
-                if (p.sku.startsWith(prefix + '-')) {
-                    const numPart = parseInt(p.sku.split('-')[1]);
-                    if (!isNaN(numPart) && numPart >= maxNum) {
-                        maxNum = numPart;
-                    }
-                }
-            });
-
-            document.getElementById('prod-sku').value = `${prefix}-${maxNum + 1}`;
+            if (document.getElementById('edit-product-id').value) return;
+            const cat=document.getElementById('prod-category').value, aud=document.getElementById('prod-audience')?.value||'WO';
+            const map={'أحذية':'SH','ملابس رياضية':'CL','ملابس أطفال':'CL','لانجري':'LG','أدوات رياضية':'EQ','لبس سبور':'SP','جاكيتات':'JK','بنطلونات':'PN'};
+            const type=map[cat]||(appState.categories.find(c=>c.id===cat)?.prefix||'PR').replace(/-$/,'').toUpperCase(), prefix=type+'-'+aud+'-';
+            let max=0; appState.products.forEach(p=>{const m=String(p.sku||'').match(new RegExp('^'+prefix+'(\\d+)$'));if(m)max=Math.max(max,Number(m[1])||0)});
+            document.getElementById('prod-sku').value=prefix+String(max+1).padStart(4,'0');
         }
 
         async function saveProduct(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-product-id').value;
             const category = document.getElementById('prod-category').value;
-            const sku = document.getElementById('prod-sku').value.trim().toUpperCase();
+            const sku = editId ? (appState.products.find(p=>p.id===editId)?.sku || document.getElementById('prod-sku').value.trim().toUpperCase()) : document.getElementById('prod-sku').value.trim().toUpperCase();
+            const audience=document.getElementById('prod-audience')?.value||'WO';
+            const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
             const title = document.getElementById('prod-title').value.trim();
             const price = parseFloat(document.getElementById('prod-price').value);
             const sizes = document.getElementById('prod-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -2284,13 +2277,13 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (editId) {
                 const idx = appState.products.findIndex(p => p.id === editId);
                 if (idx > -1) {
-                    appState.products[idx] = { ...appState.products[idx], category, sku, title, price, sizes, badge, image, image2, description, theme };
+                    appState.products[idx] = { ...appState.products[idx], category, audience, sku:appState.products[idx].sku||sku, title, price, sizes, badge, image, image2, description, theme, specifications };
                     showToast('تم تحديث بيانات المنتج بنجاح!');
                 }
             } else {
                 appState.products.unshift({
                     id: 'prod_' + Date.now(),
-                    sku,
+                    sku, audience, specifications,
                     title,
                     category,
                     price,
@@ -2315,7 +2308,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             document.getElementById('edit-product-id').value = prod.id;
             document.getElementById('prod-category').value = prod.category;
+            document.getElementById('prod-audience').value=prod.audience||(String(prod.sku||'').split('-')[1]||'WO');
             document.getElementById('prod-sku').value = prod.sku;
+            const sp=prod.specifications||{}; document.getElementById('prod-spec-fabric').value=sp.fabric||''; document.getElementById('prod-spec-length-type').value=sp.lengthType||''; document.getElementById('prod-spec-length').value=sp.lengthCm||''; document.getElementById('prod-spec-waist').value=sp.waistWidthCm||''; document.getElementById('prod-spec-pockets').value=sp.pockets||''; document.getElementById('prod-spec-shine').value=sp.shine||'';
             document.getElementById('prod-title').value = prod.title;
             document.getElementById('prod-price').value = prod.price;
             document.getElementById('prod-sizes').value = prod.sizes.join(', ');
@@ -2338,6 +2333,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function resetProductForm() {
             document.getElementById('admin-product-form').reset();
+            document.getElementById('prod-audience').value='WO';
             document.getElementById('edit-product-id').value = '';
             document.getElementById('prod-image-preview').classList.add('hidden');
             document.getElementById('prod-image2-preview').classList.add('hidden');
