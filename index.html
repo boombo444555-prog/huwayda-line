@@ -490,7 +490,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
     </nav>
 
     <!-- ==================== PRODUCT DETAIL & REVIEWS MODAL ==================== -->
-    <div id="product-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div id="product-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
         <button type="button" aria-label="إغلاق تفاصيل المنتج" onclick="closeProductModal()" class="product-modal-close w-11 h-11 rounded-full bg-dark-900/95 border border-dark-600 text-white shadow-xl flex items-center justify-center transition">
             <i class="fa-solid fa-xmark text-lg"></i>
         </button>
@@ -2219,9 +2219,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 const items=cart.map(it=>({productId:String(it.productId||''),sku:String(it.sku||''),title:String(it.title||''),category:String(it.category||''),size:String(it.size||''),qty:Math.max(1,Math.floor(Number(it.qty)||1)),price:Math.max(0,Number(it.price)||0),image:String(it.image||'')}));
                 const {data,error}=await supabaseClient.rpc('create_whatsapp_order',{p_customer_name:name,p_phone:phone,p_alternate_phone:phone2,p_address:city,p_order_kind:orderKind,p_items:items});if(error)throw error;
                 const saved=Array.isArray(data)?data[0]:data;if(!saved?.order_number)throw new Error('لم يرجع رقم الطلب من قاعدة البيانات.');
-                const code=formatOrderNumber(saved.order_number);let msg='🔥 *طلب جديد من متجر Huwayda Line* 🔥\n🧾 *رقم الطلب: '+code+'*\n\n👤 *الاسم:* '+name+'\n📱 *الهاتف:* '+phone+'\n';
-                if(phone2)msg+='📞 *هاتف إضافي:* '+phone2+'\n';msg+='📍 *العنوان:* '+city+'\n🧾 *نوع الطلب:* '+orderKind+'\n--------------------------\n🛒 *تفاصيل المنتجات:*\n';
-                items.forEach((it,n)=>{msg+=(n+1)+') '+it.sku+' | '+it.title+' | '+it.size+' | ×'+it.qty+' | '+(it.price*it.qty)+'₪\n';});
+                const code=formatOrderNumber(saved.order_number);let msg='🔥 *طلب جديد من متجر Huwayda Line* 🔥\n\n👤 *الاسم:* '+name+'\n📱 *الهاتف:* '+phone+'\n📍 *العنوان:* '+city+'\n🧾 *نوع الطلب:* '+orderKind+'\n--------------------------\n🛒 *تفاصيل المنتجات:*\n';
+                items.forEach((it,n)=>{msg+=(n+1)+') '+it.sku+' | '+it.size+' | ×'+it.qty+' | '+(it.price*it.qty)+'₪\n';});
                 msg+='--------------------------\n💰 *الإجمالي الكلي:* '+Number(saved.total||0)+' ₪';
                 const url='https://wa.me/'+number+'?text='+encodeURIComponent(msg);if(waWindow)waWindow.location.replace(url);else window.location.href=url;
                 cart=[];saveCart();toggleCart();showToast('تم حفظ الطلب رقم '+code+' وفتح واتساب.');
@@ -2348,7 +2347,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             list.innerHTML=rows.map(o=>{
                 const items=Array.isArray(o.order_data)?o.order_data:[];
                 const statusClass=o.status==='shipped'?'text-green-400':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
-                const itemRows=items.map(it=>'<div class="flex flex-wrap justify-between gap-2 text-xs border-t border-dark-700 py-2"><span>'+escapeReviewText(it.title||'منتج')+' <b class="text-fire-orange" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>').join('');
+                const itemRows=items.map(it=>{const product=appState.products.find(p=>String(p.id)===String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');
                 const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
                 return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="'+statusClass+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><p>الاسم: '+escapeReviewText(o.customer_name)+'</p><p>الهاتف: <b dir="ltr">'+escapeReviewText(o.phone)+'</b></p><p>هاتف إضافي: '+escapeReviewText(o.alternate_phone||'—')+'</p><p>العنوان: '+escapeReviewText(o.address)+'</p><p>نوع الطلب: '+escapeReviewText(o.order_kind||'شراء')+'</p></div>'+
