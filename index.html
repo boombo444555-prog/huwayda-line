@@ -562,7 +562,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
-                            <select id="prod-category" onchange="autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
+                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                                 <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (JK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
