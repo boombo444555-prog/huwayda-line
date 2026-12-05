@@ -520,7 +520,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <i class="fa-solid fa-shield-halved text-white"></i>
             </div>
             <h3 class="text-xl font-black mb-1">دخول لوحة التحكم</h3>
-            <p class="text-xs text-gray-400 mb-4">أدخل رمز المرور الخاص بالإدارة (الرمز التجريبي: <span class="text-fire-orange font-bold">1234</span>)</p>
+            <p class="text-xs text-gray-400 mb-4">الرجاء إدخال الرمز التجريبي</p>
             <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" onkeyup="if(event.key==='Enter') verifyAdminPin()"
                 class="w-full bg-dark-900 border border-dark-600 rounded-xl py-3 px-4 text-center text-2xl tracking-[0.5em] font-black text-white focus:outline-none focus:border-fire-red mb-4">
             <div class="flex gap-2">
@@ -581,7 +581,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 id="product-form-title" class="text-lg font-black mb-4 flex items-center gap-2">
                         <i class="fa-solid fa-plus-circle text-fire-red"></i>
-                        <span>إضافة منتج جديد (توليد كود الموديل تلقائياً)</span>
+                        <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>
                     </h3>
                     <form id="admin-product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <input type="hidden" id="edit-product-id">
@@ -589,13 +589,18 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
                             <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
-                                <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (JK-)</option><option value="بنطلونات">بنطلونات (PT-)
+                                <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (GK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">كود الموديل التلقائي (SKU) *</label>
-                            <input type="text" id="prod-sku" required readonly aria-readonly="true" title="يُولّد تلقائياً ولا يمكن تعديله" class="w-full bg-dark-900 border border-fire-orange/60 rounded-xl px-3.5 py-2.5 text-sm font-black text-fire-orange tracking-wider focus:outline-none opacity-90" dir="ltr"><p class="text-[10px] text-gray-500 mt-1">كود ثابت تلقائي — لا يمكن تعديله. <span title="SH أحذية، JK جاكيت، PN بنطلون، CL ملابس، LG لانجري، EQ أدوات. WO نسائي، ME رجالي، CH أطفال." class="inline-flex items-center justify-center rounded-full border border-fire-orange text-fire-orange w-4 h-4 cursor-help">i</span> <span class="text-gray-400">SH أحذية · JK جاكيت · PN بنطلون · CL ملابس · LG لانجري · EQ أدوات | WO نسائي · ME رجالي · CH أطفال</span></p>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">مقدمة الكود ثابتة + رقم/حروف الكرتونة *</label>
+                            <div class="flex items-center gap-2" dir="ltr">
+                                <span id="prod-sku-prefix" class="shrink-0 rounded-xl bg-dark-800 border border-dark-600 px-3.5 py-2.5 text-sm font-black text-fire-orange tracking-wider">SH-WO-</span>
+                                <input type="text" id="prod-sku-suffix" required maxlength="32" autocomplete="off" placeholder="رقم أو حروف الكرتونة" oninput="syncProductSKU()" class="min-w-0 flex-1 bg-dark-900 border border-fire-orange/60 rounded-xl px-3.5 py-2.5 text-sm font-black text-white tracking-wider focus:outline-none focus:border-fire-orange" dir="ltr">
+                            </div>
+                            <input type="hidden" id="prod-sku">
+                            <p class="text-[10px] text-gray-500 mt-1">الاختصار الأول والثاني ثابتان تلقائياً. اكتب الجزء الأخير كما هو على كرتونة المنتج (أحرف أو أرقام). <span title="SH أحذية، GK جاكيت، PT بنطلون، SD ملابس رياضية، KB ملابس أطفال، LG لانجري، EQ أدوات. WO نسائي، ME رجالي، CH أطفال." class="inline-flex items-center justify-center rounded-full border border-fire-orange text-fire-orange w-4 h-4 cursor-help">i</span></p>
                         </div>
 
                         <div>
@@ -609,9 +614,17 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">المقاسات المتوفرة (مفصولة بفاصلة) *</label>
-                            <input type="text" id="prod-sizes" required value="XS, S, M, L, XL, XXL" placeholder="XS, S, M, L, XL, XXL أو 2, 4, 6, 8, 10, 12, 14 أو 40, 41, 42" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none" dir="ltr">
+                            <div class="md:col-span-2">
+                            <div class="flex items-center justify-between gap-3 mb-2"><label class="block text-xs font-bold text-gray-400">المقاسات المتوفرة *</label><button type="button" onclick="toggleAllProductSizes()" class="px-4 py-1.5 rounded-lg bg-fire-gradient text-white text-xs font-black">ALL</button></div>
+                            <div id="prod-size-options" class="space-y-3 bg-dark-900 border border-dark-600 rounded-xl p-3">
+                                <div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الملابس</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXS"><span>XXXS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXS"><span>XXS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XS"><span>XS</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="S"><span>S</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="M"><span>M</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="L"><span>L</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XL"><span>XL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXL"><span>XXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXL"><span>XXXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="XXXXL"><span>XXXXL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="5XL"><span>5XL</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="6XL"><span>6XL</span></label></div></div><div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الأطفال</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="2"><span>2</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="4"><span>4</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="6"><span>6</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="8"><span>8</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="10"><span>10</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="12"><span>12</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="14"><span>14</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="16"><span>16</span></label></div></div><div><p class="text-[11px] font-bold text-fire-orange mb-2">مقاسات الأحذية EU</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="18"><span>18</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="19"><span>19</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="20"><span>20</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="21"><span>21</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="22"><span>22</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="23"><span>23</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="24"><span>24</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="25"><span>25</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="26"><span>26</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="27"><span>27</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="28"><span>28</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="29"><span>29</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="30"><span>30</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="31"><span>31</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="32"><span>32</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="33"><span>33</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="34"><span>34</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="35"><span>35</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="36"><span>36</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="37"><span>37</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="38"><span>38</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="39"><span>39</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="40"><span>40</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="41"><span>41</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="42"><span>42</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="43"><span>43</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="44"><span>44</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="45"><span>45</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="46"><span>46</span></label></div></div>
+                                <div><p class="text-[11px] font-bold text-fire-orange mb-2">أوزان الأدوات الرياضية</p><div class="flex flex-wrap gap-2"><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="5 KG"><span>5 KG</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="10 KG"><span>10 KG</span></label><label class="inline-flex items-center gap-1.5 bg-dark-800 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-white" dir="ltr"><input type="checkbox" class="prod-size-checkbox accent-orange-500" value="15 KG"><span>15 KG</span></label></div></div>
+                            </div>
+                            <p class="text-[10px] text-gray-500 mt-1">حدد المقاسات أو الأوزان المتوفرة فقط. لا يوجد إدخال حر.</p>
                         </div>
+                        </div>
+
+                        <div><label class="block text-xs font-bold text-gray-400 mb-1.5">الكمية المتوفرة في المخزون</label><input type="number" id="prod-stock-quantity" min="0" step="1" value="0" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white" dir="ltr"></div>
 
                         <div>
                             <div><label class="block text-xs font-bold text-gray-400 mb-1.5">ظهور المنتج في الثيم</label><select id="prod-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري فقط</option><option value="cute">البناتي الزهري فقط</option></select></div>
@@ -633,7 +646,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                             <img id="prod-image2-preview" class="hidden mt-2 h-20 w-20 rounded-xl object-cover border border-dark-600" alt="معاينة الصورة الإضافية">
                         </div>
 
-                        <div class="md:col-span-3 border border-dark-600 rounded-xl p-4 bg-dark-900/60"><details id="product-extra-specs"><summary class="cursor-pointer text-sm font-black text-fire-orange">خيارات إضافية عن مواصفات القطعة (اختياري)</summary><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"><label class="text-xs text-gray-300">نوع القماش<input id="prod-spec-fabric" maxlength="80" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">تصنيف طول القطعة<select id="prod-spec-length-type" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option>قصيرة</option><option>متوسطة</option><option>طويلة</option></select></label><label class="text-xs text-gray-300">طول القطعة (cm)<input id="prod-spec-length" type="number" min="0" max="300" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">عرض الخصر (cm)<input id="prod-spec-waist" type="number" min="0" max="200" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">الجيوب<select id="prod-spec-pockets" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">تحتوي على جيوب</option><option value="no">بدون جيوب</option></select></label><label class="text-xs text-gray-300">اللمعة<select id="prod-spec-shine" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">لامعة</option><option value="no">بدون لمعة</option></select></label></div><p class="text-[10px] text-gray-500 mt-2">كل المواصفات اختيارية، والفارغ لا يظهر للزبونة.</p></details></div><div class="md:col-span-3"><label class="block text-xs font-bold text-gray-400 mb-1.5">وصف المنتج وتفاصيل الخامة</label>
+                        <div class="md:col-span-3 border border-dark-600 rounded-xl p-4 bg-dark-900/60"><details id="product-extra-specs"><summary class="cursor-pointer text-sm font-black text-fire-orange">خيارات إضافية عن مواصفات القطعة (اختياري)</summary><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"><label class="text-xs text-gray-300">نوع القماش<input id="prod-spec-fabric" maxlength="80" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">عدد القطع (اختياري)<input id="prod-spec-piece-count" type="text" maxlength="60" placeholder="مثال: قطعتان أو 3 قطع" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">تصنيف طول القطعة<select id="prod-spec-length-type" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option>قصيرة</option><option>متوسطة</option><option>طويلة</option></select></label><label class="text-xs text-gray-300">طول القطعة (cm)<input id="prod-spec-length" type="number" min="0" max="300" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">عرض الخصر (cm)<input id="prod-spec-waist" type="number" min="0" max="200" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">الجيوب<select id="prod-spec-pockets" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">تحتوي على جيوب</option><option value="no">بدون جيوب</option></select></label><label class="text-xs text-gray-300">اللمعة<select id="prod-spec-shine" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="">غير محدد</option><option value="yes">لامعة</option><option value="no">بدون لمعة</option></select></label></div><p class="text-[10px] text-gray-500 mt-2">كل المواصفات اختيارية، والفارغ لا يظهر للزبونة.</p></details></div><div class="md:col-span-3"><label class="block text-xs font-bold text-gray-400 mb-1.5">وصف المنتج وتفاصيل الخامة</label>
                             <textarea id="prod-desc" rows="2" placeholder="اكتب وصفاً جذاباً يوضح جودة الخامة والراحة أثناء التمرين..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:border-fire-red focus:outline-none"></textarea>
                         </div>
 
@@ -662,6 +675,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                     <th class="py-3.5 px-4">القسم</th>
                                     <th class="py-3.5 px-4">السعر</th>
                                     <th class="py-3.5 px-4">المقاسات</th>
+                                    <th class="py-3.5 px-4">المخزون</th>
                                     <th class="py-3.5 px-4 text-center">إجراءات</th>
                                 </tr>
                             </thead>
@@ -676,8 +690,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             <!-- TAB 2: CATEGORIES VISIBILITY -->
             <div id="admin-tab-categories" class="admin-tab-content hidden">
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6 max-w-2xl">
-                    <h3 class="text-lg font-black mb-2">التحكم بظهور الأقسام في المتجر</h3>
-                    <p class="text-xs text-gray-400 mb-6">يمكنك إخفاء أي قسم مؤقتاً (مثل قسم اللانجري أو الأدوات الرياضية) وسيختفي فوراً من القائمة الرئيسية وأزرار التصفية والمنتجات المعروضة.</p>
+                    <h3 class="text-lg font-black mb-2">ترتيب وعرض الأقسام في الصفحة الرئيسية</h3>
+                    <p class="text-xs text-gray-400 mb-6">رتّب الأقسام كما تريد، وحدد عدد المنتجات الظاهرة من كل قسم في الصفحة الرئيسية. عند إخفاء قسم يختفي بالكامل من الرئيسية والقائمة والفلاتر.</p>
                     <div id="admin-categories-list" class="space-y-3">
                         <!-- Populated via JS -->
                     </div>
@@ -1046,7 +1060,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});}
+        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
         ensureStoreCategories();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
         let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
@@ -1476,108 +1490,59 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             }).join('');
         }
 
-        function renderProducts() {
-            const grid = document.getElementById('products-grid');
-            const emptyMsg = document.getElementById('empty-products-msg');
-            const visibleCatIds = appState.categories.filter(c => c.visible).map(c => c.id);
-
-            const filtered = appState.products.filter(p => {
-                const productTheme = p.theme || 'both';
-                if (productTheme !== 'both' && productTheme !== activeTheme) return false;
-                if (!visibleCatIds.includes(p.category)) return false;
-                if (activeCategory !== 'الكل' && p.category !== activeCategory) return false;
-                if (searchQuery) {
-                    const matchTitle = p.title.toLowerCase().includes(searchQuery);
-                    const matchSku = p.sku.toLowerCase().includes(searchQuery);
-                    const matchCat = p.category.toLowerCase().includes(searchQuery);
-                    return matchTitle || matchSku || matchCat;
-                }
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyMsg.classList.remove('hidden');
-                return;
-            }
-
-            emptyMsg.classList.add('hidden');
-            grid.innerHTML = filtered.map(prod => {
-                if (!selectedProductSizes[prod.id] && prod.sizes.length > 0) {
-                    selectedProductSizes[prod.id] = prod.sizes[0];
-                }
-                const currentSize = selectedProductSizes[prod.id];
-
-                return `
-                    <div class="bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg">
-                        <div>
-                            <!-- Product Image & Badges -->
-                            <div onclick="openProductModal('${prod.id}')" class="relative h-64 bg-dark-900 overflow-hidden cursor-pointer">
-                                <img src="${prod.image}" alt="${prod.title}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                                <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60"></div>
-                                
-                                <!-- Model SKU Badge -->
-                                <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-gray-200 text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider" dir="ltr">
-                                    ${prod.sku}
-                                </span>
-
-                                <!-- Promo Badge -->
-                                ${prod.badge ? `
-                                    <span class="absolute top-3 right-3 bg-fire-gradient text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">
-                                        ${prod.badge}
-                                    </span>
-                                ` : ''}
-
-                                <!-- Quick View Hint -->
-                                <div class="absolute bottom-3 inset-x-3 flex justify-center opacity-0 group-hover:opacity-100 transition">
-                                    <span class="bg-dark-900/90 backdrop-blur-sm text-white text-xs font-bold px-3.5 py-1.5 rounded-full border border-dark-600">
-                                        <i class="fa-solid fa-eye text-fire-orange ml-1"></i> عرض التفاصيل والتقييمات
-                                    </span>
-                                </div>
-                            </div>
-
-                            <!-- Card Body -->
-                            <div class="p-4">
-                                <span class="text-xs text-fire-orange font-bold">${prod.category}</span>
-                                <h3 onclick="openProductModal('${prod.id}')" class="text-base font-extrabold mt-0.5 mb-3 cursor-pointer hover:text-fire-red transition line-clamp-1">
-                                    ${prod.title}
-                                </h3>
-
-                                <!-- Interactive Size Selector Chips -->
-                                <div class="mb-3">
-                                    <span class="text-[11px] text-gray-400 block mb-1.5">اختر المقاس:</span>
-                                    <div class="flex flex-wrap gap-1.5">
-                                        ${prod.sizes.map(sz => `
-                                            <button onclick="selectCardSize('${prod.id}', '${sz}')" 
-                                                class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-                                                    currentSize === sz 
-                                                    ? 'bg-fire-red/20 border-fire-red text-white' 
-                                                    : 'bg-dark-900 border-dark-600 text-gray-400 hover:text-white'
-                                                }">
-                                                ${sz}
-                                            </button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                            </div>
+        function renderProductCard(prod){
+            if(!selectedProductSizes[prod.id]&&(prod.sizes||[]).length)selectedProductSizes[prod.id]=prod.sizes[0];
+            const currentSize=selectedProductSizes[prod.id];
+            return `
+                <div class="bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg">
+                    <div>
+                        <div onclick="openProductModal('${prod.id}')" class="relative h-64 bg-dark-900 overflow-hidden cursor-pointer">
+                            <img src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60"></div>
+                            <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-gray-200 text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider" dir="ltr">${prod.sku}</span>
+                            ${prod.badge?`<span class="absolute top-3 right-3 bg-fire-gradient text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${escapeReviewText(prod.badge)}</span>`:''}
+                            <div class="absolute bottom-3 inset-x-3 flex justify-center opacity-0 group-hover:opacity-100 transition"><span class="bg-dark-900/90 backdrop-blur-sm text-white text-xs font-bold px-3.5 py-1.5 rounded-full border border-dark-600"><i class="fa-solid fa-eye text-fire-orange ml-1"></i> عرض التفاصيل والتقييمات</span></div>
                         </div>
-
-                        <!-- Card Footer -->
-                        <div class="px-4 pb-4 pt-3 border-t border-dark-600/70 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs text-gray-400 block">السعر</span>
-                                <span class="text-xl font-black text-white">${prod.price} <span class="text-sm text-fire-red">₪</span></span>
-                            </div>
-                            <button onclick="addToCart('${prod.id}')" 
-                                class="bg-white hover:bg-fire-gradient text-dark-950 hover:text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow">
-                                <i class="fa-solid fa-cart-plus"></i>
-                                <span>أضف للسلة</span>
-                            </button>
+                        <div class="p-4">
+                            <span class="text-xs text-fire-orange font-bold">${escapeReviewText(localizedCategoryName(prod.category))}</span>
+                            <h3 onclick="openProductModal('${prod.id}')" class="text-base font-extrabold mt-0.5 mb-3 cursor-pointer hover:text-fire-red transition line-clamp-1">${escapeReviewText(prod.title)}</h3>
+                            <div class="mb-3"><span class="text-[11px] text-gray-400 block mb-1.5">اختر المقاس:</span><div class="flex flex-wrap gap-1.5">
+                                ${(prod.sizes||[]).map(sz=>`<button onclick="selectCardSize('${prod.id}','${sz}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${currentSize===sz?'bg-fire-red/20 border-fire-red text-white':'bg-dark-900 border-dark-600 text-gray-400 hover:text-white'}">${sz}</button>`).join('')}
+                            </div></div>
                         </div>
                     </div>
-                `;
-            }).join('');
+                    <div class="px-4 pb-4 pt-3 border-t border-dark-600/70 flex items-center justify-between">
+                        <div><span class="text-xs text-gray-400 block">السعر</span><span class="text-xl font-black text-white">${prod.price} <span class="text-sm text-fire-red">₪</span></span></div>
+                        <button onclick="addToCart('${prod.id}')" class="bg-white hover:bg-fire-gradient text-dark-950 hover:text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow"><i class="fa-solid fa-cart-plus"></i><span>أضف للسلة</span></button>
+                    </div>
+                </div>`;
+        }
+        function renderProducts(){
+            const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
+            const visibleCategories=appState.categories.filter(c=>c.visible).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            const visibleIds=visibleCategories.map(c=>c.id);
+            const themeProducts=appState.products.filter(p=>(p.theme||'both')==='both'||(p.theme||'both')===activeTheme).filter(p=>visibleIds.includes(p.category));
+            if(activeCategory==='الكل'&&!searchQuery){
+                const rows=visibleCategories.map(cat=>{
+                    const products=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
+                    if(!products.length)return '';
+                    return `<section class="col-span-full mb-8">
+                        <div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-xl sm:text-2xl font-black">${escapeReviewText(localizedCategoryName(cat.name))}</h3><button onclick="setCategory('${cat.id}')" class="text-xs font-bold text-fire-orange hover:text-white">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${products.map(renderProductCard).join('')}</div>
+                    </section>`;
+                }).join('');
+                grid.innerHTML=rows;
+                emptyMsg.classList.toggle('hidden',!!rows);
+                return;
+            }
+            const filtered=themeProducts.filter(p=>{
+                if(activeCategory!=='الكل'&&p.category!==activeCategory)return false;
+                if(searchQuery){const q=searchQuery;return String(p.title||'').toLowerCase().includes(q)||String(p.sku||'').toLowerCase().includes(q)||String(p.category||'').toLowerCase().includes(q);}
+                return true;
+            });
+            if(!filtered.length){grid.innerHTML='';emptyMsg.classList.remove('hidden');return;}
+            emptyMsg.classList.add('hidden');
+            grid.innerHTML=filtered.map(renderProductCard).join('');
         }
 
         function selectCardSize(productId, size) {
@@ -1836,7 +1801,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         initProductImageZoomGestures();
 
         function maskReviewName(value) { const c=Array.from(String(value||'').trim()); if(!c.length)return 'زائرة'; if(c.length<=4)return c[0]+'***'; return c.slice(0,2).join('')+'*****'+c.slice(-2).join(''); }
-        function renderProductSpecifications(x) { if(!x)return ''; const a=[['نوع القماش',x.fabric],['طول القطعة',x.lengthType],['الطول',x.lengthCm&&x.lengthCm+' cm'],['عرض الخصر',x.waistWidthCm&&x.waistWidthCm+' cm'],['الجيوب',x.pockets==='yes'?'تحتوي على جيوب':x.pockets==='no'?'بدون جيوب':''],['اللمعة',x.shine==='yes'?'لامعة':x.shine==='no'?'بدون لمعة':'']].filter(r=>r[1]); return a.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+a.map(r=>'<p class="text-xs text-gray-300">'+r[0]+': '+escapeReviewText(r[1])+'</p>').join('')+'</div></div>':''; }
+        function renderProductSpecifications(x) { if(!x)return ''; const a=[['نوع القماش',x.fabric],['عدد القطع',x.pieceCount],['طول القطعة',x.lengthType],['الطول',x.lengthCm&&x.lengthCm+' cm'],['عرض الخصر',x.waistWidthCm&&x.waistWidthCm+' cm'],['الجيوب',x.pockets==='yes'?'تحتوي على جيوب':x.pockets==='no'?'بدون جيوب':''],['اللمعة',x.shine==='yes'?'لامعة':x.shine==='no'?'بدون لمعة':'']].filter(r=>r[1]); return a.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+a.map(r=>'<p class="text-xs text-gray-300">'+r[0]+': '+escapeReviewText(r[1])+'</p>').join('')+'</div></div>':''; }
         function escapeReviewText(value) {
             return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
@@ -2300,11 +2265,11 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function verifyAdminPin() {
             const pin = document.getElementById('admin-pin-input').value;
-            if (pin === '1234') {
+            if (pin === '2009') {
                 closeAdminAuth();
                 openAdminPanel();
             } else {
-                showToast('رمز المرور غير صحيح! الرمز التجريبي هو 1234', 'error');
+                showToast('رمز المرور غير صحيح.', 'error');
             }
         }
 
@@ -2365,99 +2330,106 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
-        function autoGenerateSKU() {
-            if (document.getElementById('edit-product-id').value) return;
-            const cat=document.getElementById('prod-category').value, aud=document.getElementById('prod-audience')?.value||'WO';
-            const map={'أحذية':'SH','ملابس رياضية':'CL','ملابس أطفال':'CL','لانجري':'LG','أدوات رياضية':'EQ','لبس سبور':'SP','جاكيتات':'JK','بنطلونات':'PN'};
-            const type=map[cat]||(appState.categories.find(c=>c.id===cat)?.prefix||'PR').replace(/-$/,'').toUpperCase(), prefix=type+'-'+aud+'-';
-            let max=0; appState.products.forEach(p=>{const m=String(p.sku||'').match(new RegExp('^'+prefix+'(\\d+)$'));if(m)max=Math.max(max,Number(m[1])||0)});
-            document.getElementById('prod-sku').value=prefix+String(max+1).padStart(4,'0');
+        function getProductSkuPrefix(){
+            const cat=document.getElementById('prod-category').value,aud=document.getElementById('prod-audience')?.value||'WO';
+            const categoryConfig=appState.categories.find(c=>c.id===cat);
+            const type=(cat==='جاكيتات'?'GK':(categoryConfig?.prefix||'PR')).replace(/-$/,'').toUpperCase();
+            return type+'-'+aud+'-';
         }
+        function syncProductSKU(){
+            const prefix=document.getElementById('prod-sku-prefix'),suffix=document.getElementById('prod-sku-suffix'),hidden=document.getElementById('prod-sku');
+            if(!prefix||!suffix||!hidden)return '';
+            suffix.value=String(suffix.value||'').toUpperCase().replace(/\s+/g,'');
+            hidden.value=prefix.textContent+suffix.value;return hidden.value;
+        }
+        function autoGenerateSKU(){
+            const editing=!!document.getElementById('edit-product-id').value;
+            if(editing&&!document.getElementById('prod-sku-prefix').textContent)return;
+            document.getElementById('prod-sku-prefix').textContent=getProductSkuPrefix();syncProductSKU();
+        }
+        function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).map(el=>el.value);}
+        function setSelectedProductSizes(values){const chosen=new Set((values||[]).map(String));document.querySelectorAll('.prod-size-checkbox').forEach(el=>{el.checked=chosen.has(el.value);});}
+        function toggleAllProductSizes(){const boxes=Array.from(document.querySelectorAll('.prod-size-checkbox')),shouldCheck=!boxes.length||boxes.some(el=>!el.checked);boxes.forEach(el=>{el.checked=shouldCheck;});}
 
-        async function saveProduct(e) {
+        async function saveProduct(e){
             e.preventDefault();
-            const editId = document.getElementById('edit-product-id').value;
-            const category = document.getElementById('prod-category').value;
-            const sku = editId ? (appState.products.find(p=>p.id===editId)?.sku || document.getElementById('prod-sku').value.trim().toUpperCase()) : document.getElementById('prod-sku').value.trim().toUpperCase();
-            const audience=document.getElementById('prod-audience')?.value||'WO';
-            const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
-            const title = document.getElementById('prod-title').value.trim();
-            const price = parseFloat(document.getElementById('prod-price').value);
-            const sizes = document.getElementById('prod-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
-            const badge = document.getElementById('prod-badge').value.trim();
-            const image = document.getElementById('prod-image').value.trim();
-            const image2 = document.getElementById('prod-image2').value.trim();
-            const description = document.getElementById('prod-desc').value.trim();
-            const theme = document.getElementById('prod-theme-target').value || 'both';
-            if (!image) {
-                showToast('ارفع صورة المنتج الرئيسية أولاً.', 'error');
-                return;
+            const editId=document.getElementById('edit-product-id').value,category=document.getElementById('prod-category').value,audience=document.getElementById('prod-audience')?.value||'WO';
+            const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=syncProductSKU().trim().toUpperCase();
+            const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',pieceCount:document.getElementById('prod-spec-piece-count')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
+            const title=document.getElementById('prod-title').value.trim(),price=parseFloat(document.getElementById('prod-price').value),sizes=getSelectedProductSizes(),stockQuantity=Math.max(0,Math.floor(Number(document.getElementById('prod-stock-quantity')?.value)||0));
+            const badge=document.getElementById('prod-badge').value.trim(),image=document.getElementById('prod-image').value.trim(),image2=document.getElementById('prod-image2').value.trim(),description=document.getElementById('prod-desc').value.trim(),theme=document.getElementById('prod-theme-target').value||'both';
+            const suffix=document.getElementById('prod-sku-suffix').value.trim();
+            if(!suffix||! /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(suffix.toUpperCase())){showToast('اكتب رقم أو أحرف الكرتونة بالإنجليزية، بدون رموز خاصة.','error');return;}
+            const duplicate=appState.products.find(p=>p.id!==editId&&String(p.sku||'').toUpperCase()===sku);
+            if(duplicate){
+                if(existingProduct){showToast('هذا الكود مستخدم لمنتج آخر. اختر كوداً مختلفاً.','error');return;}
+                const addToOld=confirm('هذا الكود مستخدم لمنتج موجود من قبل ('+duplicate.title+'). هل تريد إضافة كمية جديدة إلى مخزونه؟');
+                if(!addToOld){showToast('لم تتم إضافة منتج مكرر. يمكنك تغيير كود الكرتونة إذا كان منتجاً مختلفاً.','warning');return;}
+                let amount=stockQuantity;
+                if(amount<=0){const answer=prompt('هذا الكود موجود لمنتج سابق. كم قطعة جديدة تريد إضافتها إلى مخزونه؟','1');if(answer===null)return;amount=Math.floor(Number(answer));}
+                if(!Number.isFinite(amount)||amount<=0){showToast('أدخل كمية صحيحة أكبر من صفر.','error');return;}
+                duplicate.stockQuantity=Math.max(0,Number(duplicate.stockQuantity)||0)+amount;
+                resetProductForm();saveState();renderAdminAll();showToast('المنتج موجود مسبقاً؛ تمت إضافة '+amount+' قطعة إلى مخزونه بدون إنشاء نسخة مكررة.');return;
             }
-
-            if (editId) {
-                const idx = appState.products.findIndex(p => p.id === editId);
-                if (idx > -1) {
-                    appState.products[idx] = { ...appState.products[idx], category, audience, sku:appState.products[idx].sku||sku, title, price, sizes, badge, image, image2, description, theme, specifications };
-                    showToast('تم تحديث بيانات المنتج بنجاح!');
-                }
-            } else {
-                appState.products.unshift({
-                    id: 'prod_' + Date.now(),
-                    sku, audience, specifications,
-                    title,
-                    category,
-                    price,
-                    sizes,
-                    badge,
-                    image,
-                    image2,
-                    description,
-                    theme
-                });
-                showToast(`تمت إضافة المنتج بكود (${sku}) بنجاح!`);
+            if(!sizes.length){showToast('حدد مقاساً واحداً على الأقل من الخيارات الجاهزة.','error');return;}
+            if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
+            if(existingProduct){
+                const idx=appState.products.findIndex(p=>p.id===editId);
+                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications};showToast('تم تحديث بيانات المنتج بنجاح!');}
+            }else{
+                appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme});
+                showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
             }
-
-            resetProductForm();
-            saveState();
-            renderAdminAll();
+            resetProductForm();saveState();renderAdminAll();
         }
 
-        function editProduct(prodId) {
-            const prod = appState.products.find(p => p.id === prodId);
-            if (!prod) return;
-
-            document.getElementById('edit-product-id').value = prod.id;
-            document.getElementById('prod-category').value = prod.category;
+        function editProduct(prodId){
+            const prod=appState.products.find(p=>p.id===prodId);if(!prod)return;
+            document.getElementById('edit-product-id').value=prod.id;
+            document.getElementById('prod-category').value=prod.category;
             document.getElementById('prod-audience').value=prod.audience||(String(prod.sku||'').split('-')[1]||'WO');
-            document.getElementById('prod-sku').value = prod.sku;
-            const sp=prod.specifications||{}; document.getElementById('prod-spec-fabric').value=sp.fabric||''; document.getElementById('prod-spec-length-type').value=sp.lengthType||''; document.getElementById('prod-spec-length').value=sp.lengthCm||''; document.getElementById('prod-spec-waist').value=sp.waistWidthCm||''; document.getElementById('prod-spec-pockets').value=sp.pockets||''; document.getElementById('prod-spec-shine').value=sp.shine||'';
-            document.getElementById('prod-title').value = prod.title;
-            document.getElementById('prod-price').value = prod.price;
-            document.getElementById('prod-sizes').value = prod.sizes.join(', ');
-            document.getElementById('prod-badge').value = prod.badge || '';
-            document.getElementById('prod-image').value = prod.image;
-            document.getElementById('prod-image2').value = prod.image2 || '';
-            document.getElementById('prod-image-preview').src = prod.image;
+            const parts=String(prod.sku||'').split('-'),hasPrefix=parts.length>=3;
+            document.getElementById('prod-sku-prefix').textContent=hasPrefix?parts.slice(0,2).join('-')+'-':'';
+            document.getElementById('prod-sku-suffix').value=hasPrefix?parts.slice(2).join('-'):String(prod.sku||'');
+            document.getElementById('prod-sku').value=prod.sku||'';
+            const sp=prod.specifications||{};
+            document.getElementById('prod-spec-fabric').value=sp.fabric||'';
+            document.getElementById('prod-spec-piece-count').value=sp.pieceCount||'';
+            document.getElementById('prod-spec-length-type').value=sp.lengthType||'';
+            document.getElementById('prod-spec-length').value=sp.lengthCm||'';
+            document.getElementById('prod-spec-waist').value=sp.waistWidthCm||'';
+            document.getElementById('prod-spec-pockets').value=sp.pockets||'';
+            document.getElementById('prod-spec-shine').value=sp.shine||'';
+            document.getElementById('prod-title').value=prod.title;
+            document.getElementById('prod-price').value=prod.price;
+            setSelectedProductSizes(prod.sizes||[]);
+            document.getElementById('prod-stock-quantity').value=Number(prod.stockQuantity)||0;
+            document.getElementById('prod-badge').value=prod.badge||'';
+            document.getElementById('prod-image').value=prod.image;
+            document.getElementById('prod-image2').value=prod.image2||'';
+            document.getElementById('prod-image-preview').src=prod.image;
             document.getElementById('prod-image-preview').classList.remove('hidden');
-            if (prod.image2) {
-                document.getElementById('prod-image2-preview').src = prod.image2;
-                document.getElementById('prod-image2-preview').classList.remove('hidden');
-            }
-            document.getElementById('prod-desc').value = prod.description || '';
-            document.getElementById('prod-theme-target').value = prod.theme || 'both';
-
-            document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: ${prod.title}</span>`;
+            if(prod.image2){document.getElementById('prod-image2-preview').src=prod.image2;document.getElementById('prod-image2-preview').classList.remove('hidden');}
+            else document.getElementById('prod-image2-preview').classList.add('hidden');
+            document.getElementById('prod-desc').value=prod.description||'';
+            document.getElementById('prod-theme-target').value=prod.theme||'both';
+            document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: '+escapeReviewText(prod.title)+'</span>';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
-            document.getElementById('admin-product-form').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('admin-product-form').scrollIntoView({behavior:'smooth'});
         }
 
-        function resetProductForm() {
+        function resetProductForm(){
             document.getElementById('admin-product-form').reset();
             document.getElementById('prod-audience').value='WO';
-            document.getElementById('edit-product-id').value = '';
+            document.getElementById('edit-product-id').value='';
+            document.getElementById('prod-sku-prefix').textContent='';
+            document.getElementById('prod-sku-suffix').value='';
+            document.getElementById('prod-sku').value='';
+            document.getElementById('prod-stock-quantity').value='0';
+            setSelectedProductSizes([]);
             document.getElementById('prod-image-preview').classList.add('hidden');
             document.getElementById('prod-image2-preview').classList.add('hidden');
-            document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-plus-circle text-fire-red"></i> <span>إضافة منتج جديد (توليد كود الموديل تلقائياً)</span>`;
+            document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-plus-circle text-fire-red"></i> <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
             autoGenerateSKU();
         }
@@ -2482,6 +2454,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     <td class="py-3 px-4 text-gray-300">${p.category}</td>
                     <td class="py-3 px-4 font-bold">${p.price} ₪</td>
                     <td class="py-3 px-4 text-xs text-gray-400" dir="ltr">${p.sizes.join(', ')}</td>
+                    <td class="py-3 px-4 text-xs font-bold text-fire-orange" dir="ltr">${Number(p.stockQuantity)||0}</td>
                     <td class="py-3 px-4 text-center">
                         <div class="inline-flex gap-2">
                             <button onclick="editProduct('${p.id}')" class="bg-dark-700 hover:bg-fire-orange hover:text-dark-950 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">تعديل</button>
@@ -2493,40 +2466,43 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         // Categories Visibility Toggle
-        function renderAdminCategories() {
-            const list = document.getElementById('admin-categories-list');
-            list.innerHTML = appState.categories.map((cat, idx) => `
-                <div class="bg-dark-900 border border-dark-600 p-4 rounded-xl flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-dark-800 flex items-center justify-center text-fire-orange">
-                            <i class="fa-solid ${cat.icon}"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-base">${cat.name}</h4>
-                            <span class="text-xs text-gray-400">بادئة كود الموديل: <strong class="text-fire-red">${cat.prefix}-</strong></span>
+        function renderAdminCategories(){
+            const list=document.getElementById('admin-categories-list'),ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            list.innerHTML=ordered.map(cat=>{
+                const idx=appState.categories.findIndex(item=>item.id===cat.id);
+                return `<div class="bg-dark-900 border border-dark-600 p-4 rounded-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-dark-800 flex items-center justify-center text-fire-orange"><i class="fa-solid ${cat.icon}"></i></div><div><h4 class="font-bold text-base">${cat.name}</h4><span class="text-xs text-gray-400">بادئة الكود: <strong class="text-fire-red">${cat.prefix}-</strong></span></div></div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="moveCategory('${cat.id}',-1)" class="bg-dark-700 hover:bg-dark-600 text-white px-3 py-2 rounded-lg text-xs" aria-label="رفع القسم"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button type="button" onclick="moveCategory('${cat.id}',1)" class="bg-dark-700 hover:bg-dark-600 text-white px-3 py-2 rounded-lg text-xs" aria-label="تنزيل القسم"><i class="fa-solid fa-arrow-down"></i></button>
+                            <button onclick="toggleCategoryVisibility(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold ${cat.visible?'bg-green-500/20 text-green-400 border border-green-500/40':'bg-red-500/20 text-red-400 border border-red-500/40'}"><i class="fa-solid ${cat.visible?'fa-eye':'fa-eye-slash'}"></i> ${cat.visible?'ظاهر':'مخفي'}</button>
                         </div>
                     </div>
-                    <button onclick="toggleCategoryVisibility(${idx})" 
-                        class="px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition ${
-                            cat.visible 
-                            ? 'bg-green-500/20 text-green-400 border border-green-500/40' 
-                            : 'bg-red-500/20 text-red-400 border border-red-500/40'
-                        }">
-                        <i class="fa-solid ${cat.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
-                        <span>${cat.visible ? 'ظاهر في المتجر' : 'مخفي حالياً'}</span>
-                    </button>
-                </div>
-            `).join('');
+                    <div class="flex items-center gap-3 text-xs text-gray-300"><label for="home-limit-${idx}">عدد المنتجات المعروضة في الرئيسية</label><input id="home-limit-${idx}" type="number" min="1" max="48" value="${cat.homepageLimit??8}" onchange="updateCategoryHomepageLimit('${cat.id}',this.value)" class="w-20 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-white" dir="ltr"><span class="text-gray-500">منتج</span></div>
+                </div>`;
+            }).join('');
+        }
+        function moveCategory(categoryId,direction){
+            const ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)),from=ordered.findIndex(c=>c.id===categoryId),to=from+direction;
+            if(from<0||to<0||to>=ordered.length)return;
+            [ordered[from],ordered[to]]=[ordered[to],ordered[from]];
+            ordered.forEach((cat,index)=>{appState.categories.find(c=>c.id===cat.id).homepageOrder=index;});
+            saveState();renderAdminCategories();
+        }
+        function updateCategoryHomepageLimit(categoryId,value){
+            const category=appState.categories.find(c=>c.id===categoryId);if(!category)return;
+            category.homepageLimit=Math.max(1,Math.min(48,Math.floor(Number(value)||8)));
+            saveState();renderAdminCategories();renderProducts();
+        }
+        function toggleCategoryVisibility(index){
+            appState.categories[index].visible=!appState.categories[index].visible;
+            if(!appState.categories[index].visible&&activeCategory===appState.categories[index].id)activeCategory='الكل';
+            saveState();renderAdminCategories();renderProducts();renderNavigationAndTabs();
+            showToast('تم '+(appState.categories[index].visible?'إظهار':'إخفاء')+' قسم "'+appState.categories[index].name+'" من المتجر والرئيسية والفلاتر.');
         }
 
-        function toggleCategoryVisibility(index) {
-            appState.categories[index].visible = !appState.categories[index].visible;
-            saveState();
-            renderAdminCategories();
-            showToast(`تم ${appState.categories[index].visible ? 'إظهار' : 'إخفاء'} قسم "${appState.categories[index].name}"`);
-        }
-
-        // Hero & Reels Management
+                // Hero & Reels Management
         function switchAdminThemeEditor(theme) {
             adminThemeTarget = theme === 'cute' ? 'cute' : 'fire';
             renderAdminHeroAndReels();
