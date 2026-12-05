@@ -567,6 +567,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-shirt"></i> إدارة المنتجات والموديلات
                 </button>
+                <button onclick="switchAdminTab('orders')" id="admin-tab-btn-orders" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-receipt"></i> الطلبات <span id="admin-orders-count" class="bg-fire-red text-white text-xs px-2 py-0.5 rounded-full">0</span></button>
                 <button onclick="switchAdminTab('categories')" id="admin-tab-btn-categories" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-eye"></i> إظهار / إخفاء الأقسام
                 </button>
@@ -813,6 +814,14 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </form>
                         <div id="admin-feedback-reels-list" class="mt-4 space-y-2 max-h-60 overflow-y-auto"></div>
                     </div>
+                </div>
+            </div>
+
+            <div id="admin-tab-orders" class="admin-tab-content hidden">
+                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-black"><i class="fa-solid fa-receipt text-fire-orange ml-2"></i>طلبات واتساب</h3><p class="text-xs text-gray-400 mt-1">كل طلب تم إرساله عبر واتساب محفوظ هنا برقم مستقل.</p></div><button type="button" onclick="renderAdminOrders()" class="bg-dark-700 hover:bg-dark-600 px-4 py-2 rounded-xl text-xs font-bold">تحديث الطلبات</button></div>
+                    <div id="orders-auth-panel" class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-3"><p class="text-sm font-bold">لإظهار الطلبات وتعديلها، سجّل الدخول بحساب الإدارة في Supabase.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="orders-admin-email" type="email" autocomplete="username" placeholder="بريد حساب الإدارة" class="min-w-0 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><input id="orders-admin-password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة" class="min-w-0 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"></div><button type="button" onclick="signInOrdersAdmin()" class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-extrabold">تسجيل الدخول وعرض الطلبات</button></div>
+                    <div id="orders-content" class="hidden space-y-4"><div class="flex items-center justify-between text-sm"><span class="text-gray-400">إجمالي الطلبات المحفوظة</span><strong id="orders-total-count" class="text-fire-orange text-lg">0</strong></div><div id="admin-orders-list" class="space-y-3"></div></div>
                 </div>
             </div>
 
@@ -1099,6 +1108,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             ? appState.hero.images.slice(0, 5)
             : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
         let cart = JSON.parse(localStorage.getItem('huwayda_line_cart')) || [];
+        let checkoutInProgress = false;
         let heroSlideTimer = null;
         let heroSlideIndex = 0;
         let activeCategory = 'الكل';
@@ -1151,6 +1161,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             document.getElementById('media-admin-password').value = '';
             updateMediaAuthUI(data.session);
             showToast('تم تسجيل الدخول ويمكنك رفع الملفات.');
+            renderAdminOrders();
         }
 
         async function signOutMediaAdmin() {
@@ -1159,6 +1170,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (error) return showToast('تعذر تسجيل الخروج: ' + error.message, 'error');
             updateMediaAuthUI(null);
             showToast('تم تسجيل الخروج.');
+            renderAdminOrders();
         }
 
         // Create a reel poster from the uploaded MP4 when the admin did not provide a cover.
@@ -2192,46 +2204,28 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             `).join('');
         }
 
-        function checkoutWhatsApp() {
-            if (cart.length === 0) {
-                showToast('السلة فارغة! أضف منتجات أولاً.', 'error');
-                return;
-            }
 
-            const name = document.getElementById('cust-name').value.trim();
-            const phone = document.getElementById('cust-phone').value.trim();
-            const phone2 = document.getElementById('cust-phone2')?.value.trim() || '';
-            const orderKind = document.querySelector('input[name="order-kind"]:checked')?.value || 'شراء';
-            const city = document.getElementById('cust-city').value.trim();
-
-            if (!name || !phone || !city) {
-                showToast('يرجى تعبئة الاسم ورقم الهاتف والعنوان لإتمام الطلب.', 'error');
-                return;
-            }
-
-            let orderText = `🔥 *طلب جديد من متجر Huwayda Line* 🔥\n\n`;
-            orderText += `👤 *الاسم:* ${name}\n`;
-            orderText += `📱 *الهاتف:* ${phone}\n`;
-            if (phone2) orderText += `📞 *هاتف إضافي:* ${phone2}\n`;
-            orderText += `📍 *العنوان:* ${city}\n`;
-            orderText += `🧾 *نوع الطلب:* ${orderKind}\n`;
-            orderText += `--------------------------\n`;
-            orderText += `🛒 *تفاصيل المنتجات:*\n`;
-
-            let total = 0;
-            cart.forEach((item, i) => {
-                const sub = item.price * item.qty;
-                total += sub;
-                orderText += `${i + 1}) ${item.sku} | ${item.size} | ×${item.qty} | ${sub}₪\n`;
-            });
-
-            orderText += `--------------------------\n`;
-            orderText += `💰 *الإجمالي الكلي:* ${total} ₪`;
-
-            const number = getActiveWhatsAppNumber();
-            if (!number) { showToast('أضف رقم واتساب من لوحة التحكم أولاً.', 'error'); return; }
-            const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(orderText)}`;
-            window.open(whatsappUrl, '_blank', 'noopener');
+        async function checkoutWhatsApp(){
+            if(checkoutInProgress)return;
+            if(!cart.length)return showToast('السلة فارغة! أضف منتجات أولاً.','error');
+            const name=document.getElementById('cust-name').value.trim(),phone=document.getElementById('cust-phone').value.trim(),phone2=document.getElementById('cust-phone2')?.value.trim()||'',orderKind=document.querySelector('input[name="order-kind"]:checked')?.value||'شراء',city=document.getElementById('cust-city').value.trim();
+            if(!name||!phone||!city)return showToast('يرجى تعبئة الاسم ورقم الهاتف والعنوان لإتمام الطلب.','error');
+            const number=getActiveWhatsAppNumber();if(!number)return showToast('أضف رقم واتساب من لوحة التحكم أولاً.','error');
+            if(!supabaseClient)return showToast('تعذر حفظ الطلب حالياً؛ لم يتم فتح واتساب حتى لا يضيع الطلب.','error');
+            const button=document.querySelector('#cart-footer button[onclick="checkoutWhatsApp()"]'),original=button?.innerHTML||'',waWindow=window.open('about:blank','_blank');
+            checkoutInProgress=true;if(button){button.disabled=true;button.classList.add('opacity-60');button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>جاري حفظ الطلب...</span>';}
+            try{
+                const items=cart.map(it=>({productId:String(it.productId||''),sku:String(it.sku||''),title:String(it.title||''),category:String(it.category||''),size:String(it.size||''),qty:Math.max(1,Math.floor(Number(it.qty)||1)),price:Math.max(0,Number(it.price)||0),image:String(it.image||'')}));
+                const {data,error}=await supabaseClient.rpc('create_whatsapp_order',{p_customer_name:name,p_phone:phone,p_alternate_phone:phone2,p_address:city,p_order_kind:orderKind,p_items:items});if(error)throw error;
+                const saved=Array.isArray(data)?data[0]:data;if(!saved?.order_number)throw new Error('لم يرجع رقم الطلب من قاعدة البيانات.');
+                const code=formatOrderNumber(saved.order_number);let msg='🔥 *طلب جديد من متجر Huwayda Line* 🔥\n🧾 *رقم الطلب: '+code+'*\n\n👤 *الاسم:* '+name+'\n📱 *الهاتف:* '+phone+'\n';
+                if(phone2)msg+='📞 *هاتف إضافي:* '+phone2+'\n';msg+='📍 *العنوان:* '+city+'\n🧾 *نوع الطلب:* '+orderKind+'\n--------------------------\n🛒 *تفاصيل المنتجات:*\n';
+                items.forEach((it,n)=>{msg+=(n+1)+') '+it.sku+' | '+it.title+' | '+it.size+' | ×'+it.qty+' | '+(it.price*it.qty)+'₪\n';});
+                msg+='--------------------------\n💰 *الإجمالي الكلي:* '+Number(saved.total||0)+' ₪';
+                const url='https://wa.me/'+number+'?text='+encodeURIComponent(msg);if(waWindow)waWindow.location.replace(url);else window.location.href=url;
+                cart=[];saveCart();toggleCart();showToast('تم حفظ الطلب رقم '+code+' وفتح واتساب.');
+            }catch(e){if(waWindow)waWindow.close();showToast('تعذر حفظ الطلب، ولم يتم إرساله إلى واتساب: '+(e?.message||'خطأ غير معروف'),'error');}
+            finally{checkoutInProgress=false;if(button){button.disabled=false;button.classList.remove('opacity-60');button.innerHTML=original;}}
         }
 
         function normalizeWhatsAppEntry(entry) {
@@ -2298,6 +2292,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             });
             document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
             if (tabName === 'reviews') renderAdminReviews();
+            if (tabName === 'orders') renderAdminOrders();
         }
 
         function renderAdminWhatsAppSettings() {
@@ -2331,7 +2326,61 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             renderAdminHeroAndReels();
             renderAdminWhatsAppSettings();
             renderAdminReviews();
+            renderAdminOrders();
             updatePendingBadge();
+        }
+
+
+        function formatOrderNumber(value){return 'HL-'+String(value||0).padStart(6,'0');}
+        function getOrderStatusLabel(status){return ({pending:'بانتظار الشحن',shipped:'تم شحن',deferred:'مؤجلة',cancelled:'ملغاة'})[status]||'بانتظار الشحن';}
+        async function renderAdminOrders(){
+            const auth=document.getElementById('orders-auth-panel'),content=document.getElementById('orders-content'),list=document.getElementById('admin-orders-list');
+            if(!auth||!content||!list)return;
+            if(!supabaseClient){auth.classList.remove('hidden');auth.innerHTML='<p class="text-sm text-red-400">تعذر الاتصال بقاعدة بيانات الطلبات.</p>';content.classList.add('hidden');return;}
+            const {data:sessionData}=await supabaseClient.auth.getSession(),signed=!!sessionData?.session?.user;
+            auth.classList.toggle('hidden',signed);content.classList.toggle('hidden',!signed);if(!signed)return;
+            list.innerHTML='<p class="text-center text-gray-400 py-6">جاري تحميل الطلبات...</p>';
+            const {data:orders,error}=await supabaseClient.from('orders').select('*').order('order_number',{ascending:false}).limit(250);
+            if(error){list.innerHTML='<p class="text-red-400 text-sm">تعذر تحميل الطلبات: '+escapeReviewText(error.message)+'</p>';return;}
+            const rows=orders||[];document.getElementById('admin-orders-count').textContent=rows.length;document.getElementById('orders-total-count').textContent=rows.length;
+            if(!rows.length){list.innerHTML='<div class="text-center py-10 text-gray-400 bg-dark-900 rounded-xl border border-dark-600">لسه ما وصلتنا طلبات محفوظة.</div>';return;}
+            list.innerHTML=rows.map(o=>{
+                const items=Array.isArray(o.order_data)?o.order_data:[];
+                const statusClass=o.status==='shipped'?'text-green-400':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
+                const itemRows=items.map(it=>'<div class="flex flex-wrap justify-between gap-2 text-xs border-t border-dark-700 py-2"><span>'+escapeReviewText(it.title||'منتج')+' <b class="text-fire-orange" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>').join('');
+                const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
+                return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="'+statusClass+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><p>الاسم: '+escapeReviewText(o.customer_name)+'</p><p>الهاتف: <b dir="ltr">'+escapeReviewText(o.phone)+'</b></p><p>هاتف إضافي: '+escapeReviewText(o.alternate_phone||'—')+'</p><p>العنوان: '+escapeReviewText(o.address)+'</p><p>نوع الطلب: '+escapeReviewText(o.order_kind||'شراء')+'</p></div>'+
+                '<div class="bg-dark-800 rounded-xl px-3 py-1">'+(itemRows||'<p class="text-xs py-2">لا توجد تفاصيل منتجات.</p>')+'</div><div class="flex justify-between border-t border-dark-700 pt-3"><span class="text-xs text-gray-400">الإجمالي</span><b>'+Number(o.total||0)+' ₪</b></div>'+
+                '<div class="flex flex-wrap gap-2"><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'shipped\')" class="bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تم شحن</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'deferred\')" class="bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-bold">مؤجلة</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'cancelled\')" class="bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تعديل</button></div>'+
+                '<form id="admin-order-edit-'+o.id+'" class="hidden bg-dark-800 rounded-xl p-3 space-y-3" onsubmit="saveAdminOrderEdit(event,\''+o.id+'\')"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input data-order-field="customer_name" required value="'+escapeReviewText(o.customer_name)+'" placeholder="اسم الزبونة" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="phone" required value="'+escapeReviewText(o.phone)+'" placeholder="الهاتف" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="alternate_phone" value="'+escapeReviewText(o.alternate_phone||'')+'" placeholder="هاتف إضافي" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="address" required value="'+escapeReviewText(o.address)+'" placeholder="العنوان" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></div><select data-order-field="order_kind" class="w-full bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="شراء" '+(o.order_kind==='شراء'?'selected':'')+'>شراء</option><option value="تبديل" '+(o.order_kind==='تبديل'?'selected':'')+'>تبديل</option></select><p class="text-xs text-fire-orange">تعديل المقاس أو الكمية</p>'+(editRows||'')+'<div class="flex gap-2"><button type="submit" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ التعديل</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 px-4 py-2 rounded-lg text-xs">إلغاء</button></div></form></article>';
+            }).join('');
+        }
+        function toggleAdminOrderEdit(id){document.getElementById('admin-order-edit-'+id)?.classList.toggle('hidden');}
+        async function updateAdminOrderStatus(id,status){
+            const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
+            const {error}=await supabaseClient.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+            if(error)return showToast('تعذر تحديث الحالة: '+error.message,'error');
+            showToast('تم تحديث حالة الطلب.');await renderAdminOrders();
+        }
+        async function saveAdminOrderEdit(event,id){
+            event.preventDefault();const form=document.getElementById('admin-order-edit-'+id);if(!form)return;
+            const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
+            const {data:old,error:readError}=await supabaseClient.from('orders').select('*').eq('id',id).single();if(readError||!old)return showToast('تعذر قراءة الطلب.','error');
+            const get=n=>form.querySelector('[data-order-field="'+n+'"]')?.value.trim()||'';
+            const items=(Array.isArray(old.order_data)?old.order_data:[]).map(x=>({...x}));
+            try{items.forEach((it,n)=>{const q=Number(form.querySelector('[data-order-item-qty="'+n+'"]')?.value||it.qty||1);if(!Number.isInteger(q)||q<1||q>100)throw new Error('أدخل كمية صحيحة بين 1 و100.');it.qty=q;it.size=form.querySelector('[data-order-item-size="'+n+'"]')?.value.trim()||'';});}catch(e){return showToast(e.message,'error');}
+            const patch={customer_name:get('customer_name'),phone:get('phone'),alternate_phone:get('alternate_phone'),address:get('address'),order_kind:get('order_kind'),order_data:items,total:items.reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0),updated_at:new Date().toISOString()};
+            if(!patch.customer_name||!patch.phone||!patch.address)return showToast('أكمل الاسم والهاتف والعنوان.','error');
+            const {error}=await supabaseClient.from('orders').update(patch).eq('id',id);if(error)return showToast('تعذر حفظ التعديل: '+error.message,'error');
+            showToast('تم حفظ التعديلات.');await renderAdminOrders();
+        }
+        async function signInOrdersAdmin(){
+            if(!supabaseClient)return showToast('تعذر تحميل مكتبة Supabase.','error');
+            const email=document.getElementById('orders-admin-email').value.trim(),password=document.getElementById('orders-admin-password').value;
+            if(!email||!password)return showToast('أدخل بريد وكلمة مرور حساب الإدارة.','error');
+            const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)return showToast('فشل تسجيل الدخول: '+error.message,'error');
+            document.getElementById('orders-admin-password').value='';updateMediaAuthUI(data.session);showToast('تم تسجيل الدخول. الطلبات أصبحت متاحة.');await renderAdminOrders();
         }
 
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
@@ -2894,7 +2943,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             setStoreLanguage(storeLanguage);
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             if (supabaseClient) {
-                supabaseClient.auth.onAuthStateChange((_event, session) => updateMediaAuthUI(session));
+                supabaseClient.auth.onAuthStateChange((_event, session) => {updateMediaAuthUI(session);if(!document.getElementById('admin-panel-view')?.classList.contains('hidden'))renderAdminOrders();});
                 const {data: authData} = await supabaseClient.auth.getSession();
                 updateMediaAuthUI(authData.session);
                 const {data, error} = await supabaseClient
