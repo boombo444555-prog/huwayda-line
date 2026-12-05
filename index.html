@@ -2333,30 +2333,38 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         let adminOrdersFilter='all';
         let orderPreparationEnabled=localStorage.getItem('huwayda_order_preparation_enabled')!=='false';
-        function setOrderPreparationEnabled(enabled){orderPreparationEnabled=!!enabled;localStorage.setItem('huwayda_order_preparation_enabled',String(orderPreparationEnabled));renderAdminOrders();}
-        function setAdminOrdersFilter(filter){adminOrdersFilter=filter;renderAdminOrders();}
+        let adminOrdersCache=null,adminOrdersPage=1;
+        const ADMIN_ORDERS_PAGE_SIZE=30;
+        const orderPrepQueues=new Map();
+        function setOrderPreparationEnabled(enabled){orderPreparationEnabled=!!enabled;localStorage.setItem('huwayda_order_preparation_enabled',String(orderPreparationEnabled));renderAdminOrders(false);}
+        function setAdminOrdersFilter(filter){adminOrdersFilter=filter;adminOrdersPage=1;renderAdminOrders(false);}
+        function showMoreAdminOrders(){adminOrdersPage++;renderAdminOrders(false);}
         function formatOrderNumber(value){return 'HL-'+String(value||0).padStart(6,'0');}
         function getOrderStatusLabel(status){return ({pending:'بانتظار التجهيز',ready:'جاهزة',shipped:'تم شحن',deferred:'مؤجلة',cancelled:'ملغاة'})[status]||'بانتظار التجهيز';}
-        async function renderAdminOrders(){
+        async function renderAdminOrders(forceRefresh=false){
             const auth=document.getElementById('orders-auth-panel'),content=document.getElementById('orders-content'),list=document.getElementById('admin-orders-list');
             if(!auth||!content||!list)return;
             if(!supabaseClient){auth.classList.remove('hidden');auth.innerHTML='<p class="text-sm text-red-400">تعذر الاتصال بقاعدة بيانات الطلبات.</p>';content.classList.add('hidden');return;}
             const {data:sessionData}=await supabaseClient.auth.getSession(),signed=!!sessionData?.session?.user;
             auth.classList.toggle('hidden',signed);content.classList.toggle('hidden',!signed);if(!signed)return;
-            list.innerHTML='<p class="text-center text-gray-400 py-6">جاري تحميل الطلبات...</p>';
-            const {data:orders,error}=await supabaseClient.from('orders').select('*').order('order_number',{ascending:false}).limit(250);
-            if(error){list.innerHTML='<p class="text-red-400 text-sm">تعذر تحميل الطلبات: '+escapeReviewText(error.message)+'</p>';return;}
-            const rows=orders||[];document.getElementById('admin-orders-count').textContent=rows.length;document.getElementById('orders-total-count').textContent=rows.length;
+            if(forceRefresh||!adminOrdersCache){
+                list.innerHTML='<p class="text-center text-gray-400 py-6">جاري تحميل الطلبات...</p>';
+                const {data:orders,error}=await supabaseClient.from('orders').select('id,order_number,created_at,status,customer_name,phone,alternate_phone,address,order_kind,order_data,total').order('order_number',{ascending:false}).limit(250);
+                if(error){list.innerHTML='<p class="text-red-400 text-sm">تعذر تحميل الطلبات: '+escapeReviewText(error.message)+'</p>';return;}
+                adminOrdersCache=orders||[];
+            }
+            const rows=adminOrdersCache;
+            document.getElementById('admin-orders-count').textContent=rows.length;document.getElementById('orders-total-count').textContent=rows.length;
             const toggle=document.getElementById('orders-preparation-toggle');if(toggle)toggle.checked=orderPreparationEnabled;
             const filters=[['all','الكل'],['pending','قيد الانتظار'],['ready','جاهزة'],['deferred','مؤجلة'],['shipped','تم شحن'],['cancelled','ملغاة']];
             const filterHost=document.getElementById('orders-status-filters');if(filterHost)filterHost.innerHTML=filters.map(([key,label])=>{const count=key==='all'?rows.length:rows.filter(x=>x.status===key).length;const active=adminOrdersFilter===key;return '<button type="button" onclick="setAdminOrdersFilter(\''+key+'\')" class="px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap '+(active?'bg-fire-gradient border-orange-400 text-white':'bg-dark-900 border-dark-600 text-gray-300 hover:bg-dark-700')+'">'+label+' <span class="opacity-75">'+count+'</span></button>';}).join('');
             if(!rows.length){list.innerHTML='<div class="text-center py-10 text-gray-400 bg-dark-900 rounded-xl border border-dark-600">لسه ما وصلتنا طلبات محفوظة.</div>';return;}
             const visibleRows=adminOrdersFilter==='all'?rows:rows.filter(x=>x.status===adminOrdersFilter);
             if(!visibleRows.length){list.innerHTML='<div class="text-center py-8 text-gray-400 bg-dark-900 rounded-xl border border-dark-600">ما في طلبات بهذا التصنيف حالياً.</div>';return;}
-            list.innerHTML=visibleRows.map(o=>{
+            const productById=new Map((appState.products||[]).map(p=>[String(p.id),p]));\n            const pageRows=visibleRows.slice(0,adminOrdersPage*ADMIN_ORDERS_PAGE_SIZE);\n            list.innerHTML=pageRows.map(o=>{
                 const items=Array.isArray(o.order_data)?o.order_data:[];
                 const statusClass=o.status==='shipped'?'text-green-400':o.status==='ready'?'text-emerald-300':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
-                const itemRows=items.map((it,itemIndex)=>{const prepared=!!it.prepared;const preparationControl=orderPreparationEnabled?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!prepared)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(prepared?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز')+'">'+(prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=appState.products.find(p=>String(p.id)===String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+preparationControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');
+                const itemRows=items.map((it,itemIndex)=>{const prepared=!!it.prepared;const preparationControl=orderPreparationEnabled?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" data-prepared="'+prepared+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!prepared)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(prepared?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز')+'">'+(prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=productById.get(String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+preparationControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');
                 const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
                 return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="'+statusClass+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><p>الاسم: '+escapeReviewText(o.customer_name)+'</p><p>الهاتف: <b dir="ltr">'+escapeReviewText(o.phone)+'</b></p><p>هاتف إضافي: '+escapeReviewText(o.alternate_phone||'—')+'</p><p>العنوان: '+escapeReviewText(o.address)+'</p><p>نوع الطلب: '+escapeReviewText(o.order_kind||'شراء')+'</p></div>'+
@@ -2365,40 +2373,48 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 '<form id="admin-order-edit-'+o.id+'" class="hidden bg-dark-800 rounded-xl p-3 space-y-3" onsubmit="saveAdminOrderEdit(event,\''+o.id+'\')"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input data-order-field="customer_name" required value="'+escapeReviewText(o.customer_name)+'" placeholder="اسم الزبونة" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="phone" required value="'+escapeReviewText(o.phone)+'" placeholder="الهاتف" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="alternate_phone" value="'+escapeReviewText(o.alternate_phone||'')+'" placeholder="هاتف إضافي" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="address" required value="'+escapeReviewText(o.address)+'" placeholder="العنوان" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></div><select data-order-field="order_kind" class="w-full bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="شراء" '+(o.order_kind==='شراء'?'selected':'')+'>شراء</option><option value="تبديل" '+(o.order_kind==='تبديل'?'selected':'')+'>تبديل</option></select><p class="text-xs text-fire-orange">تعديل المقاس أو الكمية</p>'+(editRows||'')+'<div class="flex gap-2"><button type="submit" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ التعديل</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 px-4 py-2 rounded-lg text-xs">إلغاء</button></div></form></article>';
             }).join('');
         }
-        async function toggleOrderItemPrepared(orderId,itemIndex,prepared){
+        function updatePreparationButton(button,prepared){
+            if(!button)return;
+            button.dataset.prepared=String(!!prepared);
+            button.classList.toggle('bg-emerald-700',!!prepared);
+            button.classList.toggle('border-emerald-500',!!prepared);
+            button.classList.toggle('text-white',!!prepared);
+            button.classList.toggle('bg-dark-900',!prepared);
+            button.classList.toggle('border-dark-600',!prepared);
+            button.classList.toggle('text-gray-400',!prepared);
+            button.innerHTML=prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>';
+            button.setAttribute('aria-label',prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز');
+            button.setAttribute('onclick',"toggleOrderItemPrepared('"+button.dataset.orderPrepOrder+"',"+button.dataset.orderPrepIndex+","+(!prepared)+")");
+        }
+        function toggleOrderItemPrepared(orderId,itemIndex,prepared){
             const button=document.querySelector('[data-order-prep-order="'+orderId+'"][data-order-prep-index="'+itemIndex+'"]');
-            if(button?.disabled)return;
-            if(button)button.disabled=true;
-            try{
+            if(button&&button.dataset.prepared===String(!!prepared))return;
+            updatePreparationButton(button,prepared);
+            const previous=orderPrepQueues.get(orderId)||Promise.resolve();
+            const task=previous.catch(()=>{}).then(async()=>{
                 const {data:sessionData}=await supabaseClient.auth.getSession();
-                if(!sessionData?.session){showToast('سجّل الدخول بحساب الإدارة أولاً.','error');return;}
+                if(!sessionData?.session)throw new Error('سجّل الدخول بحساب الإدارة أولاً.');
                 const {data:order,error:readError}=await supabaseClient.from('orders').select('order_data').eq('id',orderId).single();
-                if(readError||!order){showToast('تعذر قراءة الطلب.','error');return;}
+                if(readError||!order)throw new Error('تعذر قراءة الطلب.');
                 const items=Array.isArray(order.order_data)?order.order_data.map(x=>({...x})):[];
-                if(!items[itemIndex]){showToast('الصنف غير موجود في الطلب.','error');return;}
+                if(!items[itemIndex])throw new Error('الصنف غير موجود في الطلب.');
                 items[itemIndex].prepared=!!prepared;
                 const {error}=await supabaseClient.from('orders').update({order_data:items,updated_at:new Date().toISOString()}).eq('id',orderId);
-                if(error){showToast('تعذر حفظ علامة التجهيز: '+error.message,'error');return;}
-                if(button){
-                    button.classList.toggle('bg-emerald-700',!!prepared);
-                    button.classList.toggle('border-emerald-500',!!prepared);
-                    button.classList.toggle('text-white',!!prepared);
-                    button.classList.toggle('bg-dark-900',!prepared);
-                    button.classList.toggle('border-dark-600',!prepared);
-                    button.classList.toggle('text-gray-400',!prepared);
-                    button.innerHTML=prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>';
-                    button.setAttribute('aria-label',prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز');
-                }
-            }finally{
-                if(button)button.disabled=false;
-            }
+                if(error)throw new Error('تعذر حفظ علامة التجهيز: '+error.message);
+            });
+            orderPrepQueues.set(orderId,task);
+            task.catch(err=>{
+                const current=document.querySelector('[data-order-prep-order="'+orderId+'"][data-order-prep-index="'+itemIndex+'"]');
+                if(current&&current.dataset.prepared===String(!!prepared))updatePreparationButton(current,!prepared);
+                showToast(err.message||'تعذر حفظ علامة التجهيز.','error');
+            }).finally(()=>{if(orderPrepQueues.get(orderId)===task)orderPrepQueues.delete(orderId);});
         }
         function toggleAdminOrderEdit(id){document.getElementById('admin-order-edit-'+id)?.classList.toggle('hidden');}
         async function updateAdminOrderStatus(id,status){
             const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
             const {error}=await supabaseClient.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
             if(error)return showToast('تعذر تحديث الحالة: '+error.message,'error');
-            showToast('تم تحديث حالة الطلب.');await renderAdminOrders();
+            showToast('تم تحديث حالة الطلب.');adminOrdersCache=null;adminOrdersPage=1;await renderAdminOrders(true);
         }
         async function saveAdminOrderEdit(event,id){
             event.preventDefault();const form=document.getElementById('admin-order-edit-'+id);if(!form)return;
@@ -2410,14 +2426,14 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const patch={customer_name:get('customer_name'),phone:get('phone'),alternate_phone:get('alternate_phone'),address:get('address'),order_kind:get('order_kind'),order_data:items,total:items.reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0),updated_at:new Date().toISOString()};
             if(!patch.customer_name||!patch.phone||!patch.address)return showToast('أكمل الاسم والهاتف والعنوان.','error');
             const {error}=await supabaseClient.from('orders').update(patch).eq('id',id);if(error)return showToast('تعذر حفظ التعديل: '+error.message,'error');
-            showToast('تم حفظ التعديلات.');await renderAdminOrders();
+            showToast('تم حفظ التعديلات.');adminOrdersCache=null;adminOrdersPage=1;await renderAdminOrders(true);
         }
         async function signInOrdersAdmin(){
             if(!supabaseClient)return showToast('تعذر تحميل مكتبة Supabase.','error');
             const email=document.getElementById('orders-admin-email').value.trim(),password=document.getElementById('orders-admin-password').value;
             if(!email||!password)return showToast('أدخل بريد وكلمة مرور حساب الإدارة.','error');
             const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)return showToast('فشل تسجيل الدخول: '+error.message,'error');
-            document.getElementById('orders-admin-password').value='';updateMediaAuthUI(data.session);showToast('تم تسجيل الدخول. الطلبات أصبحت متاحة.');await renderAdminOrders();
+            document.getElementById('orders-admin-password').value='';updateMediaAuthUI(data.session);showToast('تم تسجيل الدخول. الطلبات أصبحت متاحة.');adminOrdersCache=null;adminOrdersPage=1;await renderAdminOrders(true);
         }
 
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
