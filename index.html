@@ -2132,7 +2132,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             cart.forEach((item, i) => {
                 const sub = item.price * item.qty;
                 total += sub;
-                orderText += `${i + 1}. [${item.sku}] ${item.title}\n   المقاس: ${item.size} | الكمية: ${item.qty} | المجموع: ${sub} ₪\n`;
+                orderText += `${i + 1}) ${item.sku} | ${item.size} | ×${item.qty} | ${sub}₪\\n`;
             });
 
             orderText += `--------------------------\n`;
