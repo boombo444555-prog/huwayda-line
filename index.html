@@ -2374,7 +2374,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
             if(existingProduct){
                 const idx=appState.products.findIndex(p=>p.id===editId);
-                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku:appState.products[idx].sku||sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications};showToast('تم تحديث بيانات المنتج بنجاح!');}
+                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications};showToast('تم تحديث بيانات المنتج بنجاح!');}
             }else{
                 appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme});
                 showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
