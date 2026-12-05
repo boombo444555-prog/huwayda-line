@@ -600,7 +600,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                 <input type="text" id="prod-sku-suffix" required maxlength="32" autocomplete="off" placeholder="رقم أو حروف الكرتونة" oninput="syncProductSKU()" class="min-w-0 flex-1 bg-dark-900 border border-fire-orange/60 rounded-xl px-3.5 py-2.5 text-sm font-black text-white tracking-wider focus:outline-none focus:border-fire-orange" dir="ltr">
                             </div>
                             <input type="hidden" id="prod-sku">
-                            <p class="text-[10px] text-gray-500 mt-1">الاختصار الأول والثاني ثابتان تلقائياً. اكتب الجزء الأخير كما هو على كرتونة المنتج (أحرف أو أرقام). <span title="SH أحذية، GK جاكيت، PN بنطلون، CL ملابس، LG لانجري، EQ أدوات. WO نسائي، ME رجالي، CH أطفال." class="inline-flex items-center justify-center rounded-full border border-fire-orange text-fire-orange w-4 h-4 cursor-help">i</span></p>
+                            <p class="text-[10px] text-gray-500 mt-1">الاختصار الأول والثاني ثابتان تلقائياً. اكتب الجزء الأخير كما هو على كرتونة المنتج (أحرف أو أرقام). <span title="SH أحذية، GK جاكيت، PT بنطلون، SD ملابس رياضية، KB ملابس أطفال، LG لانجري، EQ أدوات. WO نسائي، ME رجالي، CH أطفال." class="inline-flex items-center justify-center rounded-full border border-fire-orange text-fire-orange w-4 h-4 cursor-help">i</span></p>
                         </div>
 
                         <div>
@@ -2331,8 +2331,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         // Automatic SKU Generator based on Category ('SH-', 'SD-', 'LG-', 'EQ-')
         function getProductSkuPrefix(){
             const cat=document.getElementById('prod-category').value,aud=document.getElementById('prod-audience')?.value||'WO';
-            const map={'أحذية':'SH','ملابس رياضية':'CL','ملابس أطفال':'CL','لانجري':'LG','أدوات رياضية':'EQ','لبس سبور':'SP','جاكيتات':'GK','بنطلونات':'PN'};
-            const type=map[cat]||(appState.categories.find(c=>c.id===cat)?.prefix||'PR').replace(/-$/,'').toUpperCase();
+            const categoryConfig=appState.categories.find(c=>c.id===cat);
+            const type=(cat==='جاكيتات'?'GK':(categoryConfig?.prefix||'PR')).replace(/-$/,'').toUpperCase();
             return type+'-'+aud+'-';
         }
         function syncProductSKU(){
