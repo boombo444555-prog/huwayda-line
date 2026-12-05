@@ -2292,7 +2292,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             });
             document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
             if (tabName === 'reviews') renderAdminReviews();
-            if (tabName === 'orders') renderAdminOrders();
+            if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
         }
 
         function renderAdminWhatsAppSettings() {
