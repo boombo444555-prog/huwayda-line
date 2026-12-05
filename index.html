@@ -588,7 +588,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         
                         <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">القسم *</label>
-                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
+                            <select id="prod-category" onchange="if(this.value==='ملابس أطفال')document.getElementById('prod-audience').value='CH';autoGenerateSKU();renderProductSizeOptions()" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                                 <option value="أحذية">أحذية (SH-)</option><option value="ملابس رياضية">ملابس رياضية (SD-)</option><option value="لانجري">لانجري (LG-)</option><option value="أدوات رياضية">أدوات رياضية (EQ-)</option><option value="ملابس أطفال">ملابس أطفال (KB-)</option><option value="لبس سبور">لبس سبور (SP-)</option><option value="جاكيتات">جاكيتات (GK-)</option><option value="بنطلونات">بنطلونات (PT-)
                             </select>
                         </div>
@@ -604,7 +604,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU();renderProductSizeOptions()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
                             <input type="text" id="prod-title" required placeholder="مثال: حذاء الجري الناري X-Pro" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
 
@@ -2347,9 +2347,44 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(editing&&!document.getElementById('prod-sku-prefix').textContent)return;
             document.getElementById('prod-sku-prefix').textContent=getProductSkuPrefix();syncProductSKU();
         }
-        function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).map(el=>el.value);}
-        function setSelectedProductSizes(values){const chosen=new Set((values||[]).map(String));document.querySelectorAll('.prod-size-checkbox').forEach(el=>{el.checked=chosen.has(el.value);});}
-        function toggleAllProductSizes(){const boxes=Array.from(document.querySelectorAll('.prod-size-checkbox')),shouldCheck=!boxes.length||boxes.some(el=>!el.checked);boxes.forEach(el=>{el.checked=shouldCheck;});}
+        // Show only size choices that match the selected product category and audience.
+        function renderProductSizeOptions(){
+            const category=document.getElementById('prod-category')?.value||'';
+            const audience=document.getElementById('prod-audience')?.value||'WO';
+            const config=appState.categories.find(c=>c.id===category);
+            const prefix=String(config?.prefix||'').replace(/-$/,'').toUpperCase();
+            const isShoes=category==='أحذية'||prefix==='SH';
+            const isTools=category==='أدوات رياضية'||prefix==='EQ';
+            const isKidsClothing=category==='ملابس أطفال'||(!isShoes&&!isTools&&audience==='CH');
+            const container=document.getElementById('prod-size-options');
+            if(!container)return;
+            Array.from(container.children).forEach(group=>{
+                const heading=group.querySelector('p')?.textContent||'';
+                let showGroup=false;
+                if(heading.includes('مقاسات الملابس'))showGroup=!isShoes&&!isTools&&!isKidsClothing;
+                else if(heading.includes('مقاسات الأطفال'))showGroup=isKidsClothing;
+                else if(heading.includes('مقاسات الأحذية'))showGroup=isShoes;
+                else if(heading.includes('أوزان الأدوات'))showGroup=isTools;
+                const boxes=Array.from(group.querySelectorAll('.prod-size-checkbox'));
+                boxes.forEach(box=>{
+                    let show=showGroup;
+                    if(isShoes&&/^\\d+$/.test(box.value)){
+                        const n=Number(box.value);
+                        show=audience==='CH' ? n>=18&&n<=34 : n>=35&&n<=46;
+                    }
+                    const label=box.closest('label');
+                    if(label)label.style.display=show?'inline-flex':'none';
+                    if(!show)box.checked=false;
+                    box.disabled=!show;
+                });
+                group.style.display=showGroup?'block':'none';
+            });
+            const title=document.querySelector('#prod-size-options')?.previousElementSibling?.querySelector('label');
+            if(title)title.textContent=isTools?'الأوزان المتوفرة *':'المقاسات المتوفرة *';
+        }
+        function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).filter(el=>!el.disabled).map(el=>el.value);}
+        function setSelectedProductSizes(values){const chosen=new Set((values||[]).map(String));document.querySelectorAll('.prod-size-checkbox').forEach(el=>{el.checked=!el.disabled&&chosen.has(el.value);});}
+        function toggleAllProductSizes(){const boxes=Array.from(document.querySelectorAll('.prod-size-checkbox')).filter(el=>!el.disabled);const shouldCheck=boxes.some(el=>!el.checked);boxes.forEach(el=>{el.checked=shouldCheck;});}
 
         async function saveProduct(e){
             e.preventDefault();
@@ -2388,6 +2423,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             document.getElementById('edit-product-id').value=prod.id;
             document.getElementById('prod-category').value=prod.category;
             document.getElementById('prod-audience').value=prod.audience||(String(prod.sku||'').split('-')[1]||'WO');
+            renderProductSizeOptions();
             const parts=String(prod.sku||'').split('-'),hasPrefix=parts.length>=3;
             document.getElementById('prod-sku-prefix').textContent=hasPrefix?parts.slice(0,2).join('-')+'-':'';
             document.getElementById('prod-sku-suffix').value=hasPrefix?parts.slice(2).join('-'):String(prod.sku||'');
@@ -2426,6 +2462,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             document.getElementById('prod-sku-suffix').value='';
             document.getElementById('prod-sku').value='';
             document.getElementById('prod-stock-quantity').value='0';
+            renderProductSizeOptions();
             setSelectedProductSizes([]);
             document.getElementById('prod-image-preview').classList.add('hidden');
             document.getElementById('prod-image2-preview').classList.add('hidden');
@@ -2828,6 +2865,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         // --- 9. INITIALIZE APP ---
         async function initializeStorefront() {
+            renderProductSizeOptions();
             setStoreLanguage(storeLanguage);
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             if (supabaseClient) {
