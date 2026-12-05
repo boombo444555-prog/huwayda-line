@@ -1059,7 +1059,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;});}
+        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
         ensureStoreCategories();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
         let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
@@ -2352,21 +2352,20 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         async function saveProduct(e){
             e.preventDefault();
             const editId=document.getElementById('edit-product-id').value,category=document.getElementById('prod-category').value,audience=document.getElementById('prod-audience')?.value||'WO';
-            const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=existingProduct?.sku||syncProductSKU().trim().toUpperCase();
+            const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=syncProductSKU().trim().toUpperCase();
             const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',pieceCount:document.getElementById('prod-spec-piece-count')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
             const title=document.getElementById('prod-title').value.trim(),price=parseFloat(document.getElementById('prod-price').value),sizes=getSelectedProductSizes(),stockQuantity=Math.max(0,Math.floor(Number(document.getElementById('prod-stock-quantity')?.value)||0));
             const badge=document.getElementById('prod-badge').value.trim(),image=document.getElementById('prod-image').value.trim(),image2=document.getElementById('prod-image2').value.trim(),description=document.getElementById('prod-desc').value.trim(),theme=document.getElementById('prod-theme-target').value||'both';
-            if(!existingProduct){
-                const suffix=document.getElementById('prod-sku-suffix').value.trim();
-                if(!suffix||! /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(suffix.toUpperCase())){showToast('اكتب رقم أو أحرف الكرتونة بالإنجليزية، بدون رموز خاصة.','error');return;}
-                const duplicate=appState.products.find(p=>String(p.sku||'').toUpperCase()===sku);
-                if(duplicate){
-                    let amount=stockQuantity;
-                    if(amount<=0){const answer=prompt('هذا الكود موجود لمنتج سابق. كم قطعة جديدة تريد إضافتها إلى مخزونه؟','1');if(answer===null)return;amount=Math.floor(Number(answer));}
-                    if(!Number.isFinite(amount)||amount<=0){showToast('أدخل كمية صحيحة أكبر من صفر.','error');return;}
-                    duplicate.stockQuantity=Math.max(0,Number(duplicate.stockQuantity)||0)+amount;
-                    resetProductForm();saveState();renderAdminAll();showToast('المنتج موجود مسبقاً؛ تمت إضافة '+amount+' قطعة إلى مخزونه بدون إنشاء نسخة مكررة.');return;
-                }
+            const suffix=document.getElementById('prod-sku-suffix').value.trim();
+            if(!suffix||! /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(suffix.toUpperCase())){showToast('اكتب رقم أو أحرف الكرتونة بالإنجليزية، بدون رموز خاصة.','error');return;}
+            const duplicate=appState.products.find(p=>p.id!==editId&&String(p.sku||'').toUpperCase()===sku);
+            if(duplicate){
+                if(existingProduct){showToast('هذا الكود مستخدم لمنتج آخر. اختر كوداً مختلفاً.','error');return;}
+                let amount=stockQuantity;
+                if(amount<=0){const answer=prompt('هذا الكود موجود لمنتج سابق. كم قطعة جديدة تريد إضافتها إلى مخزونه؟','1');if(answer===null)return;amount=Math.floor(Number(answer));}
+                if(!Number.isFinite(amount)||amount<=0){showToast('أدخل كمية صحيحة أكبر من صفر.','error');return;}
+                duplicate.stockQuantity=Math.max(0,Number(duplicate.stockQuantity)||0)+amount;
+                resetProductForm();saveState();renderAdminAll();showToast('المنتج موجود مسبقاً؛ تمت إضافة '+amount+' قطعة إلى مخزونه بدون إنشاء نسخة مكررة.');return;
             }
             if(!sizes.length){showToast('حدد مقاساً واحداً على الأقل من الخيارات الجاهزة.','error');return;}
             if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
