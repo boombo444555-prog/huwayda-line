@@ -2342,7 +2342,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             hidden.value=prefix.textContent+suffix.value;return hidden.value;
         }
         function autoGenerateSKU(){
-            if(document.getElementById('edit-product-id').value)return;
+            const editing=!!document.getElementById('edit-product-id').value;
+            if(editing&&!document.getElementById('prod-sku-prefix').textContent)return;
             document.getElementById('prod-sku-prefix').textContent=getProductSkuPrefix();syncProductSKU();
         }
         function getSelectedProductSizes(){return Array.from(document.querySelectorAll('.prod-size-checkbox:checked')).map(el=>el.value);}
@@ -2361,6 +2362,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const duplicate=appState.products.find(p=>p.id!==editId&&String(p.sku||'').toUpperCase()===sku);
             if(duplicate){
                 if(existingProduct){showToast('هذا الكود مستخدم لمنتج آخر. اختر كوداً مختلفاً.','error');return;}
+                const addToOld=confirm('هذا الكود مستخدم لمنتج موجود من قبل ('+duplicate.title+'). هل تريد إضافة كمية جديدة إلى مخزونه؟');
+                if(!addToOld){showToast('لم تتم إضافة منتج مكرر. يمكنك تغيير كود الكرتونة إذا كان منتجاً مختلفاً.','warning');return;}
                 let amount=stockQuantity;
                 if(amount<=0){const answer=prompt('هذا الكود موجود لمنتج سابق. كم قطعة جديدة تريد إضافتها إلى مخزونه؟','1');if(answer===null)return;amount=Math.floor(Number(answer));}
                 if(!Number.isFinite(amount)||amount<=0){showToast('أدخل كمية صحيحة أكبر من صفر.','error');return;}
