@@ -92,7 +92,6 @@ function renderMode(){
  fillSizes('new');summary();
 }
 function renderOptions(){
- ensureCheckout();
  const on=enabled(),radio=document.querySelector('input[name="order-kind"][value="تبديل"]');
  if(radio){radio.closest('label').classList.toggle('hidden',!on);if(!on&&radio.checked)document.querySelector('input[name="order-kind"][value="شراء"]').checked=true;}
  const show=on&&document.querySelector('input[name="order-kind"]:checked')?.value==='تبديل';
