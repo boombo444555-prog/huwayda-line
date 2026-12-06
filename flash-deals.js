@@ -63,19 +63,23 @@
   }
   function ensureDealSection() {
     if($('flash-deals-section'))return;
-    const products=$('products-grid'),anchor=products?.closest('section')||$('reels-section');if(!anchor)return;
+    const anchor=$('reels-section');if(!anchor)return;
     const section=document.createElement('section');
     section.id='flash-deals-section';
     section.className='hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10';
     section.innerHTML='<div class="relative overflow-hidden rounded-3xl border border-amber-500/50 p-5 sm:p-7 bg-gradient-to-br from-[#310707] via-[#651010] to-[#16090a] shadow-[0_12px_45px_rgba(255,42,42,.18)]">'+
       '<div class="flex flex-wrap items-center justify-between gap-3 mb-6"><div><span class="text-amber-300 text-xs font-black tracking-[.2em]" dir="ltr">⚡ FLASH DEAL</span><h2 class="text-2xl sm:text-3xl font-black mt-1">🔥 صفقة سريعة</h2><p class="text-xs text-red-100/70 mt-1">عروض محدودة — الحق قبل انتهاء العرض</p></div><span class="border border-amber-300/50 bg-black/25 text-amber-200 rounded-full px-3 py-1.5 text-xs font-black">🔥 عرض محدود</span></div>'+
       '<div id="flash-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div></div>';
-    anchor.insertAdjacentElement('afterend',section);
+    const position=appState.flashDealsPosition==='before-reels'?'before':'after';
+    anchor.insertAdjacentElement(position==='before'?'beforebegin':'afterend',section);
   }
   function renderDeals() {
     ensureDealSection();
-    const section=$('flash-deals-section'),grid=$('flash-deals-grid');if(!section||!grid)return;
-    const deals=(appState.products||[]).filter(p=>isActive(p)&&(p.theme==='both'||(p.theme||'both')===activeTheme));
+    const section=$('flash-deals-section'),grid=$('flash-deals-grid'),reels=$('reels-section');if(!section||!grid||!reels)return;
+    const position=appState.flashDealsPosition==='before-reels'?'before':'after';
+    const expected=position==='before'?reels.previousElementSibling:reels.nextElementSibling;
+    if(expected!==section)reels.insertAdjacentElement(position==='before'?'beforebegin':'afterend',section);
+    const deals=(appState.products||[]).filter(p=>isActive(p));
     section.classList.toggle('hidden',!deals.length);
     grid.innerHTML=deals.map(p=>{
       const d=p.flashDeal,quantity=d.mode==='quantity';
@@ -159,14 +163,66 @@
     if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
   };
   const oldRender=window.renderAll;
-  if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
+  if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();window.refreshFlashDealManager?.();};
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function')window.saveProduct=async function(e){
     const result=await oldSave.call(this,e);
     if(typeof window.renderAll==='function')window.renderAll();else renderDeals();
     return result;
   };
+  function installDealManager(){
+    const host=$('admin-tab-products');if(!host||$('flash-deal-manager'))return;
+    const panel=document.createElement('details');panel.id='flash-deal-manager';
+    panel.className='mb-5 rounded-2xl border border-amber-500/40 bg-dark-900 p-4 space-y-4';
+    panel.innerHTML='<summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-black text-amber-300"><span>🔥 إدارة الصفقة السريعة</span><span class="text-xs text-gray-400">فتح / إغلاق</span></summary>'+
+      '<div class="space-y-3 pt-3"><p class="text-xs text-gray-400">اختر المنتج من كل الأقسام مباشرة. الصفقة ترتبط بمعرّف المنتج نفسه، حتى لو كان معروضاً ضمن قسم مستقل.</p>'+
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">المنتج<select id="flash-manager-product" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="">اختر منتجاً</option></select></label>'+
+      '<label class="text-xs text-gray-300">مكان العرض في الصفحة الرئيسية<select id="flash-manager-position" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="after-reels">تحت الريلز</option><option value="before-reels">فوق الريلز</option></select></label></div>'+
+      '<label class="flex items-center gap-2 text-sm text-amber-300"><input id="flash-manager-enabled" type="checkbox" class="accent-orange-500"> تفعيل الصفقة لهذا المنتج</label>'+
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">نوع الصفقة<select id="flash-manager-mode" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="quantity">حسب الكمية</option><option value="time">حسب الوقت</option></select></label><label class="text-xs text-gray-300">سعر الصفقة (₪)<input id="flash-manager-price" type="number" min="0.01" step="0.01" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div id="flash-manager-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">إجمالي القطع<input id="flash-manager-total" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">المتبقي<input id="flash-manager-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div id="flash-manager-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">بداية العرض<input id="flash-manager-start" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">نهاية العرض<input id="flash-manager-end" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div class="flex flex-wrap gap-2"><button type="button" id="flash-manager-save" class="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-2.5 rounded-xl text-sm font-black">حفظ الصفقة على المنتج</button><button type="button" id="flash-manager-clear" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">إلغاء الصفقة</button></div></div>';
+    const form=$('admin-product-form');if(form)host.insertBefore(panel,form);else host.prepend(panel);
+    const productSelect=$('flash-manager-product'),mode=$('flash-manager-mode'),position=$('flash-manager-position');
+    const fill=()=>{
+      const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value)),d=p?.flashDeal||{};
+      $('flash-manager-enabled').checked=d.enabled===true;$('flash-manager-mode').value=d.mode||'quantity';$('flash-manager-price').value=d.price??'';
+      $('flash-manager-total').value=d.totalQuantity??'';$('flash-manager-remaining').value=d.remainingQuantity??d.totalQuantity??'';
+      $('flash-manager-start').value=d.startsAt?new Date(d.startsAt).toISOString().slice(0,16):'';
+      $('flash-manager-end').value=d.endsAt?new Date(d.endsAt).toISOString().slice(0,16):'';
+      $('flash-manager-quantity-fields').classList.toggle('hidden',mode.value==='time');$('flash-manager-time-fields').classList.toggle('hidden',mode.value!=='time');
+    };
+    const refresh=()=>{
+      const selected=productSelect.value;
+      productSelect.innerHTML='<option value="">اختر منتجاً</option>'+(appState.products||[]).map(p=>'<option value="'+escape(p.id)+'">['+escape(p.sku||'')+'] '+escape(p.title||'بدون اسم')+' — '+escape(p.category||'')+'</option>').join('');
+      if((appState.products||[]).some(p=>String(p.id)===String(selected)))productSelect.value=selected;
+      position.value=appState.flashDealsPosition||'after-reels';fill();
+    };
+    productSelect.addEventListener('change',fill);
+    mode.addEventListener('change',fill);
+    position.addEventListener('change',()=>{appState.flashDealsPosition=position.value;saveState();renderDeals();});
+    $('flash-manager-save').onclick=()=>{
+      const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value));if(!p)return showToast('اختر المنتج الذي تريد ربط الصفقة به.','error');
+      if(!$('flash-manager-enabled').checked){p.flashDeal=null;saveState();renderDeals();fill();return showToast('تم إيقاف الصفقة لهذا المنتج.');}
+      const price=Number($('flash-manager-price').value);if(!Number.isFinite(price)||price<=0||price>=Number(p.price))return showToast('سعر الصفقة يجب أن يكون أقل من السعر الأصلي وأكبر من صفر.','error');
+      let deal;
+      if(mode.value==='quantity'){
+        const total=Math.floor(Number($('flash-manager-total').value)),remaining=Math.floor(Number($('flash-manager-remaining').value));
+        if(total<1||remaining<0||remaining>total)return showToast('تحقق من إجمالي القطع والكمية المتبقية.','error');
+        deal={enabled:true,mode:'quantity',price,totalQuantity:total,remainingQuantity:remaining};
+      }else{
+        const start=$('flash-manager-start').value,end=$('flash-manager-end').value;
+        if(!start||!end||new Date(end)<=new Date(start))return showToast('حدد بداية ونهاية صحيحتين للصفقة.','error');
+        deal={enabled:true,mode:'time',price,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString()};
+      }
+      p.flashDeal=deal;saveState();renderDeals();refresh();showToast('تم ربط الصفقة وحفظها على المنتج المحدد.');
+    };
+    $('flash-manager-clear').onclick=()=>{const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value));if(!p)return;p.flashDeal=null;saveState();renderDeals();refresh();showToast('تم إلغاء الصفقة لهذا المنتج.');};
+    window.refreshFlashDealManager=refresh;refresh();
+  }
   addAdminControls();
+  installDealManager();
   renderDeals();
   setInterval(updateCountdowns,1000);
 })();

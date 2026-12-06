@@ -1073,7 +1073,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{if(!appState.categories.some(existing=>existing.id===cat.id))appState.categories.push({...cat})});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
+        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{let existing=appState.categories.find(item=>item.id===cat.id);if(!existing){appState.categories.push({...cat});return;}if(!String(existing.name||'').trim())existing.name=cat.name;if(!String(existing.prefix||'').trim())existing.prefix=cat.prefix;if(!existing.icon)existing.icon=cat.icon;});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
         ensureStoreCategories();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
         let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
