@@ -52,7 +52,7 @@ async function renderVip(){
 async function saveVip(e){
  e.preventDefault();const {data:s}=await supabaseClient.auth.getSession();if(!s?.session?.user)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
  const id=$('vip-edit-id').value,record={code:$('vip-code').value.trim().toUpperCase(),customer_name:$('vip-name').value.trim(),phone:$('vip-phone').value.trim(),alternate_phone:$('vip-phone2').value.trim(),address:$('vip-address').value.trim(),updated_at:new Date().toISOString()};
- if(!/^[A-Z0-9_-]{4,24}$/.test(record.code))return showToast('رمز VIP يجب أن يكون من 4 إلى 24 حرفاً أو رقماً إنجليزياً.','error');
+ if(!/^[A-Z0-9_-]{6,24}$/.test(record.code))return showToast('رمز VIP يجب أن يكون من 4 إلى 24 حرفاً أو رقماً إنجليزياً.','error');
  if(!record.customer_name||!record.phone||!record.address)return showToast('أكمل بيانات زبون VIP.','error');
  const q=id?supabaseClient.from('vip_customers').update(record).eq('id',id):supabaseClient.from('vip_customers').insert(record);
  const {error}=await q;if(error)return showToast('تعذر حفظ VIP: '+error.message,'error');resetVip();await renderVip();showToast('تم حفظ بيانات زبون VIP.');
