@@ -99,11 +99,18 @@
   }
   const originalSpecs=window.renderProductSpecifications;
   if(typeof originalSpecs==='function') window.renderProductSpecifications=function(x,keys){
-    const visible=Array.isArray(keys)?keys:['fabric','pieceCount','lengthType','lengthCm','waistWidthCm','pockets','shine'];
+    const visible=Array.isArray(keys)?keys:(Array.isArray(window.__activeProductSpecKeys)?window.__activeProductSpecKeys:['fabric','pieceCount','lengthType','lengthCm','waistWidthCm','pockets','shine']);
     const labels={fabric:'نوع القماش',pieceCount:'عدد القطع',lengthType:'طول القطعة',lengthCm:'الطول',waistWidthCm:'عرض الخصر',pockets:'الجيوب',shine:'اللمعة'};
     const values={fabric:x?.fabric,pieceCount:x?.pieceCount,lengthType:x?.lengthType,lengthCm:x?.lengthCm&&x.lengthCm+' cm',waistWidthCm:x?.waistWidthCm&&x.waistWidthCm+' cm',pockets:x?.pockets==='yes'?'تحتوي على جيوب':x?.pockets==='no'?'بدون جيوب':'',shine:x?.shine==='yes'?'لامعة':x?.shine==='no'?'بدون لمعة':''};
     const rows=visible.filter(k=>values[k]).map(k=>'<p class="text-xs text-gray-300">'+labels[k]+': '+escape(values[k])+'</p>');
     return rows.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+rows.join('')+'</div></div>':'';
+  };
+
+  const oldOpenModal=window.openProductModal;
+  if(typeof oldOpenModal==='function')window.openProductModal=function(id){
+    const p=appState.products.find(x=>x.id===id);
+    window.__activeProductSpecKeys=Array.isArray(p?.visibleSpecifications)?p.visibleSpecifications:(p?Object.keys(p.specifications||{}).filter(k=>p.specifications[k]!==''&&p.specifications[k]!=null):[]);
+    try{return oldOpenModal(id);}finally{window.__activeProductSpecKeys=null;}
   };
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function') window.saveProduct=async function(e) {
@@ -143,7 +150,7 @@
       if(name==='create_whatsapp_order'&&args?.p_items)args.p_items=args.p_items.map(it=>({...it,dealApplied:cart.some(c=>c.productId===it.productId&&c.size===it.size&&c.dealApplied===true)}));
       return rpc(name,args);
     };
-    try{return await oldCheckout();}finally{supabaseClient.rpc=rpc;}
+    try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}\n    const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();\n    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
   };
   const oldRender=window.renderAll;
   if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
