@@ -218,7 +218,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 </div>
                 <div class="flex flex-col">
                     <span class="text-xl sm:text-2xl font-black tracking-wide leading-none">Huwayda Line</span>
-                    <span class="text-[10px] text-gray-400 font-semibold tracking-wider">PRO ATHLETIC WEAR</span>
+                    
                 </div>
             </a>
 
@@ -1110,8 +1110,111 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
         const languageLabels={en:{'الرئيسية':'Home','الريلز':'Reels','آراء العملاء':'Customer reviews','العودة للمتجر':'Back to store','إدارة المنتجات والموديلات':'Product management','إظهار / إخفاء الأقسام':'Show / hide categories','الواجهة والريلز':'Homepage & reels','إعدادات واتساب':'WhatsApp settings','مراجعة التعليقات':'Review comments','بيانات التوصيل السريع:':'Delivery details:','الاسم الكامل *':'Full name *','رقم الهاتف *':'Phone number *','المدينة / العنوان *':'City / address *','رقم هاتف ثاني للتواصل (اختياري)':'Second contact phone (optional)','رقم هاتف ثاني للتواصل (اختياري)':'Second contact phone (optional)','شراء':'Purchase','تبديل':'Exchange','الإجمالي الكلي:':'Grand total:','القسم *':'Category *','اسم المنتج *':'Product name *','السعر (₪) *':'Price (₪) *'},he:{'الرئيسية':'ראשי','الريلز':'סרטונים','آراء العملاء':'חוות דעת לקוחות','العودة للمتجر':'חזרה לחנות','إدارة المنتجات والموديلات':'ניהול מוצרים ודגמים','إظهار / إخفاء الأقسام':'הצגה / הסתרת קטגוריות','الواجهة والريلز':'עמוד הבית וסרטונים','إعدادات واتساب':'הגדרות WhatsApp','مراجعة التعليقات':'בדיקת תגובות','بيانات التوصيل السريع:':'פרטי משלוח:','الاسم الكامل *':'שם מלא *','رقم الهاتف *':'מספר טלפון *','المدينة / العنوان *':'עיר / כתובת *','رقم هاتف ثاني للتواصل (اختياري)':'טלפון נוסף ליצירת קשר (לא חובה)','رقم هاتف ثاني للتواصل (اختياري)':'טלפון נוסף ליצירת קשר (לא חובה)','شراء':'רכישה','تبديل':'החלפה','الإجمالي الكلي:':'סה״כ לתשלום:','القسم *':'קטגוריה *','اسم المنتج *':'שם המוצר *','السعر (₪) *':'מחיר (₪) *'}};
         const originalUiText=new WeakMap();
-        function applyStoreTranslations(){const dict=languageLabels[storeLanguage]||{};const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const node=walker.currentNode;if(!originalUiText.has(node))originalUiText.set(node,node.nodeValue);const original=originalUiText.get(node),trimmed=original.trim();node.nodeValue=dict[trimmed]?original.replace(trimmed,dict[trimmed]):original;}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;const original=el.dataset.originalPlaceholder;el.placeholder=dict[original]||original;});document.querySelectorAll('#prod-category option').forEach(opt=>{if(!opt.dataset.originalLabel)opt.dataset.originalLabel=opt.textContent;const names={'ملابس رياضية':{en:'Sportswear',he:'בגדי ספורט'},'أحذية':{en:'Shoes',he:'נעליים'},'لانجري':{en:'Lingerie',he:'הלבשה תחתונה'},'أدوات رياضية':{en:'Sports equipment',he:'ציוד ספורט'},'ملابس أطفال':{en:'Kids clothing',he:'בגדי ילדים'},'لبس سبور':{en:'Sport outfits',he:'חליפות ספורט'},'جاكيتات':{en:'Jackets',he:'מעילים'},'بنطلونات':{en:'Pants',he:'מכנסיים'}};opt.textContent=storeLanguage==='ar'?opt.dataset.originalLabel:(names[opt.value]?.[storeLanguage]||opt.dataset.originalLabel);});}
-        function setStoreLanguage(lang){storeLanguage=['ar','he','en'].includes(lang)?lang:'ar';localStorage.setItem('huwayda-language',storeLanguage);document.documentElement.lang=storeLanguage;document.documentElement.dir=storeLanguage==='en'?'ltr':'rtl';const el=document.getElementById('store-language');if(el)el.value=storeLanguage;renderNavigationAndTabs();applyStoreTranslations();}
+        const translatedUiCache=new Map();
+        const translationInFlight=new Set();
+        const brandKeepPattern=/Huwayda\\s*Line/gi;
+        function isBrandOnlyText(value){return /^\\s*Huwayda\\s*Line\\s*$/i.test(value||'');}
+        function shouldTranslateNode(node){
+            if(!node || !node.nodeValue || !/[\\u0600-\\u06FF]/.test(node.nodeValue)) return false;
+            const parent=node.parentElement;
+            if(!parent || parent.closest('script,style,noscript,textarea,option[data-no-translate],.notranslate,[translate="no"]')) return false;
+            if(isBrandOnlyText(node.nodeValue) || brandKeepPattern.test(node.nodeValue)) { brandKeepPattern.lastIndex=0; return false; }
+            brandKeepPattern.lastIndex=0;
+            return true;
+        }
+        async function requestUiTranslation(text,target){
+            const key=target+'::'+text;
+            if(translatedUiCache.has(key)) return translatedUiCache.get(key);
+            if(translationInFlight.has(key)) return null;
+            translationInFlight.add(key);
+            try{
+                const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(text);
+                const response=await fetch(url,{mode:'cors'});
+                if(!response.ok) throw new Error('Translation service unavailable');
+                const data=await response.json();
+                const result=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||'').join(''):text;
+                translatedUiCache.set(key,result);
+                return result;
+            }catch(error){
+                console.warn('[Huwayda language] Automatic translation unavailable:',error);
+                return null;
+            }finally{translationInFlight.delete(key);}
+        }
+        async function translateVisibleUiNodes(root=document.body){
+            if(storeLanguage==='ar') return;
+            const nodes=[];
+            const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+            while(walker.nextNode()){
+                const node=walker.currentNode;
+                if(!originalUiText.has(node)) originalUiText.set(node,node.nodeValue);
+                if(shouldTranslateNode(node)) nodes.push(node);
+            }
+            const target=storeLanguage;
+            // Translate in small batches to keep the storefront responsive.
+            for(let i=0;i<nodes.length;i+=12){
+                const batch=nodes.slice(i,i+12);
+                await Promise.all(batch.map(async node=>{
+                    const original=originalUiText.get(node);
+                    if(!original || !/[\\u0600-\\u06FF]/.test(original)) return;
+                    const result=await requestUiTranslation(original,target);
+                    if(result!==null && storeLanguage===target && node.isConnected) node.nodeValue=result;
+                }));
+            }
+            document.querySelectorAll('input[placeholder],textarea[placeholder],[aria-label],[title]').forEach(async el=>{
+                for(const attr of ['placeholder','aria-label','title']){
+                    const original=el.dataset['hlOriginal'+attr.replace(/[^a-z]/gi,'')];
+                    if(!original && el.hasAttribute(attr)) el.dataset['hlOriginal'+attr.replace(/[^a-z]/gi,'')]=el.getAttribute(attr);
+                    const value=el.dataset['hlOriginal'+attr.replace(/[^a-z]/gi,'')];
+                    if(value && /[\\u0600-\\u06FF]/.test(value)){
+                        const translated=await requestUiTranslation(value,target);
+                        if(translated!==null && storeLanguage===target) el.setAttribute(attr,translated);
+                    }
+                }
+            });
+        }
+        let uiTranslationObserver=null;
+        function applyStoreTranslations(){
+            const dict=languageLabels[storeLanguage]||{};
+            const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+            while(walker.nextNode()){
+                const node=walker.currentNode;
+                if(!originalUiText.has(node)) originalUiText.set(node,node.nodeValue);
+                const original=originalUiText.get(node),trimmed=original.trim();
+                node.nodeValue=dict[trimmed]?original.replace(trimmed,dict[trimmed]):original;
+            }
+            document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+                if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
+                const original=el.dataset.originalPlaceholder;
+                el.placeholder=dict[original]||original;
+            });
+            document.querySelectorAll('#prod-category option').forEach(opt=>{
+                if(!opt.dataset.originalLabel)opt.dataset.originalLabel=opt.textContent;
+                const names={'ملابس رياضية':{en:'Sportswear',he:'בגדי ספורט'},'أحذية':{en:'Shoes',he:'נעליים'},'لانجري':{en:'Lingerie',he:'הלבשה תחתונה'},'أدوات رياضية':{en:'Sports equipment',he:'ציוד ספורט'},'ملابس أطفال':{en:'Kids clothing',he:'בגדי ילדים'},'لبس سبور':{en:'Sport outfits',he:'חליפות ספורט'},'جاكيتات':{en:'Jackets',he:'מעילים'},'بنطلونات':{en:'Pants',he:'מכנסיים'}};
+                opt.textContent=storeLanguage==='ar'?opt.dataset.originalLabel:(names[opt.value]?.[storeLanguage]||opt.dataset.originalLabel);
+            });
+            if(storeLanguage!=='ar') translateVisibleUiNodes();
+        }
+        function setStoreLanguage(lang){
+            storeLanguage=['ar','he','en'].includes(lang)?lang:'ar';
+            localStorage.setItem('huwayda-language',storeLanguage);
+            document.documentElement.lang=storeLanguage;
+            document.documentElement.dir=storeLanguage==='en'?'ltr':'rtl';
+            const el=document.getElementById('store-language');if(el)el.value=storeLanguage;
+            renderNavigationAndTabs();
+            applyStoreTranslations();
+            if(!uiTranslationObserver){
+                uiTranslationObserver=new MutationObserver(records=>{
+                    if(storeLanguage==='ar')return;
+                    for(const record of records) for(const added of record.addedNodes){
+                        if(added.nodeType===Node.TEXT_NODE){
+                            if(!originalUiText.has(added))originalUiText.set(added,added.nodeValue);
+                            if(shouldTranslateNode(added))translateVisibleUiNodes(added.parentElement||document.body);
+                        }else if(added.nodeType===Node.ELEMENT_NODE)translateVisibleUiNodes(added);
+                    }
+                });
+                uiTranslationObserver.observe(document.body,{childList:true,subtree:true});
+            }
+        }
         let adminThemeTarget = 'fire';
         const CUTE_HERO_DEFAULT = {
             title: 'تألقي بإطلالة ناعمة وأناقة تليق بك',
