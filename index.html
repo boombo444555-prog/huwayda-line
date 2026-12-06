@@ -585,6 +585,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
             <!-- TAB 1: PRODUCTS MANAGEMENT -->
             <div id="admin-tab-products" class="admin-tab-content space-y-8">
+                <!-- Dedicated mount point: Flash Deal Manager belongs only to Products -->
+                <div id="flash-deal-manager-host" class="w-full"></div>
                 <!-- Add / Edit Product Form -->
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 id="product-form-title" class="text-lg font-black mb-4 flex items-center gap-2">
@@ -2321,6 +2323,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         function renderAdminAll() {
+            window.ensureFlashDealManager?.();
             renderAdminProductsTable();
             renderAdminCategories();
             renderAdminHeroAndReels();
