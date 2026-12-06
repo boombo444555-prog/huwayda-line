@@ -3039,21 +3039,48 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
     <script src="flash-deals.js"></script>
     <script src="vip-exchange-admin.js"></script>
     <script>
-        // Delegate admin tab clicks from the panel root so tab switching remains reliable
-        // even if inline handlers are unavailable or a feature script wraps the handler.
+        // Handle admin navigation centrally. If a feature wrapper throws, keep navigation usable.
         document.addEventListener('click', (event) => {
             const button = event.target.closest('#admin-navigation-tabs .admin-tab-btn');
             if (!button) return;
             const tabName = button.id.replace('admin-tab-btn-', '');
-            if (!tabName || typeof window.switchAdminTab !== 'function') return;
+            if (!tabName) return;
             event.preventDefault();
             event.stopImmediatePropagation();
+
+            let switchError = null;
             try {
-                window.switchAdminTab(tabName);
+                if (typeof window.switchAdminTab === 'function') window.switchAdminTab(tabName);
+                else throw new Error('switchAdminTab is not available');
             } catch (error) {
-                console.error('[Admin tabs] Failed to switch tab:', tabName, error);
-                if (typeof window.showToast === 'function') window.showToast('تعذر فتح القسم. أعد المحاولة.', 'error');
+                switchError = error;
+                console.error('[Admin tabs] Wrapped switch failed:', tabName, error);
             }
+
+            // Direct DOM fallback avoids a broken feature wrapper blocking every tab.
+            const target = document.getElementById('admin-tab-' + tabName);
+            if (!target) {
+                console.error('[Admin tabs] Missing tab content:', 'admin-tab-' + tabName);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('القسم غير موجود في الصفحة: ' + tabName, 'error');
+                }
+                return;
+            }
+            document.querySelectorAll('#admin-panel-view .admin-tab-content').forEach(el => el.classList.add('hidden'));
+            target.classList.remove('hidden');
+            document.querySelectorAll('#admin-navigation-tabs .admin-tab-btn').forEach(btn => {
+                btn.className = 'admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
+            });
+            button.className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
+
+            try {
+                if (tabName === 'reviews' && typeof window.renderAdminReviews === 'function') window.renderAdminReviews();
+                if (tabName === 'orders' && typeof window.renderAdminOrders === 'function') window.renderAdminOrders(true);
+                if (tabName === 'vip' && typeof window.renderVip === 'function') window.renderVip();
+            } catch (error) {
+                console.error('[Admin tabs] Tab content refresh failed:', tabName, error);
+            }
+            if (switchError) console.warn('[Admin tabs] Direct fallback used for:', tabName);
         }, true);
     </script>
     <script>
