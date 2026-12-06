@@ -124,21 +124,26 @@ function exchangeDetails(){
  if(!old||!target||!oldSize||!newSize)throw new Error('حدد القطعة القديمة والبديلة والمقاسين لإتمام التبديل.');
  const oldPrice=price(old),newPrice=price(target),difference=Number((newPrice-oldPrice).toFixed(2));return {oldProductId:String(old.id),oldProductSku:old.sku,oldProductTitle:old.title,oldSize,oldProductPrice:oldPrice,newProductId:String(target.id),newProductSku:target.sku,newProductTitle:target.title,newSize,newProductPrice:newPrice,priceDifference:difference,creditAmount:Math.max(0,-difference),exchangeMode:mode,previousOrderNumber:wc().exchangeOrderNumber?$('exchange-order-number')?.value.trim()||'':''};
 }
-async function lookupVip(){
- const code=$('vip-checkout-code').value.trim().toUpperCase();if(!code)return false;
- if(window.currentVipCode===code&&window.currentVipData){applyVipCheckoutData(window.currentVipData);return true;}
- if(!supabaseClient){showToast('تعذر الاتصال بقاعدة البيانات.','error');return false;}
+let vipLookupPromise=null;
+function lookupVip(){
+ if(vipLookupPromise)return vipLookupPromise;
+ const code=$('vip-checkout-code').value.trim().toUpperCase();if(!code)return Promise.resolve(false);
+ if(window.currentVipCode===code&&window.currentVipData){applyVipCheckoutData(window.currentVipData);return Promise.resolve(true);}
+ if(!supabaseClient){showToast('تعذر الاتصال بقاعدة البيانات.','error');return Promise.resolve(false);}
  $('vip-lookup-button').disabled=true;$('vip-lookup-status').textContent='جاري التحقق من الرمز...';
- try{const {data,error}=await supabaseClient.rpc('lookup_vip_customer',{p_code:code});if(error)throw error;const v=Array.isArray(data)?data[0]:data;
-  if(!v){window.currentVipCode='';window.currentVipData=null;$('vip-lookup-status').textContent='الرمز غير صحيح أو غير فعال.';showToast('رمز VIP غير صحيح أو غير فعال.','error');return false;}
-  window.currentVipCode=code;window.currentVipData=v;applyVipCheckoutData(v);$('vip-lookup-status').textContent='👑 تم التعرف عليك كزبون VIP وتعبئة بياناتك تلقائياً.';showToast('أهلاً بزبون VIP 👑');return true;
- }catch(e){$('vip-lookup-status').textContent='تعذر التحقق من الرمز.';showToast('تعذر التحقق من VIP: '+(e.message||''),'error');return false;}finally{$('vip-lookup-button').disabled=false;}
+ vipLookupPromise=(async()=>{
+  try{const {data,error}=await supabaseClient.rpc('lookup_vip_customer',{p_code:code});if(error)throw error;const v=Array.isArray(data)?data[0]:data;
+   if(!v){window.currentVipCode='';window.currentVipData=null;$('vip-lookup-status').textContent='الرمز غير صحيح أو غير فعال.';showToast('رمز VIP غير صحيح أو غير فعال.','error');return false;}
+   window.currentVipCode=code;window.currentVipData=v;applyVipCheckoutData(v);$('vip-lookup-status').textContent='👑 تم التعرف عليك كزبون VIP وتعبئة بياناتك تلقائياً.';showToast('أهلاً بزبون VIP 👑');return true;
+  }catch(e){$('vip-lookup-status').textContent='تعذر التحقق من الرمز.';showToast('تعذر التحقق من VIP: '+(e.message||''),'error');return false;}
+  finally{$('vip-lookup-button').disabled=false;vipLookupPromise=null;}
+ })();
+ return vipLookupPromise;
 }
 function applyVipCheckoutData(v){
  if(!v)return;
  $('cust-name').value=v.customer_name||'';$('cust-phone').value=v.phone||'';$('cust-phone2').value=v.alternate_phone||'';$('cust-city').value=v.address||'';
 }
-
 const oldAdmin=window.renderAdminAll;if(oldAdmin)window.renderAdminAll=function(){oldAdmin();ensureAdmin();renderVip();};
 const oldWa=window.renderAdminWhatsAppSettings;if(oldWa)window.renderAdminWhatsAppSettings=function(){oldWa();ensureAdmin();renderVip();};
 const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){ensureAdmin();oldSwitch(tab);if(tab==='whatsapp'||tab==='vip')renderVip();};
