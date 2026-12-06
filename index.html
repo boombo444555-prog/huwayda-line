@@ -2521,6 +2521,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=syncProductSKU().trim().toUpperCase();
             const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',pieceCount:document.getElementById('prod-spec-piece-count')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
             const title=document.getElementById('prod-title').value.trim(),price=parseFloat(document.getElementById('prod-price').value),sizes=getSelectedProductSizes(),stockQuantity=Math.max(0,Math.floor(Number(document.getElementById('prod-stock-quantity')?.value)||0));
+            let flashDeal=null;
+            try{flashDeal=window.readFlashDealForm?window.readFlashDealForm(price):(existingProduct?.flashDeal||null);}catch(error){showToast(error.message||'تحقق من بيانات الصفقة السريعة.','error');return;}
+            const visibleSpecifications=window.readVisibleProductSpecifications?window.readVisibleProductSpecifications():(existingProduct?.visibleSpecifications||[]);
             const badge=document.getElementById('prod-badge').value.trim(),image=document.getElementById('prod-image').value.trim(),image2=document.getElementById('prod-image2').value.trim(),description=document.getElementById('prod-desc').value.trim(),theme=document.getElementById('prod-theme-target').value||'both';
             const suffix=document.getElementById('prod-sku-suffix').value.trim();
             if(!suffix||! /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(suffix.toUpperCase())){showToast('اكتب رقم أو أحرف الكرتونة بالإنجليزية، بدون رموز خاصة.','error');return;}
@@ -2539,9 +2542,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
             if(existingProduct){
                 const idx=appState.products.findIndex(p=>p.id===editId);
-                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications};showToast('تم تحديث بيانات المنتج بنجاح!');}
+                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications,visibleSpecifications,flashDeal};showToast('تم تحديث بيانات المنتج بنجاح!');}
             }else{
-                appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme});
+                appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme,visibleSpecifications,flashDeal});
                 showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
             }
             resetProductForm();saveState();renderAdminAll();
