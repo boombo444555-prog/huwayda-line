@@ -3039,6 +3039,24 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
     <script src="flash-deals.js"></script>
     <script src="vip-exchange-admin.js"></script>
     <script>
+        // Delegate admin tab clicks from the panel root so tab switching remains reliable
+        // even if inline handlers are unavailable or a feature script wraps the handler.
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('#admin-navigation-tabs .admin-tab-btn');
+            if (!button) return;
+            const tabName = button.id.replace('admin-tab-btn-', '');
+            if (!tabName || typeof window.switchAdminTab !== 'function') return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            try {
+                window.switchAdminTab(tabName);
+            } catch (error) {
+                console.error('[Admin tabs] Failed to switch tab:', tabName, error);
+                if (typeof window.showToast === 'function') window.showToast('تعذر فتح القسم. أعد المحاولة.', 'error');
+            }
+        }, true);
+    </script>
+    <script>
         window.addEventListener('DOMContentLoaded', () => {
             if (typeof window.initializeStorefront === 'function') window.initializeStorefront();
         });
