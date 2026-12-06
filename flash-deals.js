@@ -19,14 +19,15 @@
     });
     const form=$('admin-product-form');
     if(form && !$('prod-deal-enabled')) {
-      const panel=document.createElement('div');
-      panel.className='md:col-span-3 rounded-xl border border-amber-500/40 bg-gradient-to-l from-red-950/60 to-dark-900 p-4 space-y-3';
+      const panel=document.createElement('details');
+      panel.className='md:col-span-3 rounded-xl border border-amber-500/40 bg-gradient-to-l from-red-950/60 to-dark-900 p-4';
       panel.id='flash-deal-admin-panel';
-      panel.innerHTML='<label class="flex items-center gap-2 text-sm font-black text-amber-300"><input id="prod-deal-enabled" type="checkbox" class="accent-orange-500"> 🔥 تفعيل صفقة سريعة FLASH DEAL لهذا المنتج</label>'+
+      panel.innerHTML='<summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-black text-amber-300"><span>🔥 الصفقة السريعة — اضغط لفتح الإعدادات</span><span class="text-xs text-amber-100/70">فتح / إغلاق</span></summary>'+
+      '<div class="space-y-3 mt-4"><label class="flex items-center gap-2 text-sm font-black text-amber-300"><input id="prod-deal-enabled" type="checkbox" class="accent-orange-500"> تفعيل الصفقة لهذا المنتج</label>'+
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">نوع الصفقة<select id="prod-deal-mode" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="quantity">حسب الكمية</option><option value="time">حسب الوقت</option></select></label><label class="text-xs text-gray-300">سعر العرض (₪)<input id="prod-deal-price" type="number" min="0.01" step="0.01" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
       '<div id="prod-deal-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">عدد القطع المشمولة<input id="prod-deal-quantity" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">القطع المتبقية<input id="prod-deal-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
       '<div id="prod-deal-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">بداية العرض<input id="prod-deal-start" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">نهاية العرض<input id="prod-deal-end" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
-      '<p class="text-[10px] text-amber-100/70">الصفقة تظهر أسفل الريلز. ينقص عداد الكمية بعد الطلب الناجح فقط، وتنتهي تلقائياً عند نفادها أو انتهاء الوقت.</p>';
+      '<p class="text-[10px] text-amber-100/70">الصفقة تظهر في الصفحة الرئيسية. ينقص عداد الكمية بعد الطلب الناجح فقط، وتنتهي تلقائياً عند نفادها أو انتهاء الوقت.</p></div>';
       const desc=$('prod-desc')?.closest('div');
       if(desc) form.insertBefore(panel,desc); else form.appendChild(panel);
       $('prod-deal-mode').addEventListener('change',toggleMode);
@@ -62,14 +63,14 @@
   }
   function ensureDealSection() {
     if($('flash-deals-section'))return;
-    const reels=$('reels-section');if(!reels)return;
+    const products=$('products-grid'),anchor=products?.closest('section')||$('reels-section');if(!anchor)return;
     const section=document.createElement('section');
     section.id='flash-deals-section';
     section.className='hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10';
     section.innerHTML='<div class="relative overflow-hidden rounded-3xl border border-amber-500/50 p-5 sm:p-7 bg-gradient-to-br from-[#310707] via-[#651010] to-[#16090a] shadow-[0_12px_45px_rgba(255,42,42,.18)]">'+
       '<div class="flex flex-wrap items-center justify-between gap-3 mb-6"><div><span class="text-amber-300 text-xs font-black tracking-[.2em]" dir="ltr">⚡ FLASH DEAL</span><h2 class="text-2xl sm:text-3xl font-black mt-1">🔥 صفقة سريعة</h2><p class="text-xs text-red-100/70 mt-1">عروض محدودة — الحق قبل انتهاء العرض</p></div><span class="border border-amber-300/50 bg-black/25 text-amber-200 rounded-full px-3 py-1.5 text-xs font-black">🔥 عرض محدود</span></div>'+
       '<div id="flash-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div></div>';
-    reels.insertAdjacentElement('afterend',section);
+    anchor.insertAdjacentElement('afterend',section);
   }
   function renderDeals() {
     ensureDealSection();
@@ -129,13 +130,13 @@
     oldEdit(id);const p=appState.products.find(x=>x.id===id);if(!p)return;
     const keys=Array.isArray(p.visibleSpecifications)?p.visibleSpecifications:Object.keys(p.specifications||{}).filter(k=>p.specifications[k]!==''&&p.specifications[k]!=null);
     document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=keys.includes(x.value));
-    const d=p.flashDeal||{};$('prod-deal-enabled').checked=d.enabled===true;$('prod-deal-mode').value=d.mode||'quantity';$('prod-deal-price').value=d.price||'';
+    const d=p.flashDeal||{};const dealPanel=$('flash-deal-admin-panel');if(dealPanel)dealPanel.open=d.enabled===true;$('prod-deal-enabled').checked=d.enabled===true;$('prod-deal-mode').value=d.mode||'quantity';$('prod-deal-price').value=d.price||'';
     $('prod-deal-quantity').value=d.totalQuantity||'';$('prod-deal-remaining').value=d.remainingQuantity??d.totalQuantity??'';
     $('prod-deal-start').value=d.startsAt?new Date(d.startsAt).toISOString().slice(0,16):'';
     $('prod-deal-end').value=d.endsAt?new Date(d.endsAt).toISOString().slice(0,16):'';toggleMode();
   };
   const oldReset=window.resetProductForm;
-  if(typeof oldReset==='function') window.resetProductForm=function(){oldReset();document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=false);if($('prod-deal-enabled'))$('prod-deal-enabled').checked=false;if($('prod-deal-price'))$('prod-deal-price').value='';if($('prod-deal-quantity'))$('prod-deal-quantity').value='';if($('prod-deal-remaining'))$('prod-deal-remaining').value='';if($('prod-deal-start'))$('prod-deal-start').value='';if($('prod-deal-end'))$('prod-deal-end').value='';toggleMode();};
+  if(typeof oldReset==='function') window.resetProductForm=function(){oldReset();document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=false);if($('prod-deal-enabled'))$('prod-deal-enabled').checked=false;if($('flash-deal-admin-panel'))$('flash-deal-admin-panel').open=false;if($('prod-deal-price'))$('prod-deal-price').value='';if($('prod-deal-quantity'))$('prod-deal-quantity').value='';if($('prod-deal-remaining'))$('prod-deal-remaining').value='';if($('prod-deal-start'))$('prod-deal-start').value='';if($('prod-deal-end'))$('prod-deal-end').value='';toggleMode();};
   const oldAdd=window.addToCart;
   if(typeof oldAdd==='function') window.addToCart=function(id){
     const p=appState.products.find(x=>x.id===id);
@@ -159,6 +160,12 @@
   };
   const oldRender=window.renderAll;
   if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
+  const oldSave=window.saveProduct;
+  if(typeof oldSave==='function')window.saveProduct=async function(e){
+    const result=await oldSave.call(this,e);
+    if(typeof window.renderAll==='function')window.renderAll();else renderDeals();
+    return result;
+  };
   addAdminControls();
   renderDeals();
   setInterval(updateCountdowns,1000);
