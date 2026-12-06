@@ -152,7 +152,8 @@
       return rpc(name,args);
     };
     try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}
-    const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();\n    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
+    const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();
+    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
   };
   const oldRender=window.renderAll;
   if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
