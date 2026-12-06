@@ -29,7 +29,7 @@ function ensureAdmin(){
  syncExchangeSettings();ensureVipAdmin();
 }
 function syncExchangeSettings(){const c=wc();if($('exchange-enabled'))$('exchange-enabled').checked=c.exchangeEnabled!==false;if($('exchange-same-model'))$('exchange-same-model').checked=c.exchangeSameModel!==false;if($('exchange-other-product'))$('exchange-other-product').checked=c.exchangeOtherProduct!==false;if($('exchange-order-number'))$('exchange-order-number').checked=c.exchangeOrderNumber!==false;}
-function saveExchangeSettings(){const c=wc();c.exchangeEnabled=$('exchange-enabled').checked;c.exchangeSameModel=$('exchange-same-model').checked;c.exchangeOtherProduct=$('exchange-other-product').checked;c.exchangeOrderNumber=$('exchange-order-number').checked;saveState();renderCheckoutOptions();showToast('تم حفظ إعدادات التبديل.');}
+function saveExchangeSettings(){const c=wc(),same=$('exchange-same-model').checked,other=$('exchange-other-product').checked;if($('exchange-enabled').checked&&!same&&!other)return showToast('فعّل نوع تبديل واحداً على الأقل أو أوقف خيار التبديل بالكامل.','error');c.exchangeEnabled=$('exchange-enabled').checked;c.exchangeSameModel=same;c.exchangeOtherProduct=other;c.exchangeOrderNumber=$('exchange-order-number').checked;saveState();renderCheckoutOptions();showToast('تم حفظ إعدادات التبديل.');}
 
 function ensureVipAdmin(){
  const wa=$('admin-tab-whatsapp');if(!wa||$('vip-admin-panel'))return;
@@ -86,6 +86,7 @@ function fillSizes(which){
 }
 function renderMode(){
  const mode=$('exchange-mode')?.value||'same',c=wc();
+ if(c.exchangeSameModel===false&&c.exchangeOtherProduct===false){$('exchange-new-product-wrap')?.classList.add('hidden');return;}
  $('exchange-new-product-wrap')?.classList.toggle('hidden',mode!=='other');
  if(mode==='same'&&c.exchangeSameModel===false){$('exchange-mode').value='other';return renderMode();}
  if(mode==='other'&&c.exchangeOtherProduct===false){$('exchange-mode').value='same';return renderMode();}
