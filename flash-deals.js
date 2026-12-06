@@ -110,7 +110,7 @@
   if(typeof oldOpenModal==='function')window.openProductModal=function(id){
     const p=appState.products.find(x=>x.id===id);
     window.__activeProductSpecKeys=Array.isArray(p?.visibleSpecifications)?p.visibleSpecifications:(p?Object.keys(p.specifications||{}).filter(k=>p.specifications[k]!==''&&p.specifications[k]!=null):[]);
-    try{return oldOpenModal(id);}finally{window.__activeProductSpecKeys=null;}
+    try{const result=oldOpenModal(id);if(isActive(p)){const price=document.querySelector('#product-modal-content .text-3xl');if(price)price.innerHTML=Number(p.flashDeal.price).toLocaleString()+' ₪ <span class="text-sm text-red-300 line-through mr-2">'+Number(p.price).toLocaleString()+' ₪</span>';}return result;}finally{window.__activeProductSpecKeys=null;}
   };
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function') window.saveProduct=async function(e) {
