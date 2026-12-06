@@ -17,43 +17,8 @@
       wrap.insertBefore(toggle,field);
       field.dataset.visibilityToggle='1';
     });
-    const form=$('admin-product-form');
-    if(form && !$('prod-deal-enabled')) {
-      const panel=document.createElement('details');
-      panel.className='md:col-span-3 rounded-xl border border-amber-500/40 bg-gradient-to-l from-red-950/60 to-dark-900 p-4';
-      panel.id='flash-deal-admin-panel';
-      panel.innerHTML='<summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-black text-amber-300"><span>🔥 الصفقة السريعة — اضغط لفتح الإعدادات</span><span class="text-xs text-amber-100/70">فتح / إغلاق</span></summary>'+
-      '<div class="space-y-3 mt-4"><label class="flex items-center gap-2 text-sm font-black text-amber-300"><input id="prod-deal-enabled" type="checkbox" class="accent-orange-500"> تفعيل الصفقة لهذا المنتج</label>'+
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">نوع الصفقة<select id="prod-deal-mode" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="quantity">حسب الكمية</option><option value="time">حسب الوقت</option></select></label><label class="text-xs text-gray-300">سعر العرض (₪)<input id="prod-deal-price" type="number" min="0.01" step="0.01" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
-      '<div id="prod-deal-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">عدد القطع المشمولة<input id="prod-deal-quantity" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">القطع المتبقية<input id="prod-deal-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
-      '<div id="prod-deal-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">بداية العرض<input id="prod-deal-start" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label><label class="text-xs text-gray-300">نهاية العرض<input id="prod-deal-end" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label></div>'+
-      '<p class="text-[10px] text-amber-100/70">الصفقة تظهر في الصفحة الرئيسية. ينقص عداد الكمية بعد الطلب الناجح فقط، وتنتهي تلقائياً عند نفادها أو انتهاء الوقت.</p></div>';
-      const desc=$('prod-desc')?.closest('div');
-      if(desc) form.insertBefore(panel,desc); else form.appendChild(panel);
-      $('prod-deal-mode').addEventListener('change',toggleMode);
-    }
-    toggleMode();
   }
-  function toggleMode() {
-    if(!$('prod-deal-mode')) return;
-    const time=$('prod-deal-mode').value==='time';
-    $('prod-deal-quantity-fields').classList.toggle('hidden',time);
-    $('prod-deal-time-fields').classList.toggle('hidden',!time);
-  }
-  function dealFromForm(originalPrice) {
-    if(!$('prod-deal-enabled')?.checked) return null;
-    const price=Number($('prod-deal-price').value);
-    if(!Number.isFinite(price)||price<=0||price>=Number(originalPrice)) throw new Error('سعر الصفقة يجب أن يكون أقل من السعر الأصلي وأكبر من صفر.');
-    if($('prod-deal-mode').value==='quantity') {
-      const total=Math.floor(Number($('prod-deal-quantity').value)),remaining=Math.floor(Number($('prod-deal-remaining').value));
-      if(total<1||remaining<0||remaining>total) throw new Error('تحقق من عدد القطع والكمية المتبقية في الصفقة.');
-      return {enabled:true,mode:'quantity',price,totalQuantity:total,remainingQuantity:remaining};
-    }
-    const start=$('prod-deal-start').value,end=$('prod-deal-end').value;
-    if(!start||!end||new Date(end)<=new Date(start)) throw new Error('حدد بداية ونهاية صحيحتين للصفقة.');
-    return {enabled:true,mode:'time',price,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString()};
-  }
-  window.readFlashDealForm = dealFromForm;
+  window.readFlashDealForm = function(){const id=$('edit-product-id')?.value;const p=(appState.products||[]).find(x=>String(x.id)===String(id));return p?.flashDeal||null;};
   window.readVisibleProductSpecifications = () => Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
   function isActive(p,now=Date.now()) {
     const d=p?.flashDeal;if(!d?.enabled)return false;
@@ -134,13 +99,9 @@
     oldEdit(id);const p=appState.products.find(x=>x.id===id);if(!p)return;
     const keys=Array.isArray(p.visibleSpecifications)?p.visibleSpecifications:Object.keys(p.specifications||{}).filter(k=>p.specifications[k]!==''&&p.specifications[k]!=null);
     document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=keys.includes(x.value));
-    const d=p.flashDeal||{};const dealPanel=$('flash-deal-admin-panel');if(dealPanel)dealPanel.open=d.enabled===true;$('prod-deal-enabled').checked=d.enabled===true;$('prod-deal-mode').value=d.mode||'quantity';$('prod-deal-price').value=d.price||'';
-    $('prod-deal-quantity').value=d.totalQuantity||'';$('prod-deal-remaining').value=d.remainingQuantity??d.totalQuantity??'';
-    $('prod-deal-start').value=d.startsAt?new Date(d.startsAt).toISOString().slice(0,16):'';
-    $('prod-deal-end').value=d.endsAt?new Date(d.endsAt).toISOString().slice(0,16):'';toggleMode();
   };
   const oldReset=window.resetProductForm;
-  if(typeof oldReset==='function') window.resetProductForm=function(){oldReset();document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=false);if($('prod-deal-enabled'))$('prod-deal-enabled').checked=false;if($('flash-deal-admin-panel'))$('flash-deal-admin-panel').open=false;if($('prod-deal-price'))$('prod-deal-price').value='';if($('prod-deal-quantity'))$('prod-deal-quantity').value='';if($('prod-deal-remaining'))$('prod-deal-remaining').value='';if($('prod-deal-start'))$('prod-deal-start').value='';if($('prod-deal-end'))$('prod-deal-end').value='';toggleMode();};
+  if(typeof oldReset==='function') window.resetProductForm=function(){oldReset();document.querySelectorAll('.prod-spec-visible').forEach(x=>x.checked=false);};
   const oldAdd=window.addToCart;
   if(typeof oldAdd==='function') window.addToCart=function(id){
     const p=appState.products.find(x=>x.id===id);
