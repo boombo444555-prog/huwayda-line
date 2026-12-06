@@ -32,7 +32,7 @@
     const gs = groups(), sizes = adminSizes();
     const rows = draft.map((x,i) =>
       '<div class="flex items-center gap-3 bg-dark-900 border border-dark-600 rounded-xl p-2">' +
-      '<img src="'+esc(x.url)+'" class="w-16 h-16 rounded-lg object-cover shrink-0" alt="">' +
+      '<img loading="lazy" decoding="async" src="'+esc(x.url)+'" class="w-16 h-16 rounded-lg object-cover shrink-0" alt="">' +
       '<div class="flex-1 min-w-0"><input data-color-name="'+i+'" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-xs text-white" value="'+esc(x.color)+'" placeholder="اسم اللون (مثلاً أسود)">' +
       '<label class="text-[11px] text-gray-400 flex items-center gap-2 mt-2"><input type="radio" name="cover-'+i+'" data-cover="'+i+'" '+(x.cover?'checked':'')+'> الصورة المصغّرة لهذا اللون</label></div>' +
       '<button type="button" data-remove="'+i+'" class="text-red-400 px-2">حذف</button></div>'
@@ -248,9 +248,28 @@
   function quantityFor(v,size){if(!v)return Infinity;return v.stockMode==='perSize'?Math.max(0,Number(v.stockBySize&&v.stockBySize[size]||0)):Math.max(0,Number(v.commonQuantity||0))}
   function currentVariant(p){const c=activeColors[p.id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'';return (p.colorVariants||[]).find(v=>v.color===c)||null}
   function paintVariant(id,v){
-    const main=$('modal-main-img'),gallery=$('product-color-gallery');
-    if(main)main.src=v.thumbnail||(v.images||[])[0]||'';
-    if(gallery){gallery.innerHTML=(v.images||[]).map((url,i)=>'<img data-img="'+esc(url)+'" src="'+esc(url)+'" class="w-20 h-20 rounded-xl object-cover border '+(i===0?'border-fire-red':'border-dark-600')+' cursor-pointer" alt="">').join('');gallery.querySelectorAll('[data-img]').forEach(el=>el.addEventListener('click',()=>{if(main)main.src=el.dataset.img}))}
+    const main=$('modal-main-img'),gallery=$('product-color-gallery'),images=v.images||[];
+    if(main){main.src=v.thumbnail||images[0]||'';main.loading='eager';main.decoding='async'}
+    if(gallery){
+      gallery.innerHTML='';gallery.dataset.rendered='0';
+      const batchSize=12;
+      const appendBatch=()=>{
+        const start=Number(gallery.dataset.rendered||0),end=Math.min(images.length,start+batchSize);
+        const fragment=document.createDocumentFragment();
+        for(let i=start;i<end;i++){
+          const img=document.createElement('img');
+          img.dataset.img=images[i];img.src=images[i];img.loading='lazy';img.decoding='async';
+          img.className='w-20 h-20 rounded-xl object-cover border '+(images[i]===(v.thumbnail||images[0])?'border-fire-red':'border-dark-600')+' cursor-pointer shrink-0';
+          img.alt='صورة المنتج '+(i+1);
+          img.addEventListener('click',()=>{if(main){main.src=images[i];main.decoding='async'}gallery.querySelectorAll('[data-img]').forEach(x=>{x.classList.toggle('border-fire-red',x===img);x.classList.toggle('border-dark-600',x!==img)})});
+          fragment.appendChild(img);
+        }
+        gallery.dataset.rendered=String(end);gallery.appendChild(fragment);
+        const more=gallery.querySelector('[data-gallery-more]');if(more)more.remove();
+        if(end<images.length){const button=document.createElement('button');button.type='button';button.dataset.galleryMore='1';button.className='shrink-0 px-3 h-20 rounded-xl border border-dark-600 text-xs font-bold text-gray-300';button.textContent='عرض المزيد ('+(images.length-end)+')';button.addEventListener('click',appendBatch);gallery.appendChild(button)}
+      };
+      appendBatch();
+    }
     const picker=$('product-color-picker');if(picker)picker.querySelectorAll('[data-color]').forEach(btn=>{const yes=btn.dataset.color===v.color;btn.querySelector('img').classList.toggle('border-fire-red',yes);btn.querySelector('img').classList.toggle('border-dark-600',!yes)});
   }
   function renderShoeSizes(p){
