@@ -1,0 +1,145 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const products=()=>Array.isArray(appState?.products)?appState.products:[];
+const wc=()=>appState.whatsapp||(appState.whatsapp={});
+const enabled=()=>wc().exchangeEnabled!==false;
+const price=p=>Number(p?.price)||0;
+const label=p=>(p.sku||'')+' — '+(p.title||'');
+const opts=(chosen='')=>products().map(p=>'<option value="'+esc(p.id)+'" '+(String(p.id)===String(chosen)?'selected':'')+'>'+esc(label(p))+'</option>').join('');
+const sizes=(p,chosen='')=>(p?.sizes||[]).map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(chosen)?'selected':'')+'>'+esc(x)+'</option>').join('');
+
+function ensureAdmin(){
+ const host=$('admin-tab-products');
+ if(host&&!$('deal-product-chooser')){
+  const panel=document.createElement('section');panel.id='deal-product-chooser';panel.className='bg-dark-800 border border-amber-500/30 rounded-2xl p-5 space-y-3';
+  panel.innerHTML='<div class="flex items-center gap-2"><span class="text-2xl">🔥</span><div><h3 class="font-black">إدارة الصفقات السريعة</h3><p class="text-xs text-gray-400">اختر منتجاً موجوداً لتفعيل الصفقة أو تعديلها، أو أضف منتجاً جديداً وفعّل الصفقة من نموذج الإضافة</p></div></div><div class="flex flex-col sm:flex-row gap-2"><select id="deal-existing-product" class="min-w-0 flex-1 bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><option value="">اختر منتجاً من المتجر</option>'+opts()+'</select><button type="button" id="deal-edit-existing" class="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-2.5 rounded-xl text-sm font-black">إدارة صفقة المنتج</button><button type="button" id="deal-add-new" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold">إضافة منتج جديد</button></div>';
+  const form=host.querySelector('#admin-product-form');if(form)host.insertBefore(panel,form);
+  $('deal-edit-existing').onclick=()=>{const id=$('deal-existing-product').value;if(!id)return showToast('اختر منتجاً أولاً.','error');editProduct(id);$('flash-deal-admin-panel')?.scrollIntoView({behavior:'smooth',block:'center'});};
+  $('deal-add-new').onclick=()=>{resetProductForm();$('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});};
+ }
+ const sel=$('deal-existing-product');if(sel){const v=sel.value;sel.innerHTML='<option value="">اختر منتجاً من المتجر</option>'+opts(v);}
+ const wa=$('admin-tab-whatsapp');
+ if(wa&&!$('exchange-admin-settings')){
+  const panel=document.createElement('section');panel.id='exchange-admin-settings';panel.className='mt-5 bg-dark-900 border border-dark-600 rounded-2xl p-5 space-y-4';
+  panel.innerHTML='<h3 class="font-black text-base">إعدادات طلبات التبديل</h3><label class="flex items-center gap-2 text-sm"><input id="exchange-enabled" type="checkbox" class="accent-orange-500"> تفعيل خيار التبديل للزبائن</label><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-gray-300"><label class="flex items-center gap-2"><input id="exchange-same-model" type="checkbox" class="accent-orange-500"> تبديل مقاس من نفس الموديل</label><label class="flex items-center gap-2"><input id="exchange-other-product" type="checkbox" class="accent-orange-500"> تبديل بقطعة ثانية</label><label class="flex items-center gap-2"><input id="exchange-order-number" type="checkbox" class="accent-orange-500"> رقم الطلب السابق (اختياري)</label></div><p class="text-[11px] text-gray-500">فرق السعر يُحسب تلقائياً من أسعار المنتجات الحالية. إذا كانت قيمة البديلة أقل يُسجل المبلغ كرصيد للزبونة.</p><button type="button" id="save-exchange-settings" class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold">حفظ إعدادات التبديل</button>';
+  const form=wa.querySelector('form');if(form)form.insertAdjacentElement('afterend',panel);else wa.appendChild(panel);
+  $('save-exchange-settings').onclick=saveExchangeSettings;
+ }
+ syncExchangeSettings();ensureVipAdmin();
+}
+function syncExchangeSettings(){const c=wc();if($('exchange-enabled'))$('exchange-enabled').checked=c.exchangeEnabled!==false;if($('exchange-same-model'))$('exchange-same-model').checked=c.exchangeSameModel!==false;if($('exchange-other-product'))$('exchange-other-product').checked=c.exchangeOtherProduct!==false;if($('exchange-order-number'))$('exchange-order-number').checked=c.exchangeOrderNumber!==false;}
+function saveExchangeSettings(){const c=wc();c.exchangeEnabled=$('exchange-enabled').checked;c.exchangeSameModel=$('exchange-same-model').checked;c.exchangeOtherProduct=$('exchange-other-product').checked;c.exchangeOrderNumber=$('exchange-order-number').checked;saveState();renderCheckoutOptions();showToast('تم حفظ إعدادات التبديل.');}
+
+function ensureVipAdmin(){
+ const wa=$('admin-tab-whatsapp');if(!wa||$('vip-admin-panel'))return;
+ const panel=document.createElement('section');panel.id='vip-admin-panel';panel.className='mt-5 bg-dark-900 border border-amber-400/30 rounded-2xl p-5 space-y-4';
+ panel.innerHTML='<div class="flex items-center gap-2"><span class="text-2xl">👑</span><div><h3 class="font-black">زباين VIP</h3><p class="text-xs text-gray-400">أنشئ رمزاً مختصراً لكل زبون. الرمز يعبّئ بياناته تلقائياً عند الطلب.</p></div></div><form id="vip-customer-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="hidden" id="vip-edit-id"><input id="vip-code" required maxlength="24" placeholder="رمز VIP (أحرف أو أرقام)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-name" required placeholder="اسم الزبون" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><input id="vip-phone" required placeholder="رقم الهاتف" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-phone2" placeholder="رقم إضافي (اختياري)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-address" required placeholder="العنوان" class="sm:col-span-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><div class="sm:col-span-2 flex gap-2"><button class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold" type="submit">حفظ زبون VIP</button><button type="button" id="vip-reset" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">تفريغ</button></div></form><div id="vip-admin-list" class="space-y-2"><p class="text-xs text-gray-500">القائمة تتطلب تسجيل الدخول بحساب الإدارة.</p></div>';
+ wa.appendChild(panel);$('vip-customer-form').addEventListener('submit',saveVip);$('vip-reset').onclick=resetVip;
+}
+function resetVip(){$('vip-customer-form')?.reset();if($('vip-edit-id'))$('vip-edit-id').value='';}
+async function renderVip(){
+ if(!$('vip-admin-list')||!supabaseClient)return;
+ const {data:s}=await supabaseClient.auth.getSession();
+ if(!s?.session?.user){$('vip-admin-list').innerHTML='<p class="text-xs text-amber-300">سجّل الدخول بحساب الإدارة من تبويب الطلبات أو رفع الملفات لإدارة قائمة VIP.</p>';return;}
+ const {data,error}=await supabaseClient.from('vip_customers').select('id,code,customer_name,phone,alternate_phone,address,active').order('created_at',{ascending:false});
+ if(error){$('vip-admin-list').innerHTML='<p class="text-xs text-red-400">تعذر تحميل VIP: '+esc(error.message)+'</p>';return;}
+ $('vip-admin-list').innerHTML=data?.length?data.map(v=>'<div class="flex flex-wrap items-center justify-between gap-3 bg-dark-800 border border-dark-700 rounded-xl p-3"><div class="min-w-0"><b class="text-amber-300" dir="ltr">👑 '+esc(v.code)+'</b><p class="text-sm font-bold">'+esc(v.customer_name)+'</p><p class="text-xs text-gray-400" dir="ltr">'+esc(v.phone)+' · '+esc(v.address)+'</p><span class="text-[10px] '+(v.active?'text-emerald-400':'text-gray-500')+'">'+(v.active?'فعال':'موقوف')+'</span></div><div class="flex gap-2"><button type="button" data-vip-edit="'+esc(v.id)+'" class="bg-dark-700 px-3 py-2 rounded-lg text-xs">تعديل</button><button type="button" data-vip-toggle="'+esc(v.id)+'" data-active="'+v.active+'" class="bg-dark-700 px-3 py-2 rounded-lg text-xs">'+(v.active?'إيقاف':'تفعيل')+'</button><button type="button" data-vip-delete="'+esc(v.id)+'" class="bg-red-900/70 px-3 py-2 rounded-lg text-xs">حذف</button></div></div>').join(''):'<p class="text-xs text-gray-500">ما في زباين VIP مضافين بعد.</p>';
+ $('vip-admin-list').querySelectorAll('[data-vip-edit]').forEach(b=>b.onclick=()=>{const v=data.find(x=>x.id===b.dataset.vipEdit);if(!v)return;$('vip-edit-id').value=v.id;$('vip-code').value=v.code;$('vip-name').value=v.customer_name;$('vip-phone').value=v.phone;$('vip-phone2').value=v.alternate_phone||'';$('vip-address').value=v.address;$('vip-customer-form').scrollIntoView({behavior:'smooth',block:'center'});});
+ $('vip-admin-list').querySelectorAll('[data-vip-toggle]').forEach(b=>b.onclick=async()=>{const {error}=await supabaseClient.from('vip_customers').update({active:b.dataset.active!=='true',updated_at:new Date().toISOString()}).eq('id',b.dataset.vipToggle);if(error)return showToast(error.message,'error');renderVip();});
+ $('vip-admin-list').querySelectorAll('[data-vip-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('متأكد من حذف زبون VIP؟'))return;const {error}=await supabaseClient.from('vip_customers').delete().eq('id',b.dataset.vipDelete);if(error)return showToast(error.message,'error');renderVip();});
+}
+async function saveVip(e){
+ e.preventDefault();const {data:s}=await supabaseClient.auth.getSession();if(!s?.session?.user)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
+ const id=$('vip-edit-id').value,record={code:$('vip-code').value.trim().toUpperCase(),customer_name:$('vip-name').value.trim(),phone:$('vip-phone').value.trim(),alternate_phone:$('vip-phone2').value.trim(),address:$('vip-address').value.trim(),updated_at:new Date().toISOString()};
+ if(!/^[A-Z0-9_-]{4,24}$/.test(record.code))return showToast('رمز VIP يجب أن يكون من 4 إلى 24 حرفاً أو رقماً إنجليزياً.','error');
+ if(!record.customer_name||!record.phone||!record.address)return showToast('أكمل بيانات زبون VIP.','error');
+ const q=id?supabaseClient.from('vip_customers').update(record).eq('id',id):supabaseClient.from('vip_customers').insert(record);
+ const {error}=await q;if(error)return showToast('تعذر حفظ VIP: '+error.message,'error');resetVip();await renderVip();showToast('تم حفظ بيانات زبون VIP.');
+}
+
+function ensureCheckout(){
+ const footer=$('cart-footer');if(!footer)return;
+ const grid=footer.querySelector('input[name="order-kind"]')?.parentElement;
+ if(grid&&!$('exchange-checkout-panel')){
+  const p=document.createElement('div');p.id='exchange-checkout-panel';p.className='hidden mt-3 bg-dark-800 border border-amber-500/30 rounded-xl p-3 space-y-3';
+  p.innerHTML='<div class="font-black text-amber-300 text-sm">🔄 تفاصيل التبديل</div><label class="block text-xs text-gray-300">القطعة الموجودة عندك<select id="exchange-old-product" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="">اختر القطعة القديمة</option>'+opts()+'</select></label><div class="grid grid-cols-2 gap-2"><label class="text-xs text-gray-300">مقاس القطعة القديمة<select id="exchange-old-size" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white"></select></label><label class="text-xs text-gray-300">نوع التبديل<select id="exchange-mode" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="same">نفس الموديل — مقاس أكبر/أصغر</option><option value="other">قطعة ثانية</option></select></label></div><div id="exchange-new-product-wrap" class="hidden"><label class="block text-xs text-gray-300">القطعة البديلة<select id="exchange-new-product" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="">اختر القطعة البديلة</option>'+opts()+'</select></label></div><label class="block text-xs text-gray-300">المقاس المطلوب للبديلة<select id="exchange-new-size" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white"></select></label><div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-dark-900 rounded-lg p-2">قيمة القديمة: <b id="exchange-old-price">—</b></div><div class="bg-dark-900 rounded-lg p-2">قيمة البديلة: <b id="exchange-new-price">—</b></div></div><div id="exchange-difference" class="rounded-lg bg-black/30 border border-amber-500/30 p-3 text-sm font-black text-amber-200">فرق المبلغ: —</div><label id="exchange-order-number-wrap" class="hidden block text-xs text-gray-300">رقم الطلب السابق (اختياري)<input id="exchange-order-number" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-lg p-2 text-sm text-white" placeholder="HL-000123" dir="ltr"></label><p class="text-[10px] text-gray-500">يُحسب الفرق تلقائياً حسب أسعار المنتجات الحالية. إذا كانت البديلة أرخص يظهر المبلغ كرصيد للزبونة.</p>';
+  grid.insertAdjacentElement('afterend',p);
+  $('exchange-old-product').onchange=()=>{fillSizes('old');fillSizes('new');summary();};
+  $('exchange-new-product').onchange=()=>{fillSizes('new');summary();};
+  $('exchange-mode').onchange=renderMode;
+  $('exchange-old-size').onchange=summary;$('exchange-new-size').onchange=summary;
+  document.querySelectorAll('input[name="order-kind"]').forEach(x=>x.addEventListener('change',renderOptions));
+ }
+ if(!$('vip-checkout-panel')){
+  const p=document.createElement('div');p.id='vip-checkout-panel';p.className='bg-dark-800 border border-amber-400/30 rounded-xl p-3 space-y-2';
+  p.innerHTML='<div class="flex items-center gap-2 text-sm font-black text-amber-300"><span class="text-xl">👑</span><span>زبون VIP</span></div><div class="flex gap-2"><input id="vip-checkout-code" maxlength="24" placeholder="أدخل رمز VIP الخاص بك" class="min-w-0 flex-1 bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr"><button type="button" id="vip-lookup-button" class="bg-amber-500 text-dark-950 px-3 rounded-lg text-xs font-black">تفعيل</button></div><p id="vip-lookup-status" class="text-[10px] text-gray-500">أدخل الرمز الذي زودك به المتجر لتعبئة بياناتك تلقائياً.</p>';
+  const submit=footer.querySelector('button[onclick="checkoutWhatsApp()"]');if(submit)footer.insertBefore(p,submit);
+  $('vip-lookup-button').onclick=lookupVip;
+  $('vip-checkout-code').oninput=()=>{if(window.currentVipCode!==$('vip-checkout-code').value.trim()){window.currentVipCode='';window.currentVipData=null;}};
+ }
+ renderOptions();
+}
+function fillSizes(which){
+ const id=which==='old'?'exchange-old-product':'exchange-new-product',el=$(which==='old'?'exchange-old-size':'exchange-new-size');
+ const p=products().find(x=>String(x.id)===String($(id)?.value)),prev=el.value;el.innerHTML=sizes(p,prev);if(!el.value&&p?.sizes?.length)el.value=p.sizes[0];
+}
+function renderMode(){
+ const mode=$('exchange-mode')?.value||'same',c=wc();
+ $('exchange-new-product-wrap')?.classList.toggle('hidden',mode!=='other');
+ if(mode==='same'&&c.exchangeSameModel===false){$('exchange-mode').value='other';return renderMode();}
+ if(mode==='other'&&c.exchangeOtherProduct===false){$('exchange-mode').value='same';return renderMode();}
+ fillSizes('new');summary();
+}
+function renderOptions(){
+ ensureCheckout();
+ const on=enabled(),radio=document.querySelector('input[name="order-kind"][value="تبديل"]');
+ if(radio){radio.closest('label').classList.toggle('hidden',!on);if(!on&&radio.checked)document.querySelector('input[name="order-kind"][value="شراء"]').checked=true;}
+ const show=on&&document.querySelector('input[name="order-kind"]:checked')?.value==='تبديل';
+ $('exchange-checkout-panel')?.classList.toggle('hidden',!show);
+ if($('exchange-order-number-wrap'))$('exchange-order-number-wrap').classList.toggle('hidden',wc().exchangeOrderNumber===false);
+ const mode=$('exchange-mode');if(mode){mode.querySelector('option[value="same"]').hidden=wc().exchangeSameModel===false;mode.querySelector('option[value="other"]').hidden=wc().exchangeOtherProduct===false;renderMode();}
+}
+function summary(){
+ const old=products().find(p=>String(p.id)===$('exchange-old-product')?.value),mode=$('exchange-mode')?.value||'same',target=mode==='same'?old:products().find(p=>String(p.id)===$('exchange-new-product')?.value);
+ if(!old||!target||!$('exchange-old-size')?.value||!$('exchange-new-size')?.value){$('exchange-old-price').textContent='—';$('exchange-new-price').textContent='—';$('exchange-difference').textContent='اختر القطعة القديمة والبديلة والمقاسات لحساب الفرق.';return;}
+ const a=price(old),b=price(target),d=Number((b-a).toFixed(2));$('exchange-old-price').textContent=a+' ₪';$('exchange-new-price').textContent=b+' ₪';
+ $('exchange-difference').textContent=d>0?'عليك دفع فرق '+d+' ₪':d<0?'إلك رصيد '+Math.abs(d)+' ₪':'ما في فرق بالسعر';
+}
+function exchangeDetails(){
+ const old=products().find(p=>String(p.id)===$('exchange-old-product')?.value),mode=$('exchange-mode')?.value||'same',target=mode==='same'?old:products().find(p=>String(p.id)===$('exchange-new-product')?.value);
+ const oldSize=$('exchange-old-size')?.value,newSize=$('exchange-new-size')?.value;
+ if(!old||!target||!oldSize||!newSize)throw new Error('حدد القطعة القديمة والبديلة والمقاسين لإتمام التبديل.');
+ return {oldProductId:String(old.id),oldProductSku:old.sku,oldProductTitle:old.title,oldSize,oldProductPrice:price(old),newProductId:String(target.id),newProductSku:target.sku,newProductTitle:target.title,newSize,exchangeMode:mode,previousOrderNumber:wc().exchangeOrderNumber?$('exchange-order-number')?.value.trim()||'':''};
+}
+async function lookupVip(){
+ const code=$('vip-checkout-code').value.trim();if(!code)return showToast('أدخل رمز VIP أولاً.','error');if(!supabaseClient)return showToast('تعذر الاتصال بقاعدة البيانات.','error');
+ $('vip-lookup-button').disabled=true;$('vip-lookup-status').textContent='جاري التحقق من الرمز...';
+ try{const {data,error}=await supabaseClient.rpc('lookup_vip_customer',{p_code:code});if(error)throw error;const v=Array.isArray(data)?data[0]:data;
+  if(!v){window.currentVipCode='';window.currentVipData=null;$('vip-lookup-status').textContent='الرمز غير صحيح أو غير فعال.';return showToast('رمز VIP غير صحيح أو غير فعال.','error');}
+  window.currentVipCode=code.toUpperCase();window.currentVipData=v;$('cust-name').value=v.customer_name||'';$('cust-phone').value=v.phone||'';$('cust-phone2').value=v.alternate_phone||'';$('cust-city').value=v.address||'';$('vip-lookup-status').textContent='👑 تم التعرف عليك كزبون VIP وتعبئة بياناتك.';showToast('أهلاً بزبون VIP 👑');
+ }catch(e){$('vip-lookup-status').textContent='تعذر التحقق من الرمز.';showToast('تعذر التحقق من VIP: '+(e.message||''),'error');}finally{$('vip-lookup-button').disabled=false;}
+}
+
+const oldAdmin=window.renderAdminAll;if(oldAdmin)window.renderAdminAll=function(){oldAdmin();ensureAdmin();renderVip();};
+const oldWa=window.renderAdminWhatsAppSettings;if(oldWa)window.renderAdminWhatsAppSettings=function(){oldWa();ensureAdmin();};
+const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){oldSwitch(tab);if(tab==='whatsapp'){ensureAdmin();renderVip();}};
+const oldTable=window.renderAdminProductsTable;if(oldTable)window.renderAdminProductsTable=function(){oldTable();const tbody=$('admin-products-table');if(!tbody)return;tbody.querySelectorAll('tr').forEach((row,i)=>{const p=products()[i];if(!p)return;const first=row.querySelector('td:first-child');if(first){first.classList.add('cursor-pointer');first.title='عرض صفحة المنتج';first.onclick=()=>openProductModal(p.id);}const actions=row.querySelector('td:last-child > div');if(actions){const b=document.createElement('button');b.type='button';b.textContent='عرض';b.className='bg-dark-700 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold';b.onclick=()=>openProductModal(p.id);actions.insertBefore(b,actions.firstChild);}});};
+const oldCart=window.renderCart;if(oldCart)window.renderCart=function(){oldCart();ensureCheckout();};
+const oldSaveWa=window.saveWhatsAppSettings;if(oldSaveWa)window.saveWhatsAppSettings=function(e){oldSaveWa(e);syncExchangeSettings();saveState();renderOptions();};
+const oldCheckout=window.checkoutWhatsApp;if(oldCheckout)window.checkoutWhatsApp=async function(){
+ const originalCart=cart,kind=document.querySelector('input[name="order-kind"]:checked')?.value||'شراء';let meta={};
+ if(window.currentVipCode)meta={isVip:true,vipCode:window.currentVipCode};
+ if(kind==='تبديل'){
+  if(!enabled())return showToast('خيار التبديل غير متاح حالياً.','error');
+  let d;try{d=exchangeDetails();}catch(e){return showToast(e.message,'error');}
+  const target=products().find(p=>String(p.id)===d.newProductId);if(!target)return showToast('المنتج البديل غير موجود.','error');
+  meta={...meta,exchangeDetails:d};
+  cart=[{productId:target.id,sku:target.sku,title:target.title,category:target.category,price:price(target),image:target.image,size:d.newSize,qty:1,dealApplied:false}];
+ }
+ window.checkoutOrderMeta=Object.keys(meta).length?meta:null;
+ try{await oldCheckout();if(cart.length!==0){cart=originalCart;saveCart();}}finally{window.checkoutOrderMeta=null;}
+};
+const oldInit=window.initializeStorefront;if(oldInit)window.initializeStorefront=async function(){await oldInit();ensureAdmin();ensureCheckout();renderVip();};
+if(document.readyState!=='loading'){ensureAdmin();ensureCheckout();}else document.addEventListener('DOMContentLoaded',()=>{ensureAdmin();ensureCheckout();});
+})();
