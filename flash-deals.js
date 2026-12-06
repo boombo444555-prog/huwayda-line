@@ -119,6 +119,7 @@
     const visible=Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
     let deal;
     try{deal=dealFromForm(price);}catch(err){showToast(err.message,'error');return;}
+    if(!$('prod-title')?.value.trim()||!$('prod-image')?.value.trim()||!document.querySelector('.prod-size-checkbox:checked'))return oldSave(e);
     await oldSave(e);
     const product=editId?appState.products.find(p=>p.id===editId):appState.products[0];
     if(product){product.visibleSpecifications=visible;product.flashDeal=deal;await saveState();}
@@ -150,7 +151,8 @@
       if(name==='create_whatsapp_order'&&args?.p_items)args.p_items=args.p_items.map(it=>({...it,dealApplied:cart.some(c=>c.productId===it.productId&&c.size===it.size&&c.dealApplied===true)}));
       return rpc(name,args);
     };
-    try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}\n    const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();\n    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
+    try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}
+    const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();\n    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
   };
   const oldRender=window.renderAll;
   if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
