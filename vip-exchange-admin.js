@@ -132,7 +132,7 @@ async function lookupVip(){
 
 const oldAdmin=window.renderAdminAll;if(oldAdmin)window.renderAdminAll=function(){oldAdmin();ensureAdmin();renderVip();};
 const oldWa=window.renderAdminWhatsAppSettings;if(oldWa)window.renderAdminWhatsAppSettings=function(){oldWa();ensureAdmin();};
-const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){oldSwitch(tab);if(tab==='whatsapp'){ensureAdmin();renderVip();}};
+const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){oldSwitch(tab);if(tab==='whatsapp'||tab==='vip'){ensureAdmin();renderVip();}};
 const oldTable=window.renderAdminProductsTable;if(oldTable)window.renderAdminProductsTable=function(){oldTable();const tbody=$('admin-products-table');if(!tbody)return;tbody.querySelectorAll('tr').forEach((row,i)=>{const p=products()[i];if(!p)return;const first=row.querySelector('td:first-child');if(first){first.classList.add('cursor-pointer');first.title='عرض صفحة المنتج';first.onclick=()=>openProductModal(p.id);}const actions=row.querySelector('td:last-child > div');if(actions){const b=document.createElement('button');b.type='button';b.textContent='عرض';b.className='bg-dark-700 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold';b.onclick=()=>openProductModal(p.id);actions.insertBefore(b,actions.firstChild);}});};
 const oldCart=window.renderCart;if(oldCart)window.renderCart=function(){oldCart();ensureCheckout();};
 const oldSaveWa=window.saveWhatsAppSettings;if(oldSaveWa)window.saveWhatsAppSettings=function(e){oldSaveWa(e);syncExchangeSettings();saveState();renderOptions();};
