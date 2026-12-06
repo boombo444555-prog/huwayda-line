@@ -174,6 +174,27 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
           #product-modal .product-modal-close { top:calc(env(safe-area-inset-top) + 10px); left:12px; }
         }
     
+        /* Customer-controlled product density */
+        .product-cards-grid{display:grid;gap:1rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+        .product-view-small{gap:.75rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+        .product-view-medium{gap:1.25rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+        .product-view-large{gap:1.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
+        @media(min-width:640px){.product-view-small{grid-template-columns:repeat(3,minmax(0,1fr))}.product-view-medium{grid-template-columns:repeat(2,minmax(0,1fr))}.product-view-large{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(min-width:1024px){.product-view-small{grid-template-columns:repeat(4,minmax(0,1fr))}.product-view-medium{grid-template-columns:repeat(3,minmax(0,1fr))}.product-view-large{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(min-width:1280px){.product-view-small{grid-template-columns:repeat(5,minmax(0,1fr))}.product-view-medium{grid-template-columns:repeat(4,minmax(0,1fr))}.product-view-large{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        .product-card-image{height:16rem}
+        .product-view-small .product-card-image{height:10rem}
+        .product-view-large .product-card-image{height:21rem}
+        .product-view-small .product-card-body{padding:.7rem}
+        .product-view-small .product-card-title{font-size:.82rem;margin-bottom:.5rem}
+        .product-view-small .product-card-footer{padding:.65rem .7rem}
+        .product-view-small .product-card-price{font-size:1rem}
+        .product-view-small .product-card-add{padding:.55rem .65rem;font-size:.68rem}
+        .product-view-control{width:38px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #3b4050;border-radius:10px;background:#171a23;color:#aeb4c2;transition:.18s}
+        .product-view-control[aria-pressed="true"]{background:linear-gradient(45deg,#ff2a2a,#ff6b00);border-color:#ff6b00;color:#fff;box-shadow:0 4px 14px rgba(255,42,42,.2)}
+        body.cute-theme .product-view-control{background:#fff;border-color:#fbcfe8;color:#835873}
+        body.cute-theme .product-view-control[aria-pressed="true"]{background:linear-gradient(45deg,#ec4899,#f9a8d4);color:#fff;border-color:#ec4899}
+
         /* Keep the cart above the mobile navigation and make its checkout form scrollable on iOS. */
         #cart-drawer{height:100dvh;max-height:100dvh;overscroll-behavior:contain}
         #cart-items-container{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -354,6 +375,14 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <!-- Dynamic Category Filter Tabs -->
                 <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                     <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 mb-5">
+                <span class="text-xs font-bold text-gray-400 ml-1">طريقة العرض</span>
+                <div id="product-view-controls" class="flex items-center gap-1.5" role="group" aria-label="طريقة عرض المنتجات">
+                    <button type="button" class="product-view-control" data-product-view="small" onclick="setProductView('small')" aria-label="عرض صغير" title="صغير"><i class="fa-solid fa-grip"></i></button>
+                    <button type="button" class="product-view-control" data-product-view="medium" onclick="setProductView('medium')" aria-label="عرض متوسط" title="وسط"><i class="fa-solid fa-table-cells-large"></i></button>
+                    <button type="button" class="product-view-control" data-product-view="large" onclick="setProductView('large')" aria-label="عرض كبير" title="كبير"><i class="fa-solid fa-square"></i></button>
                 </div>
             </div>
 
@@ -1116,6 +1145,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         let activeCategory = 'الكل';
         let searchQuery = '';
         let selectedProductSizes = {}; // Tracks selected size per product card
+        let productView = ['small','medium','large'].includes(localStorage.getItem('huwayda_product_view')) ? localStorage.getItem('huwayda_product_view') : 'medium';
 
         async function saveState() {
             localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
@@ -1508,36 +1538,49 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             }).join('');
         }
 
+        function setProductView(view){
+            if(!['small','medium','large'].includes(view))return;
+            productView=view;
+            localStorage.setItem('huwayda_product_view',view);
+            renderProducts();
+        }
+        function renderProductViewControls(){
+            document.querySelectorAll('[data-product-view]').forEach(button=>{
+                button.setAttribute('aria-pressed',String(button.dataset.productView===productView));
+            });
+        }
+
         function renderProductCard(prod){
             if(!selectedProductSizes[prod.id]&&(prod.sizes||[]).length)selectedProductSizes[prod.id]=prod.sizes[0];
             const currentSize=selectedProductSizes[prod.id];
             return `
-                <div class="bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg">
+                <div class="product-card bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg">
                     <div>
-                        <div onclick="openProductModal('${prod.id}')" class="relative h-64 bg-dark-900 overflow-hidden cursor-pointer">
+                        <div onclick="openProductModal('${prod.id}')" class="product-card-image relative bg-dark-900 overflow-hidden cursor-pointer">
                             <img src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60"></div>
                             <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-gray-200 text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider" dir="ltr">${prod.sku}</span>
                             ${prod.badge?`<span class="absolute top-3 right-3 bg-fire-gradient text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${escapeReviewText(prod.badge)}</span>`:''}
                             <div class="absolute bottom-3 inset-x-3 flex justify-center opacity-0 group-hover:opacity-100 transition"><span class="bg-dark-900/90 backdrop-blur-sm text-white text-xs font-bold px-3.5 py-1.5 rounded-full border border-dark-600"><i class="fa-solid fa-eye text-fire-orange ml-1"></i> عرض التفاصيل والتقييمات</span></div>
                         </div>
-                        <div class="p-4">
+                        <div class="product-card-body p-4">
                             <span class="text-xs text-fire-orange font-bold">${escapeReviewText(localizedCategoryName(prod.category))}</span>
-                            <h3 onclick="openProductModal('${prod.id}')" class="text-base font-extrabold mt-0.5 mb-3 cursor-pointer hover:text-fire-red transition line-clamp-1">${escapeReviewText(prod.title)}</h3>
+                            <h3 onclick="openProductModal('${prod.id}')" class="product-card-title text-base font-extrabold mt-0.5 mb-3 cursor-pointer hover:text-fire-red transition line-clamp-1">${escapeReviewText(prod.title)}</h3>
                             <div class="mb-3"><span class="text-[11px] text-gray-400 block mb-1.5">اختر المقاس:</span><div class="flex flex-wrap gap-1.5">
                                 ${(prod.sizes||[]).map(sz=>`<button onclick="selectCardSize('${prod.id}','${sz}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${currentSize===sz?'bg-fire-red/20 border-fire-red text-white':'bg-dark-900 border-dark-600 text-gray-400 hover:text-white'}">${sz}</button>`).join('')}
                             </div></div>
                         </div>
                     </div>
-                    <div class="px-4 pb-4 pt-3 border-t border-dark-600/70 flex items-center justify-between">
-                        <div><span class="text-xs text-gray-400 block">السعر</span><span class="text-xl font-black text-white">${prod.price} <span class="text-sm text-fire-red">₪</span></span></div>
-                        <button onclick="addToCart('${prod.id}')" class="bg-white hover:bg-fire-gradient text-dark-950 hover:text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow"><i class="fa-solid fa-cart-plus"></i><span>أضف للسلة</span></button>
+                    <div class="product-card-footer px-4 pb-4 pt-3 border-t border-dark-600/70 flex items-center justify-between">
+                        <div><span class="text-xs text-gray-400 block">السعر</span><span class="product-card-price text-xl font-black text-white">${prod.price} <span class="text-sm text-fire-red">₪</span></span></div>
+                        <button onclick="addToCart('${prod.id}')" class="product-card-add bg-white hover:bg-fire-gradient text-dark-950 hover:text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition shadow"><i class="fa-solid fa-cart-plus"></i><span>أضف للسلة</span></button>
                     </div>
                 </div>`;
         }
         function renderProducts(){
             const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
-            grid.className=activeCategory==='الكل'&&!searchQuery?'flex flex-col gap-8':'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+            renderProductViewControls();
+            grid.className=activeCategory==='الكل'&&!searchQuery?'flex flex-col gap-8':'product-cards-grid product-view-'+productView;
             const visibleCategories=appState.categories.filter(c=>c.visible).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
             const visibleIds=visibleCategories.map(c=>c.id);
             const themeProducts=appState.products.filter(p=>(p.theme||'both')==='both'||(p.theme||'both')===activeTheme).filter(p=>visibleIds.includes(p.category));
@@ -1547,7 +1590,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     if(!products.length)return '';
                     return `<section class="mb-0">
                         <div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-xl sm:text-2xl font-black">${escapeReviewText(localizedCategoryName(cat.name))}</h3><button onclick="setCategory('${cat.id}')" class="text-xs font-bold text-fire-orange hover:text-white">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">${products.map(renderProductCard).join('')}</div>
+                        <div class="product-cards-grid product-view-${productView}">${products.map(renderProductCard).join('')}</div>
                     </section>`;
                 }).join('');
                 grid.innerHTML=rows;
