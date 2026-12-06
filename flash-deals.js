@@ -115,13 +115,13 @@
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function') window.saveProduct=async function(e) {
     e.preventDefault();
-    const editId=$('edit-product-id')?.value,price=Number($('prod-price')?.value);
+    const editId=$('edit-product-id')?.value,price=Number($('prod-price')?.value),sku=String($('prod-sku')?.value||'').trim().toUpperCase(),beforeCount=appState.products.length;
     const visible=Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
     let deal;
     try{deal=dealFromForm(price);}catch(err){showToast(err.message,'error');return;}
     if(!$('prod-title')?.value.trim()||!$('prod-image')?.value.trim()||!document.querySelector('.prod-size-checkbox:checked'))return oldSave(e);
     await oldSave(e);
-    const product=editId?appState.products.find(p=>p.id===editId):appState.products[0];
+    const product=editId?appState.products.find(p=>p.id===editId):(appState.products.length>beforeCount?appState.products.find(p=>String(p.sku||'').toUpperCase()===sku):null);
     if(product){product.visibleSpecifications=visible;product.flashDeal=deal;await saveState();}
   };
   const oldEdit=window.editProduct;
