@@ -141,7 +141,7 @@
     const p=appState.products.find(x=>x.id===id);
     if(!p||!isActive(p))return oldAdd(id);
     const price=p.price;p.price=p.flashDeal.price;
-    try{oldAdd(id);const size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';const item=cart.find(x=>x.productId===id&&x.size===size);if(item){item.dealApplied=true;item.originalPrice=price;saveCart();}}
+    try{oldAdd(id);const size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';const item=cart.find(x=>x.productId===id&&x.size===size);if(item){item.price=Number(p.flashDeal.price);item.dealApplied=true;item.originalPrice=price;saveCart();}}
     finally{p.price=price;}
   };
   const oldCheckout=window.checkoutWhatsApp;
