@@ -52,6 +52,8 @@
     if(!start||!end||new Date(end)<=new Date(start)) throw new Error('حدد بداية ونهاية صحيحتين للصفقة.');
     return {enabled:true,mode:'time',price,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString()};
   }
+  window.readFlashDealForm = dealFromForm;
+  window.readVisibleProductSpecifications = () => Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
   function isActive(p,now=Date.now()) {
     const d=p?.flashDeal;if(!d?.enabled)return false;
     if(d.mode==='quantity')return Number(d.remainingQuantity)>0;
@@ -122,34 +124,6 @@
     window.__activeProductSpecKeys=Array.isArray(p?.visibleSpecifications)?p.visibleSpecifications:(p?Object.keys(p.specifications||{}).filter(k=>p.specifications[k]!==''&&p.specifications[k]!=null):[]);
     try{const result=oldOpenModal(id);if(isActive(p)){const price=document.querySelector('#product-modal-content .text-3xl');if(price)price.innerHTML=Number(p.flashDeal.price).toLocaleString()+' ₪ <span class="text-sm text-red-300 line-through mr-2">'+Number(p.price).toLocaleString()+' ₪</span>';}return result;}finally{window.__activeProductSpecKeys=null;}
   };
-  const oldSave=window.saveProduct;
-  if(typeof oldSave==='function') window.saveProduct=async function(e) {
-    e?.preventDefault?.();
-    const editId=$('edit-product-id')?.value||'',price=Number($('prod-price')?.value),sku=String($('prod-sku')?.value||'').trim().toUpperCase();
-    const title=$('prod-title')?.value.trim()||'',image=$('prod-image')?.value.trim()||'',suffix=$('prod-sku-suffix')?.value.trim()||'';
-    const beforeCount=appState.products.length,wasAdminOpen=!!$('admin-panel-view')&&!$('admin-panel-view').classList.contains('hidden');
-    const visible=Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
-    let deal;
-    try{deal=dealFromForm(price);}catch(err){showToast(err.message,'error');return;}
-    if(!title||!image||!document.querySelector('.prod-size-checkbox:checked')||!suffix||!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/i.test(suffix))return oldSave(e);
-    const duplicate=appState.products.find(p=>p.id!==editId&&String(p.sku||'').toUpperCase()===sku);
-    if(duplicate)return oldSave(e);
-    await oldSave(e);
-    const product=editId
-      ? appState.products.find(p=>p.id===editId&&p.title===title&&Number(p.price)===price&&String(p.sku||'').toUpperCase()===sku)
-      : (appState.products.length>beforeCount?appState.products.find(p=>String(p.sku||'').toUpperCase()===sku&&p.title===title):null);
-    if(product){
-      product.visibleSpecifications=visible;
-      product.flashDeal=deal;
-      await saveState();
-      showToast(deal?'تم حفظ المنتج والصفقة السريعة معاً.':'تم حفظ المنتج وإيقاف الصفقة السريعة.');
-    }
-    if(wasAdminOpen){
-      $('admin-panel-view')?.classList.remove('hidden');
-      if(typeof window.switchAdminTab==='function')window.switchAdminTab('products');
-      if(typeof window.renderAdminAll==='function')window.renderAdminAll();
-    }
-  };
   const oldEdit=window.editProduct;
   if(typeof oldEdit==='function') window.editProduct=function(id){
     oldEdit(id);const p=appState.products.find(x=>x.id===id);if(!p)return;
@@ -166,15 +140,17 @@
   if(typeof oldAdd==='function') window.addToCart=function(id){
     const p=appState.products.find(x=>x.id===id);
     if(!p||!isActive(p))return oldAdd(id);
-    const price=p.price;p.price=p.flashDeal.price;
-    try{oldAdd(id);const size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';const item=cart.find(x=>x.productId===id&&x.size===size);if(item){item.price=Number(p.flashDeal.price);item.dealApplied=true;item.originalPrice=price;saveCart();}}
-    finally{p.price=price;}
+    const size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';
+    const item=cart.find(x=>x.productId===id&&x.size===size&&x.dealApplied===true);
+    if(item)item.qty+=1;
+    else cart.push({productId:p.id,sku:p.sku,title:p.title,category:p.category,price:Number(p.flashDeal.price),originalPrice:Number(p.price),dealApplied:true,image:p.image,size,qty:1});
+    saveCart();showToast('تمت إضافة المنتج بسعر الصفقة السريعة 🔥');
   };
   const oldCheckout=window.checkoutWhatsApp;
   if(typeof oldCheckout==='function') window.checkoutWhatsApp=async function(){
     const rpc=supabaseClient.rpc.bind(supabaseClient);
     supabaseClient.rpc=async function(name,args){
-      if(name==='create_whatsapp_order'&&args?.p_items)args.p_items=args.p_items.map(it=>({...it,dealApplied:cart.some(c=>c.productId===it.productId&&c.size===it.size&&c.dealApplied===true)}));
+      if(name==='create_whatsapp_order'&&args?.p_items)args.p_items=args.p_items.map((it,index)=>({...it,dealApplied:cart[index]?.productId===it.productId&&cart[index]?.size===it.size&&cart[index]?.dealApplied===true}));
       return rpc(name,args);
     };
     try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}
