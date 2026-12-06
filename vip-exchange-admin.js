@@ -109,7 +109,7 @@ function exchangeDetails(){
  const old=products().find(p=>String(p.id)===$('exchange-old-product')?.value),mode=$('exchange-mode')?.value||'same',target=mode==='same'?old:products().find(p=>String(p.id)===$('exchange-new-product')?.value);
  const oldSize=$('exchange-old-size')?.value,newSize=$('exchange-new-size')?.value;
  if(!old||!target||!oldSize||!newSize)throw new Error('حدد القطعة القديمة والبديلة والمقاسين لإتمام التبديل.');
- return {oldProductId:String(old.id),oldProductSku:old.sku,oldProductTitle:old.title,oldSize,oldProductPrice:price(old),newProductId:String(target.id),newProductSku:target.sku,newProductTitle:target.title,newSize,exchangeMode:mode,previousOrderNumber:wc().exchangeOrderNumber?$('exchange-order-number')?.value.trim()||'':''};
+ const oldPrice=price(old),newPrice=price(target),difference=Number((newPrice-oldPrice).toFixed(2));return {oldProductId:String(old.id),oldProductSku:old.sku,oldProductTitle:old.title,oldSize,oldProductPrice:oldPrice,newProductId:String(target.id),newProductSku:target.sku,newProductTitle:target.title,newSize,newProductPrice:newPrice,priceDifference:difference,creditAmount:Math.max(0,-difference),exchangeMode:mode,previousOrderNumber:wc().exchangeOrderNumber?$('exchange-order-number')?.value.trim()||'':''};
 }
 async function lookupVip(){
  const code=$('vip-checkout-code').value.trim();if(!code)return showToast('أدخل رمز VIP أولاً.','error');if(!supabaseClient)return showToast('تعذر الاتصال بقاعدة البيانات.','error');
