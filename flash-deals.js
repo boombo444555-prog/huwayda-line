@@ -106,6 +106,16 @@
     return rows.length?'<div class="mb-5 border border-dark-600 rounded-xl p-3"><b class="text-sm text-fire-orange">مواصفات القطعة</b><div class="grid grid-cols-2 gap-2 mt-2">'+rows.join('')+'</div></div>':'';
   };
 
+
+  const oldCard=window.renderProductCard;
+  if(typeof oldCard==='function')window.renderProductCard=function(p){
+    let html=oldCard(p);
+    if(isActive(p)){
+      const priceMarkup=new RegExp('<span class="text-xl font-black text-white">[^<]+ <span class="text-sm text-fire-red">₪</span></span>');
+      html=html.replace(priceMarkup,'<span class="text-xl font-black text-amber-300">'+Number(p.flashDeal.price).toLocaleString()+' <span class="text-sm">₪</span></span><span class="text-xs text-red-300 line-through mr-2">'+Number(p.price).toLocaleString()+' ₪</span>');
+    }
+    return html;
+  };
   const oldOpenModal=window.openProductModal;
   if(typeof oldOpenModal==='function')window.openProductModal=function(id){
     const p=appState.products.find(x=>x.id===id);
@@ -115,13 +125,13 @@
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function') window.saveProduct=async function(e) {
     e.preventDefault();
-    const editId=$('edit-product-id')?.value,price=Number($('prod-price')?.value);
+    const editId=$('edit-product-id')?.value,price=Number($('prod-price')?.value),sku=String($('prod-sku')?.value||'').trim().toUpperCase(),beforeCount=appState.products.length;
     const visible=Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
     let deal;
     try{deal=dealFromForm(price);}catch(err){showToast(err.message,'error');return;}
     if(!$('prod-title')?.value.trim()||!$('prod-image')?.value.trim()||!document.querySelector('.prod-size-checkbox:checked'))return oldSave(e);
     await oldSave(e);
-    const product=editId?appState.products.find(p=>p.id===editId):appState.products[0];
+    const product=editId?appState.products.find(p=>p.id===editId):(appState.products.length>beforeCount?appState.products.find(p=>String(p.sku||'').toUpperCase()===sku):null);
     if(product){product.visibleSpecifications=visible;product.flashDeal=deal;await saveState();}
   };
   const oldEdit=window.editProduct;
