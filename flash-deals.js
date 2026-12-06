@@ -163,7 +163,7 @@
     if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
   };
   const oldRender=window.renderAll;
-  if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();};
+  if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();window.refreshFlashDealManager?.();};
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function')window.saveProduct=async function(e){
     const result=await oldSave.call(this,e);
