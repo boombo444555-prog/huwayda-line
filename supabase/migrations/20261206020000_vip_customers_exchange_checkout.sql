@@ -74,6 +74,10 @@ begin
     if v_product_id is distinct from v_exchange->>'newProductId' or p_items->0->>'size' is distinct from v_exchange->>'newSize' then
       raise exception 'بيانات القطعة البديلة غير متطابقة';
     end if;
+    if (v_exchange->>'exchangeMode'='same' and v_exchange->>'oldSize'=v_exchange->>'newSize')
+       or (v_exchange->>'exchangeMode'='other' and v_old_product_id=v_product_id) then
+      raise exception 'يجب اختيار مقاس مختلف أو قطعة ثانية مختلفة';
+    end if;
     select value into v_old_product from jsonb_array_elements(v_products) where value->>'id'=v_old_product_id limit 1;
     select value into v_product from jsonb_array_elements(v_products) where value->>'id'=v_product_id limit 1;
     if v_old_product is null or v_product is null then raise exception 'تعذر العثور على المنتج القديم أو البديل'; end if;
