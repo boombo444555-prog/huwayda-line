@@ -124,15 +124,31 @@
   };
   const oldSave=window.saveProduct;
   if(typeof oldSave==='function') window.saveProduct=async function(e) {
-    e.preventDefault();
-    const editId=$('edit-product-id')?.value,price=Number($('prod-price')?.value),sku=String($('prod-sku')?.value||'').trim().toUpperCase(),beforeCount=appState.products.length;
+    e?.preventDefault?.();
+    const editId=$('edit-product-id')?.value||'',price=Number($('prod-price')?.value),sku=String($('prod-sku')?.value||'').trim().toUpperCase();
+    const title=$('prod-title')?.value.trim()||'',image=$('prod-image')?.value.trim()||'',suffix=$('prod-sku-suffix')?.value.trim()||'';
+    const beforeCount=appState.products.length,wasAdminOpen=!!$('admin-panel-view')&&!$('admin-panel-view').classList.contains('hidden');
     const visible=Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
     let deal;
     try{deal=dealFromForm(price);}catch(err){showToast(err.message,'error');return;}
-    if(!$('prod-title')?.value.trim()||!$('prod-image')?.value.trim()||!document.querySelector('.prod-size-checkbox:checked'))return oldSave(e);
+    if(!title||!image||!document.querySelector('.prod-size-checkbox:checked')||!suffix||!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/i.test(suffix))return oldSave(e);
+    const duplicate=appState.products.find(p=>p.id!==editId&&String(p.sku||'').toUpperCase()===sku);
+    if(duplicate)return oldSave(e);
     await oldSave(e);
-    const product=editId?appState.products.find(p=>p.id===editId):(appState.products.length>beforeCount?appState.products.find(p=>String(p.sku||'').toUpperCase()===sku):null);
-    if(product){product.visibleSpecifications=visible;product.flashDeal=deal;await saveState();}
+    const product=editId
+      ? appState.products.find(p=>p.id===editId&&p.title===title&&Number(p.price)===price&&String(p.sku||'').toUpperCase()===sku)
+      : (appState.products.length>beforeCount?appState.products.find(p=>String(p.sku||'').toUpperCase()===sku&&p.title===title):null);
+    if(product){
+      product.visibleSpecifications=visible;
+      product.flashDeal=deal;
+      await saveState();
+      showToast(deal?'تم حفظ المنتج والصفقة السريعة معاً.':'تم حفظ المنتج وإيقاف الصفقة السريعة.');
+    }
+    if(wasAdminOpen){
+      $('admin-panel-view')?.classList.remove('hidden');
+      if(typeof window.switchAdminTab==='function')window.switchAdminTab('products');
+      if(typeof window.renderAdminAll==='function')window.renderAdminAll();
+    }
   };
   const oldEdit=window.editProduct;
   if(typeof oldEdit==='function') window.editProduct=function(id){

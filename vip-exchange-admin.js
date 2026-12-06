@@ -32,10 +32,19 @@ function syncExchangeSettings(){const c=wc();if($('exchange-enabled'))$('exchang
 function saveExchangeSettings(){const c=wc(),same=$('exchange-same-model').checked,other=$('exchange-other-product').checked;if($('exchange-enabled').checked&&!same&&!other)return showToast('فعّل نوع تبديل واحداً على الأقل أو أوقف خيار التبديل بالكامل.','error');c.exchangeEnabled=$('exchange-enabled').checked;c.exchangeSameModel=same;c.exchangeOtherProduct=other;c.exchangeOrderNumber=$('exchange-order-number').checked;saveState();renderCheckoutOptions();showToast('تم حفظ إعدادات التبديل.');}
 
 function ensureVipAdmin(){
- const wa=$('admin-tab-whatsapp');if(!wa||$('vip-admin-panel'))return;
- const panel=document.createElement('section');panel.id='vip-admin-panel';panel.className='mt-5 bg-dark-900 border border-amber-400/30 rounded-2xl p-5 space-y-4';
- panel.innerHTML='<div class="flex items-center gap-2"><span class="text-2xl">👑</span><div><h3 class="font-black">زباين VIP</h3><p class="text-xs text-gray-400">أنشئ رمزاً مختصراً لكل زبون. الرمز يعبّئ بياناته تلقائياً عند الطلب.</p></div></div><form id="vip-customer-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="hidden" id="vip-edit-id"><input id="vip-code" required maxlength="24" placeholder="رمز VIP (أحرف أو أرقام)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-name" required placeholder="اسم الزبون" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><input id="vip-phone" required placeholder="رقم الهاتف" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-phone2" placeholder="رقم إضافي (اختياري)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-address" required placeholder="العنوان" class="sm:col-span-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><div class="sm:col-span-2 flex gap-2"><button class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold" type="submit">حفظ زبون VIP</button><button type="button" id="vip-reset" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">تفريغ</button></div></form><div id="vip-admin-list" class="space-y-2"><p class="text-xs text-gray-500">القائمة تتطلب تسجيل الدخول بحساب الإدارة.</p></div>';
- wa.appendChild(panel);$('vip-customer-form').addEventListener('submit',saveVip);$('vip-reset').onclick=resetVip;
+ const nav=$('admin-navigation-tabs'),wa=$('admin-tab-whatsapp');
+ if(!nav||!wa)return;
+ if(!$('admin-tab-btn-vip')){
+  const btn=document.createElement('button');btn.type='button';btn.id='admin-tab-btn-vip';btn.className='admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';btn.innerHTML='👑 زبائن VIP';btn.onclick=()=>window.switchAdminTab?.('vip');
+  const waButton=$('admin-tab-btn-whatsapp');if(waButton)waButton.insertAdjacentElement('afterend',btn);else nav.appendChild(btn);
+ }
+ let tab=$('admin-tab-vip');
+ if(!tab){tab=document.createElement('div');tab.id='admin-tab-vip';tab.className='admin-tab-content hidden space-y-6';wa.insertAdjacentElement('afterend',tab);}
+ if(!$('vip-admin-panel')){
+  const panel=document.createElement('section');panel.id='vip-admin-panel';panel.className='bg-dark-900 border border-amber-400/30 rounded-2xl p-5 space-y-4';
+  panel.innerHTML='<div class="flex items-center gap-2"><span class="text-2xl">👑</span><div><h3 class="font-black">زبائن VIP</h3><p class="text-xs text-gray-400">أضف زبائنك وحدد لكل زبون رمزاً خاصاً يستخدمه عند الطلب لتعبئة بياناته تلقائياً.</p></div></div><form id="vip-customer-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="hidden" id="vip-edit-id"><input id="vip-code" required minlength="4" maxlength="24" placeholder="رمز VIP (4–24 حرفاً أو رقماً)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-name" required placeholder="اسم الزبون" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><input id="vip-phone" required placeholder="رقم الهاتف" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-phone2" placeholder="رقم إضافي (اختياري)" class="bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white" dir="ltr"><input id="vip-address" required placeholder="العنوان" class="sm:col-span-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><div class="sm:col-span-2 flex gap-2"><button class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold" type="submit">حفظ زبون VIP</button><button type="button" id="vip-reset" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">تفريغ</button></div></form><div id="vip-admin-list" class="space-y-2"><p class="text-xs text-gray-500">جاري تحميل قائمة VIP...</p></div>';
+  tab.appendChild(panel);$('vip-customer-form').addEventListener('submit',saveVip);$('vip-reset').onclick=resetVip;
+ }
 }
 function resetVip(){$('vip-customer-form')?.reset();if($('vip-edit-id'))$('vip-edit-id').value='';}
 async function renderVip(){
@@ -52,7 +61,7 @@ async function renderVip(){
 async function saveVip(e){
  e.preventDefault();const {data:s}=await supabaseClient.auth.getSession();if(!s?.session?.user)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
  const id=$('vip-edit-id').value,record={code:$('vip-code').value.trim().toUpperCase(),customer_name:$('vip-name').value.trim(),phone:$('vip-phone').value.trim(),alternate_phone:$('vip-phone2').value.trim(),address:$('vip-address').value.trim(),updated_at:new Date().toISOString()};
- if(!/^[A-Z0-9_-]{6,24}$/.test(record.code))return showToast('رمز VIP يجب أن يكون من 4 إلى 24 حرفاً أو رقماً إنجليزياً.','error');
+ if(!/^[A-Z0-9_-]{4,24}$/.test(record.code))return showToast('رمز VIP يجب أن يكون من 4 إلى 24 حرفاً أو رقماً إنجليزياً.','error');
  if(!record.customer_name||!record.phone||!record.address)return showToast('أكمل بيانات زبون VIP.','error');
  const q=id?supabaseClient.from('vip_customers').update(record).eq('id',id):supabaseClient.from('vip_customers').insert(record);
  const {error}=await q;if(error)return showToast('تعذر حفظ VIP: '+error.message,'error');resetVip();await renderVip();showToast('تم حفظ بيانات زبون VIP.');
@@ -123,7 +132,7 @@ async function lookupVip(){
 
 const oldAdmin=window.renderAdminAll;if(oldAdmin)window.renderAdminAll=function(){oldAdmin();ensureAdmin();renderVip();};
 const oldWa=window.renderAdminWhatsAppSettings;if(oldWa)window.renderAdminWhatsAppSettings=function(){oldWa();ensureAdmin();};
-const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){oldSwitch(tab);if(tab==='whatsapp'){ensureAdmin();renderVip();}};
+const oldSwitch=window.switchAdminTab;if(oldSwitch)window.switchAdminTab=function(tab){oldSwitch(tab);if(tab==='whatsapp'||tab==='vip'){ensureAdmin();renderVip();}};
 const oldTable=window.renderAdminProductsTable;if(oldTable)window.renderAdminProductsTable=function(){oldTable();const tbody=$('admin-products-table');if(!tbody)return;tbody.querySelectorAll('tr').forEach((row,i)=>{const p=products()[i];if(!p)return;const first=row.querySelector('td:first-child');if(first){first.classList.add('cursor-pointer');first.title='عرض صفحة المنتج';first.onclick=()=>openProductModal(p.id);}const actions=row.querySelector('td:last-child > div');if(actions){const b=document.createElement('button');b.type='button';b.textContent='عرض';b.className='bg-dark-700 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold';b.onclick=()=>openProductModal(p.id);actions.insertBefore(b,actions.firstChild);}});};
 const oldCart=window.renderCart;if(oldCart)window.renderCart=function(){oldCart();ensureCheckout();};
 const oldSaveWa=window.saveWhatsAppSettings;if(oldSaveWa)window.saveWhatsAppSettings=function(e){oldSaveWa(e);syncExchangeSettings();saveState();renderOptions();};
