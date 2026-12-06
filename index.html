@@ -3031,12 +3031,17 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (!supabaseClient) appState.reviews = appState.reviews || [];
             renderAll();
         }
-        window.addEventListener('DOMContentLoaded', initializeStorefront);
+        // Initialization is registered after feature scripts load, so their wrappers are applied first.
     </script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="./product-color-variants.js"></script>
     <script src="./image-archive.js"></script>
     <script src="flash-deals.js"></script>
     <script src="vip-exchange-admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.initializeStorefront === 'function') window.initializeStorefront();
+        });
+    </script>
 </body>
 </html>
