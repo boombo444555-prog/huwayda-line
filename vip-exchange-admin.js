@@ -137,7 +137,7 @@ const oldCheckout=window.checkoutWhatsApp;if(oldCheckout)window.checkoutWhatsApp
   cart=[{productId:target.id,sku:target.sku,title:target.title,category:target.category,price:price(target),image:target.image,size:d.newSize,qty:1,dealApplied:false}];
  }
  window.checkoutOrderMeta=Object.keys(meta).length?meta:null;
- try{await oldCheckout();if(cart.length!==0){cart=originalCart;saveCart();}}finally{window.checkoutOrderMeta=null;}
+ try{await oldCheckout();if(cart.length!==0){cart=originalCart;saveCart();}else{window.currentVipCode='';window.currentVipData=null;if($('vip-checkout-code'))$('vip-checkout-code').value='';if($('vip-lookup-status'))$('vip-lookup-status').textContent='أدخل الرمز الذي زودك به المتجر لتعبئة بياناتك تلقائياً.';}}finally{window.checkoutOrderMeta=null;}
 };
 const oldInit=window.initializeStorefront;if(oldInit)window.initializeStorefront=async function(){await oldInit();ensureAdmin();ensureCheckout();renderVip();};
 if(document.readyState!=='loading'){ensureAdmin();ensureCheckout();}else document.addEventListener('DOMContentLoaded',()=>{ensureAdmin();ensureCheckout();});
