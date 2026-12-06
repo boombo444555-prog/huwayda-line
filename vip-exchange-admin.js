@@ -10,6 +10,8 @@ const opts=(chosen='')=>products().map(p=>'<option value="'+esc(p.id)+'" '+(Stri
 const sizes=(p,chosen='')=>(p?.sizes||[]).map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(chosen)?'selected':'')+'>'+esc(x)+'</option>').join('');
 
 function ensureAdmin(){
+ // Create the VIP tab before any optional product/exchange UI can fail.
+ try{ensureVipAdmin();}catch(error){console.error('[VIP admin] Early tab setup failed:',error);}
  const host=$('admin-tab-products');
  if(host&&!$('deal-product-chooser')){
   const panel=document.createElement('section');panel.id='deal-product-chooser';panel.className='bg-dark-800 border border-amber-500/30 rounded-2xl p-5 space-y-3';
@@ -150,5 +152,11 @@ const oldCheckout=window.checkoutWhatsApp;if(oldCheckout)window.checkoutWhatsApp
  try{await oldCheckout();if(cart.length!==0){cart=originalCart;saveCart();}else{window.currentVipCode='';window.currentVipData=null;if($('vip-checkout-code'))$('vip-checkout-code').value='';if($('vip-lookup-status'))$('vip-lookup-status').textContent='أدخل الرمز الذي زودك به المتجر لتعبئة بياناتك تلقائياً.';}}finally{window.checkoutOrderMeta=null;}
 };
 const oldInit=window.initializeStorefront;if(oldInit)window.initializeStorefront=async function(){await oldInit();ensureAdmin();ensureCheckout();renderVip();};
-if(document.readyState!=='loading'){ensureAdmin();ensureCheckout();}else document.addEventListener('DOMContentLoaded',()=>{ensureAdmin();ensureCheckout();});
+function initializeAdminFeatures(){
+ try{ensureVipAdmin();}catch(error){console.error('[VIP admin] Tab initialization failed:',error);}
+ try{ensureAdmin();}catch(error){console.error('[Admin features] Optional admin setup failed:',error);}
+ try{ensureCheckout();}catch(error){console.error('[Checkout features] Initialization failed:',error);}
+}
+if(document.readyState!=='loading')initializeAdminFeatures();
+else document.addEventListener('DOMContentLoaded',initializeAdminFeatures);
 })();
