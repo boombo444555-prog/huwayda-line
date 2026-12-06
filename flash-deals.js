@@ -132,7 +132,8 @@
     return result;
   };
   function installDealManager(){
-    const host=$('admin-tab-products');if(!host||$('flash-deal-manager'))return;
+    const host=$('flash-deal-manager-host')||$('admin-tab-products');
+    if(!host||$('flash-deal-manager'))return;
     const panel=document.createElement('details');panel.id='flash-deal-manager';
     panel.className='mb-5 rounded-2xl border border-amber-500/40 bg-dark-900 p-4 space-y-4';
     panel.innerHTML='<summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-black text-amber-300"><span>🔥 إدارة الصفقة السريعة</span><span class="text-xs text-gray-400">فتح / إغلاق</span></summary>'+
@@ -144,7 +145,9 @@
       '<div id="flash-manager-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">إجمالي القطع<input id="flash-manager-total" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">المتبقي<input id="flash-manager-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
       '<div id="flash-manager-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">بداية العرض<input id="flash-manager-start" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">نهاية العرض<input id="flash-manager-end" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
       '<div class="flex flex-wrap gap-2"><button type="button" id="flash-manager-save" class="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-2.5 rounded-xl text-sm font-black">حفظ الصفقة على المنتج</button><button type="button" id="flash-manager-clear" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">إلغاء الصفقة</button></div></div>';
-    const form=$('admin-product-form');if(form)host.insertBefore(panel,form);else host.prepend(panel);
+    const dedicatedHost=$('flash-deal-manager-host');
+    if(dedicatedHost)dedicatedHost.replaceChildren(panel);
+    else {const form=$('admin-product-form');if(form)host.insertBefore(panel,form);else host.prepend(panel);}
     const productSelect=$('flash-manager-product'),mode=$('flash-manager-mode'),position=$('flash-manager-position');
     const fill=()=>{
       const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value)),d=p?.flashDeal||{};
@@ -183,7 +186,9 @@
     window.refreshFlashDealManager=refresh;refresh();
   }
   addAdminControls();
-  installDealManager();
+  window.ensureFlashDealManager=installDealManager;
+  try{installDealManager();}catch(error){console.error('[Flash Deals] Admin manager initialization failed:',error);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{try{installDealManager();}catch(error){console.error('[Flash Deals] Admin manager initialization failed:',error);}});
   renderDeals();
   setInterval(updateCountdowns,1000);
 })();
