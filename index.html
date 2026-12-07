@@ -1949,10 +1949,43 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (!Array.isArray(media) || !media.length) return '';
             return '<div class="grid grid-cols-3 gap-2 mt-2">' + media.map(file => {
                 const url = escapeReviewText(file.url || '');
-                if (file.type === 'video') return `<video src="${url}" controls playsinline preload="metadata" class="w-full aspect-square rounded-lg bg-black object-cover"></video>`;
+                if (file.type === 'video') return `<video data-lazy-video-src="${url}" controls playsinline preload="none" class="w-full aspect-square rounded-lg bg-black object-cover"></video>`;
                 return `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="صورة من تقييم العميل" loading="lazy" class="w-full aspect-square rounded-lg object-cover"></a>`;
             }).join('') + '</div>';
         }
+
+        // Load customer-review videos only when they approach the viewport.
+        const reviewVideoObserver = 'IntersectionObserver' in window
+            ? new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const video = entry.target;
+                    if (!video.src && video.dataset.lazyVideoSrc) {
+                        video.src = video.dataset.lazyVideoSrc;
+                        video.preload = 'metadata';
+                        video.load();
+                    }
+                    reviewVideoObserver.unobserve(video);
+                });
+            }, {rootMargin:'250px 0px'})
+            : null;
+
+        const reviewVideoMutationObserver = new MutationObserver(records => {
+            records.forEach(record => record.addedNodes.forEach(node => {
+                if (node.nodeType !== 1) return;
+                const videos = [];
+                if (node.matches?.('video[data-lazy-video-src]')) videos.push(node);
+                node.querySelectorAll?.('video[data-lazy-video-src]').forEach(video => videos.push(video));
+                videos.forEach(video => {
+                    if (reviewVideoObserver) reviewVideoObserver.observe(video);
+                    else {
+                        video.src = video.dataset.lazyVideoSrc;
+                        video.preload = 'metadata';
+                    }
+                });
+            }));
+        });
+        reviewVideoMutationObserver.observe(document.documentElement, {childList:true,subtree:true});
 
         async function loadCustomerReviews() {
             if (!supabaseClient) return;
