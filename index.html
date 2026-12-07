@@ -130,7 +130,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 @media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
 @media(min-width:768px){.mobile-store-nav{display:none!important}}
 
-        @media(max-width:767px){header .md\\:hidden{display:none!important}}
+        .mobile-search-row{display:none!important}
         .store-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
         .store-menu-panel{position:fixed;z-index:111;top:12px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;background:#151821;color:#fff;border:1px solid #343846;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
         .store-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px;border-radius:12px;color:#f3f4f6;background:transparent;font-weight:800;font-size:14px}
@@ -262,7 +262,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         </div>
 
         <!-- Mobile Search Bar -->
-        <div class="md:hidden px-4 pb-3 bg-dark-900/95 border-b border-dark-600/40">
+        <div class="md:hidden mobile-search-row px-4 pb-3 bg-dark-900/95 border-b border-dark-600/40">
             <div class="relative">
                 <input type="text" id="mobile-search-input" oninput="handleSearch(this.value)" placeholder="ابحث عن منتج أو رقم موديل..." 
                     class="w-full bg-dark-800 border border-dark-600 rounded-xl py-2 pr-9 pl-4 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-fire-red">
@@ -1442,7 +1442,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (slides.length > 1) heroSlideTimer = setInterval(paint, 5000);
         }
 
-        function localizedCategoryName(category){const n={'ملابس رياضية':{en:'Sportswear',he:'בגדי ספורט'},'أحذية':{en:'Shoes',he:'נעליים'},'لانجري':{en:'Lingerie',he:'הלבשה תחתונה'},'أدوات رياضية':{en:'Sports Equipment',he:'ציוד ספורט'},'ملابس أطفال':{en:'Kids Clothing',he:'בגדי ילדים'},'لبس سبور':{en:'Sport Outfits',he:'חליפות ספורט'},'جاكيتات':{en:'Jackets',he:'מעילים'},'بنطلونات':{en:'Pants',he:'מכנסיים'}};return n[category]?.[storeLanguage]||category;}
+        function localizedCategoryName(category){return category;}
         function renderNavigationAndTabs() {
             const visibleCategories = appState.categories.filter(c => c.visible);
             
