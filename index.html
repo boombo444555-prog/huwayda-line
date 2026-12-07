@@ -1183,7 +1183,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         function isTranslatableTextNode(node){
             if(!node || !node.nodeValue || !/[\\u0600-\\u06FF]/.test(node.nodeValue)) return false;
             const parent=node.parentElement;
-            if(!parent || parent.closest('script,style,noscript,textarea,[contenteditable="true"],.notranslate,[translate="no"]')) return false;
+            if(!parent || parent.closest('script,style,noscript,textarea,option,[contenteditable="true"],.notranslate,[translate="no"]')) return false;
             return true;
         }
         async function requestUiTranslation(original,target){
@@ -1288,7 +1288,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         }
                     }
                 });
-                uiTranslationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+                uiTranslationObserver.observe(document.body,{childList:true,subtree:true});
             }
         }
         function setStoreLanguage(lang){
