@@ -146,6 +146,31 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         body.cute-theme #reel-modal-body{background:#fff0f6!important}
         body.cute-theme #reel-modal .text-white{color:#3b1c32!important}
         body.cute-theme #reel-modal .bg-dark-900{background:#fff5f8!important}
+        /* High-contrast controls on the light storefront theme */
+        body.cute-theme a[href="#reels-section"]{
+            background:#111827!important;
+            border-color:#111827!important;
+            color:#ff8ac7!important;
+            box-shadow:0 8px 22px rgba(17,24,39,.18)
+        }
+        body.cute-theme a[href="#reels-section"]:hover{
+            background:#030712!important;
+            color:#ffb4dc!important
+        }
+        .product-card-image .group-hover\\:opacity-100 span{
+            background:rgba(17,24,39,.97)!important;
+            border-color:#374151!important;
+            color:#fff!important;
+            text-shadow:0 1px 2px rgba(0,0,0,.45)
+        }
+        .product-card-image .group-hover\\:opacity-100 i{
+            color:#ff8ac7!important
+        }
+        body.cute-theme .product-card-image .group-hover\\:opacity-100 span{
+            background:rgba(17,24,39,.98)!important;
+            border-color:#4b5563!important;
+            color:#fff!important
+        }
         @media(max-width:767px){body{padding-bottom:64px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846}.mobile-store-nav button{width:100%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800}.mobile-store-nav i{font-size:21px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}}
         @media(min-width:768px){.mobile-store-nav{display:none!important}}
         /* Mobile-first reel viewer: fit the phone viewport and respect safe areas */
