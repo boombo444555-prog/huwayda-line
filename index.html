@@ -3144,6 +3144,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const tabName = button.id.replace('admin-tab-btn-', '');
             if (!tabName) return;
             event.preventDefault();
+            if(tabName==='image-archive'){
+                if(typeof window.openHuwaydaImageArchive==='function')window.openHuwaydaImageArchive();
+                else if(typeof window.showToast==='function')window.showToast('تعذر تحميل وحدة أرشيف الصور. حدّث الصفحة وحاول مجدداً.','error');
+                event.stopImmediatePropagation();
+                return;
+            }
             event.stopImmediatePropagation();
 
             let switchError = null;
