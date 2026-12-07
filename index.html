@@ -810,27 +810,27 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                                     <img id="admin-hero-preview-1" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 1">
                                     <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-1','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-1">
-                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 1</p>
+                                    <div class="flex items-center justify-between gap-2 mt-2"><p class="text-[10px] text-gray-500">الصورة 1</p><button type="button" onclick="clearHeroImage(1)" class="text-[10px] text-red-400 font-bold">حذف الصورة</button></div>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-2" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 2">
                                     <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-2','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-2">
-                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 2</p>
+                                    <div class="flex items-center justify-between gap-2 mt-2"><p class="text-[10px] text-gray-500">الصورة 2</p><button type="button" onclick="clearHeroImage(2)" class="text-[10px] text-red-400 font-bold">حذف الصورة</button></div>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-3" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 3">
                                     <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-3','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-3">
-                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 3</p>
+                                    <div class="flex items-center justify-between gap-2 mt-2"><p class="text-[10px] text-gray-500">الصورة 3</p><button type="button" onclick="clearHeroImage(3)" class="text-[10px] text-red-400 font-bold">حذف الصورة</button></div>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-4" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 4">
                                     <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-4','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-4">
-                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 4</p>
+                                    <div class="flex items-center justify-between gap-2 mt-2"><p class="text-[10px] text-gray-500">الصورة 4</p><button type="button" onclick="clearHeroImage(4)" class="text-[10px] text-red-400 font-bold">حذف الصورة</button></div>
                                 </div><div class="bg-dark-900 border border-dark-600 rounded-xl p-2">
                                     <img id="admin-hero-preview-5" class="w-full h-24 object-cover rounded-lg mb-2" alt="معاينة الصورة 5">
                                     <input type="file" accept="*/*" onchange="uploadSelectedMedia(this,'admin-hero-image-5','image')" class="w-full text-[11px] text-gray-300">
                                     <input type="hidden" id="admin-hero-image-5">
-                                    <p class="text-[10px] text-gray-500 mt-1">الصورة 5</p>
+                                    <div class="flex items-center justify-between gap-2 mt-2"><p class="text-[10px] text-gray-500">الصورة 5</p><button type="button" onclick="clearHeroImage(5)" class="text-[10px] text-red-400 font-bold">حذف الصورة</button></div>
                                 </div>
                             </div>
                         </div>
@@ -1184,7 +1184,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
         if (!['fire','cute'].includes(activeTheme)) activeTheme = 'fire';
         appState.hero = appState.hero || JSON.parse(JSON.stringify(DEFAULT_STATE.hero));
-        appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
+        appState.hero.images = Array.isArray(appState.hero.images)
             ? appState.hero.images.slice(0, 5)
             : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
         let cart = JSON.parse(localStorage.getItem('huwayda_line_cart')) || [];
@@ -1464,8 +1464,11 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             document.getElementById('hero-title').innerHTML = escapedTitle.replace(/ناري/g, '<span class="text-fire-gradient">ناري</span>');
             document.getElementById('hero-subtitle').textContent = hero.subtitle;
             const slides = (hero.images || [hero.bgImage]).filter(Boolean);
-            if (!slides.length) return;
-            if (heroSlideTimer) clearInterval(heroSlideTimer);
+            if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; }
+            if (!slides.length) {
+                document.getElementById('hero-bg').style.backgroundImage = 'none';
+                return;
+            }
             heroSlideIndex = Math.min(heroSlideIndex, slides.length - 1);
             const paint = () => {
                 const image = slides[heroSlideIndex % slides.length];
@@ -2932,6 +2935,16 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             `).join('');
         }
 
+        function clearHeroImage(slot) {
+            const input = document.getElementById('admin-hero-image-' + slot);
+            const preview = document.getElementById('admin-hero-preview-' + slot);
+            if (!input || !preview) return;
+            input.value = '';
+            preview.src = 'https://placehold.co/600x300/13161f/ff6b00?text=No+Image';
+            const fileInput = preview.parentElement?.querySelector('input[type="file"]');
+            if (fileInput) fileInput.value = '';
+        }
+
         function saveHeroSettings(e) {
             e.preventDefault();
             const hero = getThemeHero(adminThemeTarget);
@@ -2940,11 +2953,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             hero.images = Array.from({length: 5}, (_, i) =>
                 document.getElementById(`admin-hero-image-${i + 1}`).value.trim()
             ).filter(Boolean);
-            if (!hero.images.length) {
-                showToast('ارفع صورة واحدة على الأقل للواجهة الرئيسية.', 'error');
-                return;
-            }
-            hero.bgImage = hero.images[0];
+            hero.bgImage = hero.images[0] || '';
             if (adminThemeTarget === 'fire') appState.hero = JSON.parse(JSON.stringify(hero));
             saveState();
             showToast('تم حفظ إعدادات وصور الثيم المحدد بشكل مستقل.');
@@ -3223,7 +3232,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     ensureStoreCategories();
                     appState.hero = appState.hero || JSON.parse(JSON.stringify(DEFAULT_STATE.hero));
                     appState.whatsapp = appState.whatsapp || JSON.parse(JSON.stringify(DEFAULT_STATE.whatsapp));
-                    appState.hero.images = Array.isArray(appState.hero.images) && appState.hero.images.length
+                    appState.hero.images = Array.isArray(appState.hero.images)
                         ? appState.hero.images.slice(0, 5)
                         : [appState.hero.bgImage || DEFAULT_STATE.hero.bgImage];
                     appState.themes = appState.themes || {fire:{hero:JSON.parse(JSON.stringify(appState.hero))},cute:{hero:JSON.parse(JSON.stringify(CUTE_HERO_DEFAULT))}};
