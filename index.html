@@ -130,6 +130,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 @media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
 @media(min-width:768px){.mobile-store-nav{display:none!important}}
 
+        @media(max-width:767px){header .md\\:hidden{display:none!important}}
         .store-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
         .store-menu-panel{position:fixed;z-index:111;top:12px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;background:#151821;color:#fff;border:1px solid #343846;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
         .store-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px;border-radius:12px;color:#f3f4f6;background:transparent;font-weight:800;font-size:14px}
@@ -336,7 +337,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     </div>
                     <div>
                         <h4 class="font-bold text-sm sm:text-base">استبدال المقاسات</h4>
-                        <p class="text-xs text-gray-400">ضمان تبديل سهل ومجاني</p>
+                        <p class="text-xs text-gray-400">ضمان تبديل سريع</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -530,7 +531,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
     <aside id="store-menu-panel" class="store-menu-panel hidden" aria-label="قائمة المتجر">
         <div class="flex items-center justify-between mb-4"><strong class="text-lg">القائمة</strong><button type="button" onclick="toggleStoreMenu(false)" class="w-9 h-9 rounded-xl bg-dark-700 text-white"><i class="fa-solid fa-xmark"></i></button></div>
         <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-house"></i> الرئيسية</button>
-        <button type="button" onclick="document.getElementById('shoppable-reels-section')?.scrollIntoView({behavior:'smooth'});toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-play"></i> الريلز</button>
+        <button type="button" onclick="document.getElementById('reels-section')?.scrollIntoView({behavior:'smooth'});toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-play"></i> الريلز</button>
         <div class="relative my-3"><input id="store-menu-search" type="search" oninput="handleSearch(this.value)" placeholder="ابحث عن منتج أو رقم موديل..." class="w-full bg-dark-800 border border-dark-600 rounded-xl py-3 pr-10 pl-3 text-sm text-white"><i class="fa-solid fa-magnifying-glass absolute right-3 top-3.5 text-gray-400"></i></div>
         <div id="store-menu-categories" class="space-y-1"></div><div class="border-t border-dark-600 my-3"></div>
         <button type="button" onclick="toggleStoreTheme();toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-palette"></i><span id="theme-toggle-label">تغيير الثيم</span></button>
