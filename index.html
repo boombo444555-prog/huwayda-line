@@ -1557,9 +1557,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 const prod = appState.products.find(p => p.id === reel.productId);
                 const reelTheme = reel.theme || 'both';
                 const productTheme = prod?.theme || 'both';
-                return prod && visibleCatIds.includes(prod.category) &&
+                return (!prod || visibleCatIds.includes(prod.category)) &&
                     (reelTheme === 'both' || reelTheme === activeTheme) &&
-                    (productTheme === 'both' || productTheme === activeTheme);
+                    (!prod || productTheme === 'both' || productTheme === activeTheme);
             });
 
             if (validReels.length === 0) {
@@ -2036,9 +2036,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 const product = appState.products.find(p => p.id === item.productId);
                 const itemTheme = item.theme || 'both';
                 const productTheme = product?.theme || 'both';
-                return !!item.videoUrl && !!product && visibleCatIds.includes(product.category) &&
+                return !!item.videoUrl && (!product || visibleCatIds.includes(product.category)) &&
                     (itemTheme === 'both' || itemTheme === activeTheme) &&
-                    (productTheme === 'both' || productTheme === activeTheme);
+                    (!product || productTheme === 'both' || productTheme === activeTheme);
             });
         }
 
