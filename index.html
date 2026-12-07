@@ -134,7 +134,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         .store-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
         .store-menu-panel{position:fixed;z-index:111;top:12px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;background:#151821;color:#fff;border:1px solid #343846;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
         .store-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px;border-radius:12px;color:#f3f4f6;background:transparent;font-weight:800;font-size:14px}
-        .store-menu-item:hover{background:#252a36}.store-menu-trigger{min-width:42px}
+        .store-menu-item:hover{background:#252a36}.store-menu-trigger{min-width:42px}body.cute-theme .store-menu-trigger{background:#fff;border-color:#fbcfe8;color:#5b3450}
         body.cute-theme .store-menu-panel{background:#fff5f8;color:#3b1c32;border-color:#fbcfe8}
         body.cute-theme .store-menu-item{color:#5b3450}body.cute-theme .store-menu-item:hover{background:#ffe4ef}
         body.cute-theme #reels-section{background:#fff5f8;border-color:#fbcfe8;color:#3b1c32}
@@ -2175,10 +2175,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         })();
 
         // --- 7. SHOPPING CART & WHATSAPP CHECKOUT ---
-        let selectedShippingArea=localStorage.getItem('huwayda_shipping_area')||'';
+        let selectedShippingArea='';
         const shippingFees={'الضفة':20,'القدس':30,'الداخل':65};
         function getShippingFee(){return shippingFees[selectedShippingArea]||0;}
-        function setShippingArea(area){if(!Object.prototype.hasOwnProperty.call(shippingFees,area))return;selectedShippingArea=area;localStorage.setItem('huwayda_shipping_area',area);document.querySelectorAll('input[name="shipping-area"]').forEach(r=>r.checked=r.value===area);renderCart();}
+        function setShippingArea(area){if(!Object.prototype.hasOwnProperty.call(shippingFees,area))return;selectedShippingArea=area;document.querySelectorAll('input[name="shipping-area"]').forEach(r=>r.checked=r.value===area);renderCart();}
         function toggleCart() {
             const drawer = document.getElementById('cart-drawer');
             const backdrop = document.getElementById('cart-backdrop');
