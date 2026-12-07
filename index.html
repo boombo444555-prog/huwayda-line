@@ -483,11 +483,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             </div>
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
                 <p>© 2026 Huwayda Line. جميع الحقوق محفوظة.</p>
-                <div class="flex items-center gap-4 text-base">
-                    <a href="#" class="hover:text-fire-red transition"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" class="hover:text-fire-red transition"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#" class="hover:text-fire-red transition"><i class="fa-brands fa-whatsapp"></i></a>
-                </div>
+                <div id="store-social-links" class="flex items-center gap-4 text-xl" aria-label="روابط التواصل الاجتماعي"></div>
             </div>
         </div>
     </footer>
@@ -925,7 +921,19 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                             <label class="block text-xs font-bold text-gray-300 mb-2">الرقم الأساسي الذي يستقبل رسائل الموقع والطلبات</label>
                             <select id="whatsapp-primary" class="w-full sm:max-w-xs bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><option value="one">رقم واتساب الأول</option><option value="two">رقم واتساب الثاني</option></select>
                         </div>
-                        <button type="submit" class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-xl text-sm font-extrabold">حفظ أرقام واتساب</button>
+                        <div class="border-t border-dark-600 pt-5">
+                            <h4 class="font-black text-base mb-1">روابط التواصل الاجتماعي</h4>
+                            <p class="text-xs text-gray-400 mb-4">أضف رابط كل حساب، وفَعّل علامة الصح بجانبه حتى يظهر للزوار في أسفل الموقع.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-instagram" class="text-sm font-bold"><i class="fa-brands fa-instagram ml-1"></i> Instagram</label><input id="social-instagram" type="url" dir="ltr" placeholder="https://instagram.com/..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-instagram-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-tiktok" class="text-sm font-bold"><i class="fa-brands fa-tiktok ml-1"></i> TikTok</label><input id="social-tiktok" type="url" dir="ltr" placeholder="https://tiktok.com/@..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-tiktok-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-whatsapp2" class="text-sm font-bold"><i class="fa-brands fa-whatsapp ml-1"></i> WhatsApp إضافي</label><input id="social-whatsapp2" type="url" dir="ltr" placeholder="https://wa.me/970..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-whatsapp2-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-snapchat" class="text-sm font-bold"><i class="fa-brands fa-snapchat ml-1"></i> Snapchat</label><input id="social-snapchat" type="url" dir="ltr" placeholder="https://snapchat.com/add/..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-snapchat-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-threads" class="text-sm font-bold"><i class="fa-brands fa-threads ml-1"></i> Threads</label><input id="social-threads" type="url" dir="ltr" placeholder="https://threads.net/@..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-threads-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                                <div class="bg-dark-900 border border-dark-600 rounded-xl p-3 space-y-2"><label for="social-twitter" class="text-sm font-bold"><i class="fa-brands fa-x-twitter ml-1"></i> X / Twitter</label><input id="social-twitter" type="url" dir="ltr" placeholder="https://x.com/..." class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><label class="flex items-center gap-2 text-xs text-gray-300"><input id="social-twitter-visible" type="checkbox" class="accent-green-500"> إظهار الرابط</label></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-xl text-sm font-extrabold">حفظ الإعدادات</button>
                     </form>
                 </div>
             </div>
@@ -1433,6 +1441,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             renderProducts();
             renderFeedbackReels();
             renderCart();
+            renderSocialLinks();
             updatePendingBadge();
             applyStoreTranslations();
         }
@@ -2418,6 +2427,35 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
         }
 
+        const SOCIAL_LINK_FIELDS = [
+            {key:'instagram', input:'social-instagram', icon:'fa-instagram', label:'Instagram'},
+            {key:'tiktok', input:'social-tiktok', icon:'fa-tiktok', label:'TikTok'},
+            {key:'whatsapp2', input:'social-whatsapp2', icon:'fa-whatsapp', label:'WhatsApp'},
+            {key:'snapchat', input:'social-snapchat', icon:'fa-snapchat', label:'Snapchat'},
+            {key:'threads', input:'social-threads', icon:'fa-threads', label:'Threads'},
+            {key:'twitter', input:'social-twitter', icon:'fa-x-twitter', label:'X'}
+        ];
+
+        function renderSocialLinks() {
+            const container = document.getElementById('store-social-links');
+            if (!container) return;
+            const links = appState.socialLinks || {};
+            container.replaceChildren();
+            SOCIAL_LINK_FIELDS.forEach(item => {
+                const entry = links[item.key] || {};
+                const url = String(entry.url || '').trim();
+                if (!entry.visible || !url || !/^https?:\\/\\//i.test(url)) return;
+                const a = document.createElement('a');
+                a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.className = 'hover:text-fire-red transition';
+                a.setAttribute('aria-label', item.label);
+                a.title = item.label;
+                const icon = document.createElement('i');
+                icon.className = 'fa-brands ' + item.icon;
+                a.appendChild(icon); container.appendChild(a);
+            });
+        }
+
         function renderAdminWhatsAppSettings() {
             const config = appState.whatsapp || {primary:'one', numbers:{one:{countryCode:'970',phone:''},two:{countryCode:'972',phone:''}}};
             const one = config.numbers?.one || {countryCode:'970',phone:''};
@@ -2428,6 +2466,13 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             set('whatsapp-two-code', two.countryCode || '972');
             set('whatsapp-two-phone', two.phone || '');
             set('whatsapp-primary', config.primary || 'one');
+            const links = appState.socialLinks || {};
+            SOCIAL_LINK_FIELDS.forEach(item => {
+                const entry = links[item.key] || {};
+                set(item.input, entry.url || '');
+                const checkbox = document.getElementById(item.input + '-visible');
+                if (checkbox) checkbox.checked = !!entry.visible;
+            });
         }
 
         function saveWhatsAppSettings(event) {
@@ -2438,9 +2483,17 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const primary = document.getElementById('whatsapp-primary').value;
             if (primary === 'one' && !normalizeWhatsAppEntry(one) && normalizeWhatsAppEntry(two)) { showToast('الرقم الأول فارغ؛ اختر الرقم الثاني كأساسي.', 'error'); return; }
             if (primary === 'two' && !normalizeWhatsAppEntry(two) && normalizeWhatsAppEntry(one)) { showToast('الرقم الثاني فارغ؛ اختر الرقم الأول كأساسي.', 'error'); return; }
+            const socialLinks = {};
+            SOCIAL_LINK_FIELDS.forEach(item => {
+                const url = document.getElementById(item.input).value.trim();
+                const visible = document.getElementById(item.input + '-visible').checked;
+                if (url && !/^https?:\\/\\//i.test(url)) { showToast('تأكد أن رابط ' + item.label + ' يبدأ بـ https:// أو http://', 'error'); return; }
+                socialLinks[item.key] = {url, visible:visible && !!url};
+            });
             appState.whatsapp = {primary, numbers:{one,two}};
+            appState.socialLinks = socialLinks;
             saveState();
-            showToast('تم حفظ أرقام واتساب وربطها بزر التواصل والطلبات.');
+            showToast('تم حفظ أرقام واتساب وروابط التواصل.');
         }
 
         function renderAdminAll() {
