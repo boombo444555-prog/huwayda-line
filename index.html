@@ -130,6 +130,19 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 @media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
 @media(min-width:768px){.mobile-store-nav{display:none!important}}
 
+        .store-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+        .store-menu-panel{position:fixed;z-index:111;top:12px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;background:#151821;color:#fff;border:1px solid #343846;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+        .store-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px;border-radius:12px;color:#f3f4f6;background:transparent;font-weight:800;font-size:14px}
+        .store-menu-item:hover{background:#252a36}.store-menu-trigger{min-width:42px}
+        body.cute-theme .store-menu-panel{background:#fff5f8;color:#3b1c32;border-color:#fbcfe8}
+        body.cute-theme .store-menu-item{color:#5b3450}body.cute-theme .store-menu-item:hover{background:#ffe4ef}
+        body.cute-theme #reel-modal{background:rgba(255,245,248,.96)!important}
+        body.cute-theme #reel-modal>div{background:#fff5f8!important;border-color:#fbcfe8!important;color:#3b1c32!important}
+        body.cute-theme #reel-modal-body{background:#fff0f6!important}
+        body.cute-theme #reel-modal .text-white{color:#3b1c32!important}
+        body.cute-theme #reel-modal .bg-dark-900{background:#fff5f8!important}
+        @media(max-width:767px){body{padding-bottom:64px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846}.mobile-store-nav button{width:100%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800}.mobile-store-nav i{font-size:21px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}}
+        @media(min-width:768px){.mobile-store-nav{display:none!important}}
         /* Mobile-first reel viewer: fit the phone viewport and respect safe areas */
         #reel-modal { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
         #reel-modal > div { width: min(100%, 420px); max-height: 94dvh; }
@@ -235,14 +248,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-2.5 sm:gap-3"><select id="store-language" aria-label="Language" onchange="setStoreLanguage(this.value)" class="bg-dark-800 border border-dark-600 rounded-xl px-2 py-2 text-xs font-bold text-white"><option value="ar">العربية</option><option value="he">עברית</option><option value="en">English</option></select>
-                <button id="theme-toggle-button" class="theme-switch-btn" onclick="toggleStoreTheme()"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i><span id="theme-toggle-label">الثيم الزهري 🌸</span></button>
-                <!-- Admin Panel Toggle Button -->
-                <button onclick="openAdminAuth()" title="لوحة التحكم" 
-                    class="bg-dark-800 hover:bg-dark-700 border border-dark-600 hover:border-fire-orange text-gray-200 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
-                    <i class="fa-solid fa-sliders text-fire-orange"></i>
-                    <span class="hidden sm:inline">لوحة التحكم</span>
-                </button>
+            <div class="flex items-center gap-2.5 sm:gap-3"><button type="button" onclick="toggleStoreMenu()" aria-label="القائمة" class="store-menu-trigger bg-dark-800 hover:bg-dark-700 border border-dark-600 text-white px-3 py-2.5 rounded-xl font-bold"><i class="fa-solid fa-bars text-lg"></i></button>
 
                 <!-- Cart Button -->
                 <button onclick="toggleCart()" 
@@ -490,6 +496,14 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     <i class="fa-solid fa-location-dot text-fire-orange"></i>
                     <span>بيانات التوصيل السريع:</span>
                 </p>
+                <div class="rounded-xl border border-dark-600 bg-dark-800 p-3 space-y-2">
+                    <p class="text-sm font-black text-white">منطقة التوصيل <span class="text-red-400">*</span></p>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <label class="flex flex-col items-center gap-1 rounded-lg border border-dark-600 p-2 text-center"><input type="radio" name="shipping-area" value="الضفة" onchange="setShippingArea(this.value)" class="accent-pink-500"><b>الضفة</b><span>20 ₪</span></label>
+                        <label class="flex flex-col items-center gap-1 rounded-lg border border-dark-600 p-2 text-center"><input type="radio" name="shipping-area" value="القدس" onchange="setShippingArea(this.value)" class="accent-pink-500"><b>القدس</b><span>30 ₪</span></label>
+                        <label class="flex flex-col items-center gap-1 rounded-lg border border-dark-600 p-2 text-center"><input type="radio" name="shipping-area" value="الداخل" onchange="setShippingArea(this.value)" class="accent-pink-500"><b>الداخل</b><span>65 ₪</span></label>
+                    </div>
+                </div>
                 <input type="text" id="cust-name" placeholder="الاسم الكامل *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
                 <div class="grid grid-cols-2 gap-2">
                     <input type="tel" id="cust-phone" placeholder="رقم الهاتف *" class="w-full bg-dark-800 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-fire-red">
@@ -498,8 +512,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <div class="grid grid-cols-2 gap-2"><label class="flex items-center gap-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm"><input type="radio" name="order-kind" value="شراء" checked class="accent-orange-500"><span>شراء</span></label><label class="flex items-center gap-2 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2 text-sm"><input type="radio" name="order-kind" value="تبديل" class="accent-orange-500"><span>تبديل</span></label></div>
             </div>
 
+            <div class="flex items-center justify-between text-sm"><span class="text-gray-400">قيمة التوصيل:</span><b id="cart-shipping-price" class="text-fire-orange">اختر منطقة التوصيل</b></div>
             <div class="pt-2 border-t border-dark-600/80 flex items-center justify-between">
-                <span class="text-gray-400 font-bold">الإجمالي الكلي:</span>
+                <span class="text-gray-400 font-bold">الإجمالي شامل التوصيل:</span>
                 <span id="cart-total-price" class="text-2xl font-black text-fire-gradient">0 ₪</span>
             </div>
 
@@ -510,13 +525,18 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         </div>
     </aside>
 
-    <nav class="mobile-store-nav" aria-label="التنقل الرئيسي">
-        <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>
-        <button onclick="document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-shirt"></i><span>الأقسام</span></button>
-        <button onclick="toggleStoreTheme()"><i class="fa-solid fa-palette"></i><span>الثيم</span></button>
-        <button onclick="toggleCart()"><i class="fa-solid fa-bag-shopping"></i><span>السلة</span></button>
-        <button onclick="openAdminAuth()"><i class="fa-solid fa-sliders"></i><span>الإدارة</span></button>
-    </nav>
+    <nav class="mobile-store-nav" aria-label="القائمة الرئيسية"><button type="button" onclick="toggleStoreMenu()" aria-label="فتح القائمة"><i class="fa-solid fa-bars"></i><span>القائمة</span></button></nav>
+    <div id="store-menu-backdrop" class="store-menu-backdrop hidden" onclick="toggleStoreMenu(false)"></div>
+    <aside id="store-menu-panel" class="store-menu-panel hidden" aria-label="قائمة المتجر">
+        <div class="flex items-center justify-between mb-4"><strong class="text-lg">القائمة</strong><button type="button" onclick="toggleStoreMenu(false)" class="w-9 h-9 rounded-xl bg-dark-700 text-white"><i class="fa-solid fa-xmark"></i></button></div>
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-house"></i> الرئيسية</button>
+        <button type="button" onclick="document.getElementById('shoppable-reels-section')?.scrollIntoView({behavior:'smooth'});toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-play"></i> الريلز</button>
+        <div class="relative my-3"><input id="store-menu-search" type="search" oninput="handleSearch(this.value)" placeholder="ابحث عن منتج أو رقم موديل..." class="w-full bg-dark-800 border border-dark-600 rounded-xl py-3 pr-10 pl-3 text-sm text-white"><i class="fa-solid fa-magnifying-glass absolute right-3 top-3.5 text-gray-400"></i></div>
+        <div id="store-menu-categories" class="space-y-1"></div><div class="border-t border-dark-600 my-3"></div>
+        <button type="button" onclick="toggleStoreTheme();toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-palette"></i><span id="theme-toggle-label">تغيير الثيم</span></button>
+        <button type="button" onclick="openAdminAuth();toggleStoreMenu(false)" class="store-menu-item"><i class="fa-solid fa-sliders"></i> لوحة التحكم</button>
+        <button type="button" disabled title="فقط لزبائن VIP" class="store-menu-item opacity-45 cursor-not-allowed"><i class="fa-solid fa-crown"></i> تسجيل الدخول — فقط لزبائن VIP</button>
+    </aside>
 
     <!-- ==================== PRODUCT DETAIL & REVIEWS MODAL ==================== -->
     <div id="product-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
@@ -1107,198 +1127,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{let existing=appState.categories.find(item=>item.id===cat.id);if(!existing){appState.categories.push({...cat});return;}if(!String(existing.name||'').trim())existing.name=cat.name;if(!String(existing.prefix||'').trim())existing.prefix=cat.prefix;if(!existing.icon)existing.icon=cat.icon;});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
         ensureStoreCategories();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
-        let storeLanguage=localStorage.getItem('huwayda-language')||'ar';
-        const languageLabels={
-            en:{
-                'الرئيسية':'Home','الريلز':'Reels','آراء العملاء':'Customer reviews','العودة للمتجر':'Back to store',
-                'إدارة المنتجات والموديلات':'Product and model management','إظهار / إخفاء الأقسام':'Show / hide categories',
-                'الواجهة والريلز':'Homepage and reels','إعدادات واتساب':'WhatsApp settings','مراجعة التعليقات':'Review comments',
-                'بيانات التوصيل السريع:':'Delivery details:','الاسم الكامل *':'Full name *','رقم الهاتف *':'Phone number *',
-                'المدينة / العنوان *':'City / address *','رقم هاتف ثاني للتواصل (اختياري)':'Second contact phone (optional)',
-                'شراء':'Buy','تبديل':'Exchange','الإجمالي الكلي:':'Grand total:','القسم *':'Category *',
-                'اسم المنتج *':'Product name *','السعر (₪) *':'Price (₪) *','السلة':'Cart','أضف للسلة':'Add to cart',
-                'أضف إلى السلة':'Add to cart','سلة المشتريات فارغة':'Your shopping cart is empty',
-                'أضف منتجاتك الرياضية المفضلة لتبدأ الطلب':'Add your favorite products to start your order',
-                'عرض التفاصيل والتقييمات':'View details and reviews','المقاس:':'Size:','الكمية:':'Quantity:',
-                'إزالة':'Remove','متابعة التسوق':'Continue shopping','إتمام الطلب':'Checkout','تأكيد الطلب':'Confirm order',
-                'ابحث عن منتج أو رقم موديل...':'Search for a product or model number...','ابحث بالاسم أو كود الموديل (SH-101)...':'Search by name or model code (SH-101)...',
-                'تسوق التشكيلة الآن':'Shop the collection','شاهد الريلز':'Watch reels','تشكيلة الأداء الخارق 2026':'2026 Performance Collection',
-                'خامات احترافية':'Premium materials','تقنية Dry-Fit ومرونة فائقة':'Dry-Fit technology and superior flexibility',
-                'شحن سريع ومباشر':'Fast direct shipping','توصيل لباب المنزل خلال 48 ساعة':'Delivery to your door within 48 hours',
-                'استبدال المقاسات':'Size exchange','ضمان تبديل سهل ومجاني':'Easy, free exchanges',
-                'لوحة التحكم':'Admin panel','الثيم الزهري 🌸':'Floral theme 🌸','الثيم الرياضي 🔥':'Sports theme 🔥',
-                'الكل':'All','ملابس رياضية':'Sportswear','أحذية':'Shoes','لانجري':'Lingerie',
-                'أدوات رياضية':'Sports equipment','ملابس أطفال':'Kids clothing','لبس سبور':'Sports outfits',
-                'جاكيتات':'Jackets','بنطلونات':'Pants','المنتجات':'Products','التقييمات':'Reviews',
-                'لا توجد منتجات':'No products found','السعر':'Price','تفاصيل المنتج':'Product details',
-                'اختر المقاس':'Choose a size','اختر اللون':'Choose a color','إرسال':'Submit','إلغاء':'Cancel',
-                'حفظ':'Save','حذف':'Delete','تعديل':'Edit','إغلاق':'Close','التالي':'Next','السابق':'Previous',
-                'الاسم':'Name','رقم الهاتف':'Phone number','العنوان':'Address','ملاحظات':'Notes',
-                'إضافة منتج':'Add product','حفظ التغييرات':'Save changes','تمت الإضافة للسلة':'Added to cart',
-                'تم حذف المنتج من السلة':'Item removed from cart','رمز المرور غير صحيح.':'Incorrect password.',
-                'غير مسجل الدخول':'Not signed in','الطلبات':'Orders','إدارة المنتجات':'Manage products',
-                'إظهار / إخفاء':'Show / hide','إعدادات المتجر':'Store settings','الأرشيف':'Archive'
-            },
-            he:{
-                'الرئيسية':'ראשי','الريلز':'סרטונים','آراء العملاء':'חוות דעת לקוחות','العودة للمتجر':'חזרה לחנות',
-                'إدارة المنتجات والموديلات':'ניהול מוצרים ודגמים','إظهار / إخفاء الأقسام':'הצגה / הסתרת קטגוריות',
-                'الواجهة والريلز':'דף הבית וסרטונים','إعدادات واتساب':'הגדרות WhatsApp','مراجعة التعليقات':'בדיקת תגובות',
-                'بيانات التوصيل السريع:':'פרטי משלוח:','الاسم الكامل *':'שם מלא *','رقم الهاتف *':'מספר טלפון *',
-                'المدينة / العنوان *':'עיר / כתובת *','رقم هاتف ثاني للتواصل (اختياري)':'טלפון נוסף ליצירת קשר (לא חובה)',
-                'شراء':'קנייה','تبديل':'החלפה','الإجمالي الكلي:':'סכום כולל:','القسم *':'קטגוריה *',
-                'اسم المنتج *':'שם המוצר *','السعر (₪) *':'מחיר (₪) *','السلة':'עגלת קניות','أضف للسلة':'הוסף לעגלה',
-                'أضف إلى السلة':'הוסף לעגלה','سلة المشتريات فارغة':'עגלת הקניות ריקה',
-                'أضف منتجاتك الرياضية المفضلة لتبدأ الطلب':'הוסיפו את מוצרי הספורט המועדפים עליכם כדי להתחיל בהזמנה',
-                'عرض التفاصيل والتقييمات':'צפייה בפרטים ובחוות דעת','المقاس:':'מידה:','الكمية:':'כמות:',
-                'إزالة':'הסר','متابعة التسوق':'המשך בקניות','إتمام الطلب':'מעבר לתשלום','تأكيد الطلب':'אישור הזמנה',
-                'ابحث عن منتج أو رقم موديل...':'חיפוש מוצר או מספר דגם...','ابحث بالاسم أو كود الموديل (SH-101)...':'חיפוש לפי שם או קוד דגם (SH-101)...',
-                'تسوق التشكيلة الآن':'לרכישת הקולקציה','شاهد الريلز':'צפו בסרטונים','تشكيلة الأداء الخارق 2026':'קולקציית ביצועים 2026',
-                'خامات احترافية':'חומרים איכותיים','تقنية Dry-Fit ومرونة فائقة':'טכנולוגיית Dry-Fit וגמישות מעולה',
-                'شحن سريع ومباشر':'משלוח מהיר וישיר','توصيل لباب المنزل خلال 48 ساعة':'משלוח עד הבית תוך 48 שעות',
-                'استبدال المقاسات':'החלפת מידות','ضمان تبديل سهل ومجاني':'החלפה קלה וחינמית',
-                'لوحة التحكم':'לוח ניהול','الثيم الزهري 🌸':'עיצוב פרחוני 🌸','الثيم الرياضي 🔥':'עיצוב ספורטיבי 🔥',
-                'الكل':'הכול','ملابس رياضية':'בגדי ספורט','أحذية':'נעליים','لانجري':'הלבשה תחתונה',
-                'أدوات رياضية':'ציוד ספורט','ملابس أطفال':'בגדי ילדים','لبس سبور':'חליפות ספורט',
-                'جاكيتات':'מעילים','بنطلونات':'מכנסיים','المنتجات':'מוצרים','التقييمات':'חוות דעת',
-                'لا توجد منتجات':'לא נמצאו מוצרים','السعر':'מחיר','تفاصيل المنتج':'פרטי המוצר',
-                'اختر المقاس':'בחירת מידה','اختر اللون':'בחירת צבע','إرسال':'שליחה','إلغاء':'ביטול',
-                'حفظ':'שמירה','حذف':'מחיקה','تعديل':'עריכה','إغلاق':'סגירה','التالي':'הבא','السابق':'הקודם',
-                'الاسم':'שם','رقم الهاتف':'מספר טלפון','العنوان':'כתובת','ملاحظات':'הערות',
-                'إضافة منتج':'הוספת מוצר','حفظ التغييرات':'שמירת שינויים','تمت الإضافة للسلة':'נוסף לעגלה',
-                'تم حذف المنتج من السلة':'המוצר הוסר מהעגלה','رمز المرور غير صحيح.':'הסיסמה שגויה.',
-                'غير مسجل الدخول':'לא מחובר','الطلبات':'הזמנות','إدارة المنتجات':'ניהול מוצרים',
-                'إظهار / إخفاء':'הצגה / הסתרה','إعدادات المتجر':'הגדרות החנות','الأرشيف':'ארכיון'
-            }
-        };
-        const originalUiText=new WeakMap();
-        const translationPromises=new Map();
-        const translationCache=new Map();
-        let translationGeneration=0;
-        function preserveBrand(text){
-            return String(text||'').replace(/Huwayda\\s*Line/gi,'__HUWAYDA_LINE_BRAND__');
-        }
-        function restoreBrand(text){
-            return String(text||'').replace(/__HUWAYDA_LINE_BRAND__/g,'Huwayda Line');
-        }
-        function isTranslatableTextNode(node){
-            if(!node || !node.nodeValue || !/[\\u0600-\\u06FF]/.test(node.nodeValue)) return false;
-            const parent=node.parentElement;
-            if(!parent || parent.closest('script,style,noscript,textarea,option,[contenteditable="true"],.notranslate,[translate="no"]')) return false;
-            return true;
-        }
-        async function requestUiTranslation(original,target){
-            const safeText=preserveBrand(original);
-            const key=target+'::'+safeText;
-            if(translationCache.has(key)) return translationCache.get(key);
-            if(translationPromises.has(key)) return translationPromises.get(key);
-            const promise=(async()=>{
-                const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(safeText);
-                const response=await fetch(url,{mode:'cors'});
-                if(!response.ok) throw new Error('Translation request failed: '+response.status);
-                const data=await response.json();
-                const translated=Array.isArray(data?.[0])?data[0].map(part=>part?.[0]||'').join(''):safeText;
-                const result=restoreBrand(translated);
-                translationCache.set(key,result);
-                return result;
-            })().catch(error=>{console.warn('[Huwayda translation]',error);return null;}).finally(()=>translationPromises.delete(key));
-            translationPromises.set(key,promise);
-            return promise;
-        }
-        async function translateUiNode(node,generation=translationGeneration){
-            if(!isTranslatableTextNode(node)) return;
-            if(!originalUiText.has(node)) originalUiText.set(node,node.nodeValue);
-            const original=originalUiText.get(node);
-            if(!original || !/[\\u0600-\\u06FF]/.test(original)) return;
-            const target=storeLanguage;
-            const dict=languageLabels[target]||{};
-            const trimmed=original.trim();
-            const direct=dict[trimmed];
-            const translated=direct ? original.replace(trimmed,direct) : await requestUiTranslation(original,target);
-            if(translated!==null && generation===translationGeneration && target===storeLanguage && node.isConnected) node.nodeValue=translated;
-        }
-        async function translateUiAttributes(root=document.body,generation=translationGeneration){
-            const attrs=['placeholder','aria-label','title','alt'];
-            const elements=root.matches?.('[placeholder],[aria-label],[title],[alt]')?[root,...root.querySelectorAll('[placeholder],[aria-label],[title],[alt]')]:root.querySelectorAll('[placeholder],[aria-label],[title],[alt]');
-            for(const el of elements){
-                for(const attr of attrs){
-                    if(!el.hasAttribute(attr)) continue;
-                    const key='hlOriginal_'+attr;
-                    if(!el.dataset[key]) el.dataset[key]=el.getAttribute(attr);
-                    const original=el.dataset[key];
-                    if(!/[\\u0600-\\u06FF]/.test(original)) continue;
-                    const translated=await requestUiTranslation(original,storeLanguage);
-                    if(translated!==null && generation===translationGeneration && el.isConnected) el.setAttribute(attr,translated);
-                }
-            }
-        }
-        async function translateVisibleUiNodes(root=document.body){
-            if(storeLanguage==='ar') return;
-            const generation=translationGeneration;
-            const nodes=[];
-            const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-            while(walker.nextNode()) if(isTranslatableTextNode(walker.currentNode)) nodes.push(walker.currentNode);
-            // A modest concurrency limit avoids rate limits and keeps the shop responsive.
-            for(let i=0;i<nodes.length;i+=4){
-                await Promise.all(nodes.slice(i,i+4).map(node=>translateUiNode(node,generation)));
-            }
-            await translateUiAttributes(root,generation);
-            // Translate option labels as well; product/category values remain unchanged.
-            root.querySelectorAll?.('option').forEach(async option=>{
-                if(!option.dataset.hlOriginalOption) option.dataset.hlOriginalOption=option.textContent;
-                const original=option.dataset.hlOriginalOption;
-                if(/[\\u0600-\\u06FF]/.test(original)){
-                    const translated=await requestUiTranslation(original,storeLanguage);
-                    if(translated!==null && generation===translationGeneration && option.isConnected) option.textContent=translated;
-                }
-            });
-        }
-        let uiTranslationObserver=null;
-        function applyStoreTranslations(){
-            translationGeneration++;
-            const generation=translationGeneration;
-            const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-            while(walker.nextNode()){
-                const node=walker.currentNode;
-                if(!originalUiText.has(node)) originalUiText.set(node,node.nodeValue);
-                node.nodeValue=originalUiText.get(node);
-            }
-            document.querySelectorAll('[data-hl-original_placeholder],[data-hl-original_aria-label],[data-hl-original_title],[data-hl-original_alt]').forEach(el=>{
-                for(const attr of ['placeholder','aria-label','title','alt']){
-                    const value=el.dataset['hlOriginal_'+attr];
-                    if(value!==undefined) el.setAttribute(attr,value);
-                }
-            });
-            document.querySelectorAll('option[data-hl-original-option]').forEach(option=>option.textContent=option.dataset.hlOriginalOption);
-            if(storeLanguage!=='ar') translateVisibleUiNodes(document.body,generation);
-            if(!uiTranslationObserver){
-                uiTranslationObserver=new MutationObserver(records=>{
-                    if(storeLanguage==='ar') return;
-                    const generationNow=translationGeneration;
-                    for(const record of records){
-                        if(record.type==='characterData'){
-                            const node=record.target;
-                            if(!originalUiText.has(node)) originalUiText.set(node,node.nodeValue);
-                            if(isTranslatableTextNode(node)) translateUiNode(node,generationNow);
-                        }
-                        for(const added of record.addedNodes||[]){
-                            if(added.nodeType===Node.TEXT_NODE){
-                                if(!originalUiText.has(added)) originalUiText.set(added,added.nodeValue);
-                                translateUiNode(added,generationNow);
-                            }else if(added.nodeType===Node.ELEMENT_NODE) translateVisibleUiNodes(added,generationNow);
-                        }
-                    }
-                });
-                uiTranslationObserver.observe(document.body,{childList:true,subtree:true});
-            }
-        }
-        function setStoreLanguage(lang){
-            storeLanguage=['ar','he','en'].includes(lang)?lang:'ar';
-            localStorage.setItem('huwayda-language',storeLanguage);
-            document.documentElement.lang=storeLanguage;
-            document.documentElement.dir=storeLanguage==='en'?'ltr':'rtl';
-            const el=document.getElementById('store-language');if(el)el.value=storeLanguage;
-            renderAll();
-        }
+        let storeLanguage='ar';
+        function applyStoreTranslations(){}
+        function setStoreLanguage(){storeLanguage='ar';document.documentElement.lang='ar';document.documentElement.dir='rtl';}
         let adminThemeTarget = 'fire';
         const CUTE_HERO_DEFAULT = {
             title: 'تألقي بإطلالة ناعمة وأناقة تليق بك',
@@ -1562,12 +1393,16 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             renderAll();
         }
 
+        function toggleStoreMenu(force){const panel=document.getElementById('store-menu-panel'),backdrop=document.getElementById('store-menu-backdrop');if(!panel||!backdrop)return;const open=typeof force==='boolean'?force:panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);backdrop.classList.toggle('hidden',!open);document.body.classList.toggle('overflow-hidden',open);}
+        function renderStoreMenuCategories(){const el=document.getElementById('store-menu-categories');if(!el)return;el.innerHTML='';(appState.categories||[]).filter(c=>c.visible).forEach(cat=>{const b=document.createElement('button');b.type='button';b.className='store-menu-item';b.innerHTML='<i class="fa-solid fa-shirt"></i>';b.append(document.createTextNode(cat.name));b.onclick=()=>{setCategory(cat.id);document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'});toggleStoreMenu(false);};el.appendChild(b);});}
+
         function renderAll() {
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             const toggleLabel = document.getElementById('theme-toggle-label');
             if (toggleLabel) toggleLabel.textContent = activeTheme === 'fire' ? 'الثيم الزهري 🌸' : 'الثيم الرياضي 🔥';
             renderHero();
             renderNavigationAndTabs();
+            renderStoreMenuCategories();
             renderShoppableReels();
             renderProducts();
             renderFeedbackReels();
@@ -2335,6 +2170,10 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         })();
 
         // --- 7. SHOPPING CART & WHATSAPP CHECKOUT ---
+        let selectedShippingArea=localStorage.getItem('huwayda_shipping_area')||'';
+        const shippingFees={'الضفة':20,'القدس':30,'الداخل':65};
+        function getShippingFee(){return shippingFees[selectedShippingArea]||0;}
+        function setShippingArea(area){if(!Object.prototype.hasOwnProperty.call(shippingFees,area))return;selectedShippingArea=area;localStorage.setItem('huwayda_shipping_area',area);document.querySelectorAll('input[name="shipping-area"]').forEach(r=>r.checked=r.value===area);renderCart();}
         function toggleCart() {
             const drawer = document.getElementById('cart-drawer');
             const backdrop = document.getElementById('cart-backdrop');
@@ -2395,8 +2234,12 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const totalEl = document.getElementById('cart-total-price');
 
             const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const shippingFee=getShippingFee();
+            const shippingEl=document.getElementById('cart-shipping-price');
+            if(shippingEl)shippingEl.textContent=selectedShippingArea?shippingFee+' ₪':'اختر منطقة التوصيل';
+            document.querySelectorAll('input[name="shipping-area"]').forEach(r=>r.checked=r.value===selectedShippingArea);
+            const totalPrice=subtotal+shippingFee;
             headerCount.textContent = totalQty;
             drawerCount.textContent = totalQty;
             totalEl.textContent = `${totalPrice} ₪`;
@@ -2442,16 +2285,18 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if(checkoutInProgress)return;
             if(!cart.length)return showToast('السلة فارغة! أضف منتجات أولاً.','error');
             const name=document.getElementById('cust-name').value.trim(),phone=document.getElementById('cust-phone').value.trim(),phone2=document.getElementById('cust-phone2')?.value.trim()||'',orderKind=document.querySelector('input[name="order-kind"]:checked')?.value||'شراء',city=document.getElementById('cust-city').value.trim();
+            if(!selectedShippingArea)return showToast('يرجى اختيار منطقة التوصيل أولاً.','error');
             if(!name||!phone||!city)return showToast('يرجى تعبئة الاسم ورقم الهاتف والعنوان لإتمام الطلب.','error');
             const number=getActiveWhatsAppNumber();if(!number)return showToast('أضف رقم واتساب من لوحة التحكم أولاً.','error');
             if(!supabaseClient)return showToast('تعذر حفظ الطلب حالياً؛ لم يتم فتح واتساب حتى لا يضيع الطلب.','error');
             const button=document.querySelector('#cart-footer button[onclick="checkoutWhatsApp()"]'),original=button?.innerHTML||'',waWindow=window.open('about:blank','_blank');
             checkoutInProgress=true;if(button){button.disabled=true;button.classList.add('opacity-60');button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>جاري حفظ الطلب...</span>';}
             try{
+                window.checkoutOrderMeta={...(window.checkoutOrderMeta||{}),shippingArea:selectedShippingArea,shippingFee:getShippingFee()};
                 const items=cart.map((it,n)=>({productId:String(it.productId||''),sku:String(it.sku||''),title:String(it.title||''),category:String(it.category||''),size:String(it.size||''),qty:Math.max(1,Math.floor(Number(it.qty)||1)),price:Math.max(0,Number(it.price)||0),image:String(it.image||''),...(n===0&&window.checkoutOrderMeta?{orderMeta:window.checkoutOrderMeta}:{})}));
                 const {data,error}=await supabaseClient.rpc('create_whatsapp_order',{p_customer_name:name,p_phone:phone,p_alternate_phone:phone2,p_address:city,p_order_kind:orderKind,p_items:items});if(error)throw error;
                 const saved=Array.isArray(data)?data[0]:data;if(!saved?.order_number)throw new Error('لم يرجع رقم الطلب من قاعدة البيانات.');
-                const code=formatOrderNumber(saved.order_number);let msg='🔥 *طلب جديد من متجر Huwayda Line* 🔥\n\n👤 *الاسم:* '+name+'\n📱 *الهاتف:* '+phone+'\n📍 *العنوان:* '+city+'\n🧾 *نوع الطلب:* '+orderKind+'\n--------------------------\n🛒 *تفاصيل المنتجات:*\n';if(window.checkoutOrderMeta?.isVip)msg+='👑 *زبون VIP* — الرمز: '+window.checkoutOrderMeta.vipCode+'\n';const ex=window.checkoutOrderMeta?.exchangeDetails;if(ex){msg+='🔄 *تفاصيل التبديل*\nالقطعة القديمة: '+ex.oldProductTitle+' | '+ex.oldSize+'\nالقطعة البديلة: '+ex.newProductTitle+' | '+ex.newSize+'\n';if(ex.previousOrderNumber)msg+='رقم الطلب السابق: '+ex.previousOrderNumber+'\n';if(Number(saved.total)>0)msg+='فرق السعر المطلوب: '+Number(saved.total)+' ₪\n';else if(Number(ex.oldProductPrice)>Number(ex.newProductPrice||0))msg+='رصيد للزبونة: '+(Number(ex.oldProductPrice)-Number(ex.newProductPrice||0))+' ₪\n';}
+                const code=formatOrderNumber(saved.order_number);let msg='🔥 *طلب جديد من متجر Huwayda Line* 🔥\n\n👤 *الاسم:* '+name+'\n📱 *الهاتف:* '+phone+'\n📍 *العنوان:* '+city+'\n🚚 *منطقة التوصيل:* '+selectedShippingArea+'\n💵 *التوصيل:* '+getShippingFee()+' ₪\n🧾 *نوع الطلب:* '+orderKind+'\n--------------------------\n🛒 *تفاصيل المنتجات:*\n';if(window.checkoutOrderMeta?.isVip)msg+='👑 *زبون VIP* — الرمز: '+window.checkoutOrderMeta.vipCode+'\n';const ex=window.checkoutOrderMeta?.exchangeDetails;if(ex){msg+='🔄 *تفاصيل التبديل*\nالقطعة القديمة: '+ex.oldProductTitle+' | '+ex.oldSize+'\nالقطعة البديلة: '+ex.newProductTitle+' | '+ex.newSize+'\n';if(ex.previousOrderNumber)msg+='رقم الطلب السابق: '+ex.previousOrderNumber+'\n';if(Number(saved.total)>0)msg+='فرق السعر المطلوب: '+Number(saved.total)+' ₪\n';else if(Number(ex.oldProductPrice)>Number(ex.newProductPrice||0))msg+='رصيد للزبونة: '+(Number(ex.oldProductPrice)-Number(ex.newProductPrice||0))+' ₪\n';}
                 if(window.checkoutOrderMeta?.exchangeDetails){const ex=window.checkoutOrderMeta.exchangeDetails;msg+='1) '+ex.newProductSku+' | '+ex.newSize+' | '+(Number(saved.total||0)>0?'فرق السعر: '+Number(saved.total)+' ₪':'بدون مبلغ إضافي')+'\n';}else{items.forEach((it,n)=>{msg+=(n+1)+') '+it.sku+' | '+it.size+' | ×'+it.qty+' | '+(it.price*it.qty)+'₪\n';});}
                 msg+='--------------------------\n💰 *الإجمالي الكلي:* '+Number(saved.total||0)+' ₪';
                 const url='https://wa.me/'+number+'?text='+encodeURIComponent(msg);if(waWindow)waWindow.location.replace(url);else window.location.href=url;
