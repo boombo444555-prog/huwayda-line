@@ -96,6 +96,7 @@
     refreshArchive();
   }
   async function checkSession() {
+    if(typeof supabaseClient==='undefined'||!supabaseClient?.auth)throw new Error('خدمة الأرشيف غير متصلة. حدّث الصفحة وحاول مجدداً.');
     const {data,error} = await supabaseClient.auth.getSession();
     if (error || !data.session) throw new Error('سجّل دخول حساب الإدارة من تبويب الواجهة والريلز أولاً.');
   }
@@ -335,7 +336,7 @@
   window.openHuwaydaImageArchive=openArchive;
   function boot(){
     ensureUI();
-    if($('image-archive-panel') && !window.__huwaydaArchiveAuthHook){
+    if($('image-archive-panel') && !window.__huwaydaArchiveAuthHook && typeof supabaseClient!=='undefined' && supabaseClient?.auth?.onAuthStateChange){
       window.__huwaydaArchiveAuthHook=true;
       supabaseClient.auth.onAuthStateChange(()=>{if(!$('image-archive-panel').classList.contains('hidden'))refreshArchive();});
     }
