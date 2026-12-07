@@ -2444,7 +2444,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             SOCIAL_LINK_FIELDS.forEach(item => {
                 const entry = links[item.key] || {};
                 const url = String(entry.url || '').trim();
-                if (!entry.visible || !url || !/^https?:\\/\\//i.test(url)) return;
+                if (!entry.visible || !url || !(url.startsWith('https://') || url.startsWith('http://'))) return;
                 const a = document.createElement('a');
                 a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
                 a.className = 'hover:text-fire-red transition';
@@ -2484,12 +2484,15 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             if (primary === 'one' && !normalizeWhatsAppEntry(one) && normalizeWhatsAppEntry(two)) { showToast('الرقم الأول فارغ؛ اختر الرقم الثاني كأساسي.', 'error'); return; }
             if (primary === 'two' && !normalizeWhatsAppEntry(two) && normalizeWhatsAppEntry(one)) { showToast('الرقم الثاني فارغ؛ اختر الرقم الأول كأساسي.', 'error'); return; }
             const socialLinks = {};
-            SOCIAL_LINK_FIELDS.forEach(item => {
+            for (const item of SOCIAL_LINK_FIELDS) {
                 const url = document.getElementById(item.input).value.trim();
                 const visible = document.getElementById(item.input + '-visible').checked;
-                if (url && !/^https?:\\/\\//i.test(url)) { showToast('تأكد أن رابط ' + item.label + ' يبدأ بـ https:// أو http://', 'error'); return; }
+                if (url && !(url.startsWith('https://') || url.startsWith('http://'))) {
+                    showToast('تأكد أن رابط ' + item.label + ' يبدأ بـ https:// أو http://', 'error');
+                    return;
+                }
                 socialLinks[item.key] = {url, visible:visible && !!url};
-            });
+            }
             appState.whatsapp = {primary, numbers:{one,two}};
             appState.socialLinks = socialLinks;
             saveState();
