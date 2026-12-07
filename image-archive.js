@@ -332,6 +332,7 @@
       }));
     } catch(err){host.innerHTML='<p class="text-xs text-red-300">'+esc(err.message||String(err))+'</p>';}
   }
+  window.openHuwaydaImageArchive=openArchive;
   function boot(){
     ensureUI();
     if($('image-archive-panel') && !window.__huwaydaArchiveAuthHook){
