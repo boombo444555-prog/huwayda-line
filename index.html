@@ -2611,7 +2611,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         async function saveProduct(e){
             e.preventDefault();
-            const editId=document.getElementById('edit-product-id').value,category=document.getElementById('prod-category').value,audience=document.getElementById('prod-audience')?.value||'WO';
+            const editId=document.getElementById('edit-product-id').value,category=document.getElementById('prod-category').value,audience=document.getElementById('prod-audience')?.value||'';
             const existingProduct=editId?appState.products.find(p=>p.id===editId):null,sku=syncProductSKU().trim().toUpperCase();
             if(!['WO','ME','CH'].includes(audience)){showToast('اختر الفئة المستهدفة: رجالي أو أطفال أو نسائي.','error');document.getElementById('prod-audience')?.focus();return;}
             const specifications={fabric:document.getElementById('prod-spec-fabric')?.value.trim()||'',pieceCount:document.getElementById('prod-spec-piece-count')?.value.trim()||'',lengthType:document.getElementById('prod-spec-length-type')?.value||'',lengthCm:document.getElementById('prod-spec-length')?.value||'',waistWidthCm:document.getElementById('prod-spec-waist')?.value||'',pockets:document.getElementById('prod-spec-pockets')?.value||'',shine:document.getElementById('prod-spec-shine')?.value||''};
