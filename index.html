@@ -2646,13 +2646,30 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const keys=[...new Set(items.map(x=>x.category).filter(Boolean))];
             if(keys.length<2)return '';
             const html=keys.map(k=>{
-                const c=getCategoryById(k),root=getCategoryRoot(c),route=c?.whatsappTarget||root?.whatsappTarget||'',entry=appState.whatsapp?.numbers?.[route];
-                if(!normalizeWhatsAppEntry(entry))return '';
-                return `<button type="button" onclick="openOrderDepartmentWhatsApp('${escapeReviewText(order.id)}','${escapeReviewText(k)}')" class="bg-green-800 text-white px-3 py-2 rounded-lg text-xs">إرسال ${escapeReviewText(c?.name||'القسم')} إلى ${escapeReviewText(entry.name||route)}</button>`;
+                const c=getCategoryById(k);
+                return `<button type="button" onclick="openOrderDepartmentWhatsApp('${escapeReviewText(order.id)}','${escapeReviewText(k)}')" class="bg-green-800 text-white px-3 py-2 rounded-lg text-xs">إرسال تفاصيل ${escapeReviewText(c?.name||'القسم')} عبر الرقم الرئيسي</button>`;
             }).join('');
-            return html?`<div class="border border-dark-600 rounded-xl p-3 space-y-2"><p class="text-xs font-bold">إرسال تفاصيل كل قسم من الرقم الرئيسي</p><div class="flex flex-wrap gap-2">${html}</div></div>`:'';
+            return html?`<div class="border border-dark-600 rounded-xl p-3 space-y-2"><p class="text-xs font-bold">الطلب مختلط: أرسل تفاصيل كل قسم برسالة منفصلة إلى رقم هويدا الرئيسي.</p><div class="flex flex-wrap gap-2">${html}</div></div>`:'';
         }
-        function openOrderDepartmentWhatsApp(orderId,categoryId){const o=adminOrdersCache?.find(x=>String(x.id)===String(orderId));if(!o)return;const items=(o.order_data||[]).filter(x=>x.category===categoryId),c=getCategoryById(categoryId),root=getCategoryRoot(c),route=c?.whatsappTarget||root?.whatsappTarget||'',num=normalizeWhatsAppEntry(appState.whatsapp?.numbers?.[route]);if(!num)return showToast('حدد رقم واتساب للقسم أولاً.','error');const msg='طلب Huwayda Line '+formatOrderNumber(o.order_number)+'\\nالاسم: '+o.customer_name+'\\nالهاتف: '+o.phone+'\\nالعنوان: '+o.address+'\\n'+items.map((x,i)=>(i+1)+') '+x.title+' | '+x.sku+' | '+x.size+' ×'+x.qty).join('\\n');window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank','noopener');}
+        function openOrderDepartmentWhatsApp(orderId,categoryId){
+            const order=adminOrdersCache?.find(x=>String(x.id)===String(orderId));
+            if(!order)return;
+            const number=getActiveWhatsAppNumber();
+            if(!number)return showToast('رقم واتساب الرئيسي غير مضبوط.','error');
+            const items=(order.order_data||[]).filter(item=>item.category===categoryId);
+            if(!items.length)return showToast('لا توجد منتجات لهذا القسم داخل الطلب.','warning');
+            const category=getCategoryById(categoryId);
+            const lines=[
+                'طلب Huwayda Line '+formatOrderNumber(order.order_number),
+                'القسم: '+(category?.name||'قسم'),
+                'الاسم: '+(order.customer_name||''),
+                'الهاتف: '+(order.phone||''),
+                'العنوان: '+(order.address||''),
+                ...items.map((item,index)=>(index+1)+') '+(item.title||'منتج')+' | '+(item.sku||'')+' | '+(item.size||'')+' × '+(item.qty||1))
+            ];
+            const message=lines.join('\\n');
+            window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank','noopener');
+        }
         function updatePreparationButton(button,prepared){
             if(!button)return;
             button.dataset.prepared=String(!!prepared);
