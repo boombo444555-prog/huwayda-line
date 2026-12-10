@@ -1586,7 +1586,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         function renderShoppableReels() {
             const container = document.getElementById('shoppable-reels-grid');
-            const visibleCatIds = appState.categories.filter(c => c.visible).map(c => c.id);
+            const visibleCatIds = appState.categories.filter(c => categoryIsEffectivelyVisible(c)).map(c => c.id);
 
             const validReels = appState.shoppableReels.filter(reel => {
                 if (!reel.videoUrl) return false;
