@@ -26,8 +26,8 @@
   }
   function categoryFolder(value) { return CATEGORY_FOLDERS[value] || safeSegment(value); }
   function storeCategories(){return typeof appState!=='undefined'&&Array.isArray(appState.categories)?appState.categories:[];}
-  function categoryLabel(value) { const stored=storeCategories().find(c=>c.id===value);return stored?.name||CATEGORY_LABELS[value]||displaySegment(value); }
-  function categoryValue(value) { const stored=storeCategories().find(c=>c.id===value);if(stored)return stored.id;const entry=Object.entries(CATEGORY_FOLDERS).find(([,folder])=>folder===value);return entry?entry[0]:value; }
+  function categoryLabel(value) { const decoded=displaySegment(value),stored=storeCategories().find(c=>c.id===value||c.id===decoded||c.name===decoded);return stored?.name||CATEGORY_LABELS[value]||decoded; }
+  function categoryValue(value) { const decoded=displaySegment(value),stored=storeCategories().find(c=>c.id===value||c.id===decoded||c.name===decoded);if(stored)return stored.id;const entry=Object.entries(CATEGORY_FOLDERS).find(([,folder])=>folder===value);return entry?entry[0]:decoded; }
   const storage = () => supabaseClient.storage.from(BUCKET);
   function ensureUI() {
     if ($('image-archive-panel')) return;
