@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     const sourceUrl = String(body.sourceUrl || "");
     if (!/^\d{1,12}$/.test(stiloId)) return json({ error: "معرّف Stilo غير صالح." }, 400);
 
-    let source;
+    let source: URL;
     try { source = new URL(sourceUrl); } catch { return json({ error: "رابط الصورة غير صالح." }, 400); }
     if (source.protocol !== "https:" || source.hostname !== "stilo.ps" ||
         !source.pathname.startsWith("/rails/active_storage/representations/redirect/")) {
@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
     if (finalUrl.protocol !== "https:" || !allowedFinalHost) return json({ error: "مصدر الصورة بعد التحويل غير مسموح." }, 400);
 
     const contentType = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
-    const extensionByType = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp" };
+    const extensionByType: Record<string, string> = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp" };
     const extension = extensionByType[contentType];
     if (!extension) return json({ error: "رابط Stilo لم يُرجع صورة مدعومة." }, 415);
     const declaredLength = Number(imageResponse.headers.get("content-length") || 0);
