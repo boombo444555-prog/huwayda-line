@@ -2667,7 +2667,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 'العنوان: '+(order.address||''),
                 ...items.map((item,index)=>(index+1)+') '+(item.title||'منتج')+' | '+(item.sku||'')+' | '+(item.size||'')+' × '+(item.qty||1))
             ];
-            const message=lines.join('\\n');
+            const message=lines.join(String.fromCharCode(10));
             window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank','noopener');
         }
         function updatePreparationButton(button,prepared){
