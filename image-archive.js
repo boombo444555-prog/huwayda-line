@@ -25,7 +25,8 @@
     return String(value || '').replace(/-/g,' ');
   }
   function categoryFolder(value) { return CATEGORY_FOLDERS[value] || safeSegment(value); }
-  function categoryLabel(value) { return CATEGORY_LABELS[value] || displaySegment(value); }
+  function categoryLabel(value) { const stored=window.appState?.categories?.find(c=>c.id===value);return stored?.name||CATEGORY_LABELS[value]||displaySegment(value); }
+  function categoryValue(value) { const stored=window.appState?.categories?.find(c=>c.id===value);if(stored)return stored.id;const entry=Object.entries(CATEGORY_FOLDERS).find(([,folder])=>folder===value);return entry?entry[0]:value; }
   const storage = () => supabaseClient.storage.from(BUCKET);
   function ensureUI() {
     if ($('image-archive-panel')) return;
@@ -64,6 +65,8 @@
         <div id="archive-classified-list" class="space-y-3"><p class="text-xs text-gray-500">اضغط تحديث الأرشيف لعرض المجموعات.</p></div>
       </div>`;
     nav.insertAdjacentElement('afterend', panel);
+    const categorySelect=$('archive-category');
+    if(categorySelect&&Array.isArray(window.appState?.categories))categorySelect.innerHTML=window.appState.categories.map(cat=>'<option value="'+esc(cat.id)+'">'+esc(cat.name)+'</option>').join('');
     const sticky = document.createElement('div');
     sticky.id = 'archive-selection-bar';
     sticky.className = 'hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[min(96vw,760px)] bg-dark-900 border border-fire-orange/70 shadow-2xl rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
@@ -330,11 +333,11 @@
         const [category,model]=btn.dataset.manageModel.split('/');
         const g=models.get(btn.dataset.manageModel);openModelManager(category,model,g.metadata);
       }));
-      host.querySelectorAll('[data-prepare-product]').forEach(btn=>btn.addEventListener('click',()=>{const g=models.get(btn.dataset.prepareProduct);if(!g)return;const groups=[...g.colors.entries()].filter(([,images])=>images.length).map(([color,images])=>({color:color===safeSegment('غير مصنف')?'':displaySegment(color),images}));if(!groups.length)return showToast('لا توجد صور في هذا الصنف.','warning');if(typeof window.addArchivedImageGroupsToProduct!=='function')return showToast('تعذر ربط الأرشيف بنموذج المنتج. حدّث الصفحة وحاول مرة ثانية.','error');window.addArchivedImageGroupsToProduct(groups,categoryLabel(g.category),g.metadata.price,g.metadata.name);document.querySelector('#admin-tab-btn-products')?.click();document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});}));host.querySelectorAll('[data-use-color]').forEach(btn=>btn.addEventListener('click',()=>{
+      host.querySelectorAll('[data-prepare-product]').forEach(btn=>btn.addEventListener('click',()=>{const g=models.get(btn.dataset.prepareProduct);if(!g)return;const groups=[...g.colors.entries()].filter(([,images])=>images.length).map(([color,images])=>({color:color===safeSegment('غير مصنف')?'':displaySegment(color),images}));if(!groups.length)return showToast('لا توجد صور في هذا الصنف.','warning');if(typeof window.addArchivedImageGroupsToProduct!=='function')return showToast('تعذر ربط الأرشيف بنموذج المنتج. حدّث الصفحة وحاول مرة ثانية.','error');window.addArchivedImageGroupsToProduct(groups,categoryValue(g.category),g.metadata.price,g.metadata.name);document.querySelector('#admin-tab-btn-products')?.click();document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});}));host.querySelectorAll('[data-use-color]').forEach(btn=>btn.addEventListener('click',()=>{
         const [id,color]=btn.dataset.useColor.split('|'),g=models.get(id),images=g&&g.colors.get(color);
         if(!images||!images.length)return;
         if(typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
-        window.addArchivedImagesToProduct(images,displaySegment(color),categoryLabel(g.category),g.metadata.price,g.metadata.name);
+        window.addArchivedImagesToProduct(images,displaySegment(color),categoryValue(g.category),g.metadata.price,g.metadata.name);
         document.querySelector('#admin-tab-btn-products')?.click();
         document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
       }));
