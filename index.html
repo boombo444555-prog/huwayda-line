@@ -904,7 +904,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             <div id="admin-tab-whatsapp" class="admin-tab-content hidden">
                 <div class="bg-dark-800 border border-green-600/30 rounded-2xl p-6 max-w-3xl">
                     <h3 class="text-lg font-black mb-2"><i class="fa-brands fa-whatsapp text-green-400 ml-2"></i>أرقام واتساب المتجر</h3>
-                    <p class="text-xs text-gray-400 mb-5">أضف حتى أربعة أرقام، سمِّ كل رقم، وحدد الرقم الرئيسي للطلبات المختلطة.</p>
+                    <p class="text-xs text-gray-400 mb-5">أضف رقم +972 أو رقم +970 أو الاثنين معاً، وحدد الرقم الرئيسي للطلبات المختلطة.</p>
                     <form onsubmit="saveWhatsAppSettings(event)" class="space-y-5">
                         <div id="whatsapp-number-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div><label class="block text-xs font-bold text-gray-300 mb-2">الرقم الرئيسي</label><select id="whatsapp-primary" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"></select><div class="border-t border-dark-600 pt-5">
                             <h4 class="font-black text-base mb-1">روابط التواصل الاجتماعي</h4>
@@ -2526,50 +2526,55 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             });
         }
 
-        function renderAdminWhatsAppSettings(){
-            const config=appState.whatsapp||{},numbers=config.numbers||{},host=document.getElementById('whatsapp-number-fields');
-            if(host)host.innerHTML=['one','two','three','four'].map((key,i)=>{const v=numbers[key]||{};return '<div class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-2"><label class="block text-sm font-bold">اسم الرقم '+(i+1)+'</label><input id="whatsapp-'+key+'-name" value="'+escapeReviewText(v.name||['الرئيسي','الثاني','الثالث','الرابع'][i])+'" placeholder="مثلاً: العطور" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><div class="grid grid-cols-[100px_1fr] gap-2"><select id="whatsapp-'+key+'-code" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-sm text-white"><option value="970" '+((v.countryCode||'970')==='970'?'selected':'')+'>+970</option><option value="972" '+((v.countryCode||'970')==='972'?'selected':'')+'>+972</option></select><input id="whatsapp-'+key+'-phone" value="'+escapeReviewText(v.phone||'')+'" type="tel" inputmode="numeric" placeholder="رقم الهاتف (اختياري)" class="min-w-0 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr"></div></div>';}).join('');
-            const primary=document.getElementById('whatsapp-primary');if(primary){const keys=['one','two','three','four'].filter(k=>normalizeWhatsAppEntry(numbers[k]));primary.innerHTML=keys.map(k=>'<option value="'+k+'">'+escapeReviewText(numbers[k].name||k)+'</option>').join('')||'<option value="one">أضف رقماً أولاً</option>';primary.value=keys.includes(config.primary)?config.primary:(keys[0]||'one');}
-            const links = appState.socialLinks || {};
-            container.replaceChildren();
-            SOCIAL_LINK_FIELDS.forEach(item => {
-                const entry = links[item.key] || {};
-                const url = String(entry.url || '').trim();
-                if (!entry.visible || !url || !(url.startsWith('https://') || url.startsWith('http://'))) return;
-                const a = document.createElement('a');
-                a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-                a.className = 'hover:text-fire-red transition';
-                a.setAttribute('aria-label', item.label);
-                a.title = item.label;
-                const icon = document.createElement('i');
-                icon.className = 'fa-brands ' + item.icon;
-                a.appendChild(icon); container.appendChild(a);
-            });
-        }
-
         function renderAdminWhatsAppSettings() {
-            const config = appState.whatsapp || {primary:'one', numbers:{one:{countryCode:'970',phone:''},two:{countryCode:'972',phone:''}}};
-            const one = config.numbers?.one || {countryCode:'970',phone:''};
-            const two = config.numbers?.two || {countryCode:'972',phone:''};
-            const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
-            set('whatsapp-one-code', one.countryCode || '970');
-            set('whatsapp-one-phone', one.phone || '');
-            set('whatsapp-two-code', two.countryCode || '972');
-            set('whatsapp-two-phone', two.phone || '');
-            set('whatsapp-primary', config.primary || 'one');
+            const config = appState.whatsapp || {};
+            const numbers = config.numbers || {};
+            const host = document.getElementById('whatsapp-number-fields');
+            const slots = [
+                {key:'one', code:'972', label:'رقم واتساب +972'},
+                {key:'two', code:'970', label:'رقم واتساب +970'}
+            ];
+            if (host) host.innerHTML = slots.map(slot => {
+                const entry = numbers[slot.key] || {};
+                const code = entry.countryCode === '970' || entry.countryCode === '972' ? entry.countryCode : slot.code;
+                return '<div class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-2">' +
+                    '<label class="block text-sm font-bold">' + slot.label + '</label>' +
+                    '<div class="grid grid-cols-[100px_1fr] gap-2">' +
+                    '<select id="whatsapp-' + slot.key + '-code" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-sm text-white">' +
+                    '<option value="972" ' + (code === '972' ? 'selected' : '') + '>+972</option>' +
+                    '<option value="970" ' + (code === '970' ? 'selected' : '') + '>+970</option>' +
+                    '</select>' +
+                    '<input id="whatsapp-' + slot.key + '-phone" value="' + escapeReviewText(entry.phone || '') + '" type="tel" inputmode="numeric" placeholder="رقم الهاتف" class="min-w-0 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr">' +
+                    '</div></div>';
+            }).join('');
+            const primary = document.getElementById('whatsapp-primary');
+            if (primary) {
+                const available = slots.filter(slot => {
+                    const entry = numbers[slot.key] || {};
+                    return normalizeWhatsAppEntry(entry);
+                });
+                primary.innerHTML = available.map(slot => '<option value="' + slot.key + '">' + slot.label + '</option>').join('') || '<option value="one">أضف رقماً أولاً</option>';
+                primary.value = available.some(slot => slot.key === config.primary) ? config.primary : (available[0]?.key || 'one');
+            }
             const links = appState.socialLinks || {};
             SOCIAL_LINK_FIELDS.forEach(item => {
                 const entry = links[item.key] || {};
-                set(item.input, entry.url || '');
+                const input = document.getElementById(item.input);
                 const checkbox = document.getElementById(item.input + '-visible');
+                if (input) input.value = entry.url || '';
                 if (checkbox) checkbox.checked = !!entry.visible;
             });
         }
 
-        function saveWhatsAppSettings(event){
-            event.preventDefault();const numbers={};['one','two','three','four'].forEach((k,i)=>numbers[k]={name:document.getElementById('whatsapp-'+k+'-name').value.trim()||'رقم '+(i+1),countryCode:document.getElementById('whatsapp-'+k+'-code').value,phone:document.getElementById('whatsapp-'+k+'-phone').value.trim()});
-            if(!Object.values(numbers).some(normalizeWhatsAppEntry))return showToast('أدخل رقم واتساب واحداً على الأقل.','error');
-            const primary=document.getElementById('whatsapp-primary').value;if(!normalizeWhatsAppEntry(numbers[primary]))return showToast('اختر رقماً رئيسياً صالحاً.','error');
+        function saveWhatsAppSettings(event) {
+            event.preventDefault();
+            const numbers = {
+                one: {name:'رقم +972', countryCode:document.getElementById('whatsapp-one-code').value, phone:document.getElementById('whatsapp-one-phone').value.trim()},
+                two: {name:'رقم +970', countryCode:document.getElementById('whatsapp-two-code').value, phone:document.getElementById('whatsapp-two-phone').value.trim()}
+            };
+            if (!Object.values(numbers).some(normalizeWhatsAppEntry)) return showToast('أدخل رقم واتساب واحداً على الأقل.', 'error');
+            const primary = document.getElementById('whatsapp-primary').value;
+            if (!normalizeWhatsAppEntry(numbers[primary])) return showToast('اختر رقماً رئيسياً صالحاً.', 'error');
             const socialLinks = {};
             for (const item of SOCIAL_LINK_FIELDS) {
                 const url = document.getElementById(item.input).value.trim();
