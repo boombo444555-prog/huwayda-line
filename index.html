@@ -2531,8 +2531,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }).join('')+(whatsappSlotCount<4?'<button type="button" onclick="addWhatsAppNumberSlot()" class="border border-dashed border-green-600/60 text-green-400 rounded-xl px-4 py-3 text-sm font-bold">+ إضافة واتساب آخر</button>':'');
             const primary=document.getElementById('whatsapp-primary');
             if(primary){
-                const available=['one','two','three','four'].filter(k=>normalizeWhatsAppEntry(numbers[k]));
-                primary.innerHTML=available.map(k=>'<option value="'+k+'">'+escapeReviewText(numbers[k].name||'واتساب '+(keys.indexOf(k)+1))+'</option>').join('')||'<option value="one">أضف رقماً أولاً</option>';
+                const available=keys.slice(0,whatsappSlotCount);
+                primary.innerHTML=available.map(k=>'<option value="'+k+'">'+escapeReviewText(numbers[k]?.name||'واتساب '+(keys.indexOf(k)+1))+'</option>').join('')||'<option value="one">أضف رقماً أولاً</option>';
                 primary.value=available.includes(config.primary)?config.primary:(available[0]||'one');
             }
             const links=appState.socialLinks||{};
