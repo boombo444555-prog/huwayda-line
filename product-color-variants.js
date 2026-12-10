@@ -311,7 +311,7 @@
       const variants=draft.length?variantsFromDraft(old&&old.colorVariants||[]):(old&&old.colorVariants||[]);
       if(shoe){
         if(!selected.length){showToast('اختر نمرة أوروبية واحدة على الأقل.','error');e.preventDefault();return}
-        if(!variants.length){showToast('ارفع صور الحذاء واجمعها حسب اللون أولاً.','error');e.preventDefault();return}
+        if(!variants.length&&draft.length){showToast('يمكنك حفظ صور المنتج بدون تقسيمها إلى ألوان.','warning')}
         for(const v of variants){const st=colorStock[key(v.color)]||{mode:v.stockMode||'common',commonQuantity:v.commonQuantity||0};if(st.mode==='common'&&Number(st.commonQuantity||0)<1){showToast('حدد كمية أكبر من صفر للون '+v.color+'.','error');e.preventDefault();return}}
         $('prod-sizes').value=selected.join(', ');
       }
@@ -319,7 +319,7 @@
       const queuedId=activeZipQueueId;
       const result=saveOriginal.call(this,e);
       const p=id?appState.products.find(x=>x.id===id):appState.products[0];
-      if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}
+      if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}else if(p&&draft.length){p.colorVariants=[];p.image=$('prod-image').value||draft[0].url;}
       if(p&&shoe){p.shoeType=shoeType;p.sizes=selected}
       if(p){saveState();renderAdminAll()}
       if(p&&queuedId){zipProductQueue=zipProductQueue.filter(item=>item.id!==queuedId);renderZipImportQueue();activeZipQueueId='';}
@@ -364,14 +364,23 @@
       updateOriginal.call(this,index,delta);
     };
     window.addArchivedImageGroupsToProduct = function(groups,category,price,productName) {
-      if(!Array.isArray(groups)||!groups.length)return;
-      $('prod-category').value=category||'ملابس رياضية';updateShoeVisibility();
-      if(productName)$('prod-title').value=productName;
-      if(price!=null&&Number(price)>0)$('prod-price').value=Number(price);
-      draft=groups.flatMap(group=>(group.images||[]).map((url,index)=>({url,color:group.color,cover:index===0})));
-      renderDraft();showToast('تم تجهيز '+draft.length+' صورة ضمن '+groups.length+' لون في نموذج المنتج. أكمل المقاسات والمخزون ثم احفظ للنشر.');
-    };
-    window.addArchivedImagesToProduct = function(images,color,category,price,productName) {
+       if(!Array.isArray(groups)||!groups.length)return;
+       const allImages=groups.flatMap(group=>(group.images||[]).map(url=>({url,color:String(group.color||'').trim(),cover:false})));
+       if(!allImages.length)return;
+       $('prod-category').value=category||'ملابس رياضية';
+       $('prod-category').dispatchEvent(new Event('change',{bubbles:true}));
+       updateShoeVisibility();
+       if(productName)$('prod-title').value=productName;
+       if(price!=null&&Number(price)>0)$('prod-price').value=Number(price);
+       draft=allImages;
+       $('prod-image').value=allImages[0].url;
+       const preview=$('prod-image-preview');if(preview){preview.src=allImages[0].url;preview.classList.remove('hidden')}
+       renderDraft();
+       document.querySelector('#admin-tab-btn-products')?.click();
+       $('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
+       showToast('تم نقل '+draft.length+' صورة إلى نموذج إضافة المنتج. تقسيم الألوان اختياري؛ أكمل البيانات الأساسية واحفظ.');
+     };
+  window.addArchivedImagesToProduct = function(images,color,category,price,productName) {
       if (!Array.isArray(images) || !images.length) return;
       const targetCategory = category || 'أحذية';
       if (draft.length && !confirm('سيتم إضافة صور الأرشيف إلى الصور الموجودة حالياً في نموذج المنتج. هل تريد المتابعة؟')) return;
