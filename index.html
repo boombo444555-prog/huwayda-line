@@ -996,8 +996,9 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 { id: 'جمالك وميك أب', name: 'جمالك وميك أب', prefix: 'MK', visible: true, icon: 'fa-wand-magic-sparkles' },
                 { id: 'عطور', name: 'عطور', prefix: 'MK', parentId: 'جمالك وميك أب', visible: true, icon: 'fa-spray-can-sparkles' },
                 { id: 'ميك أب', name: 'ميك أب', prefix: 'MK', parentId: 'جمالك وميك أب', visible: true, icon: 'fa-palette' },
-                { id: 'كريمات وجه', name: 'كريمات وجه', prefix: 'MK', parentId: 'جمالك وميك أب', visible: true, icon: 'fa-face-smile' },
-                { id: 'كريمات جسم', name: 'كريمات جسم', prefix: 'MK', parentId: 'جمالك وميك أب', visible: true, icon: 'fa-spa' }
+                { id: 'كريمات', name: 'كريمات', prefix: 'MK', parentId: 'جمالك وميك أب', visible: true, icon: 'fa-jar' },
+                { id: 'كريمات وجه', name: 'كريمات وجه', prefix: 'MK', parentId: 'كريمات', visible: true, icon: 'fa-face-smile' },
+                { id: 'كريمات جسم', name: 'كريمات جسم', prefix: 'MK', parentId: 'كريمات', visible: true, icon: 'fa-spa' }
             ],
             products: [
                 {
@@ -1172,7 +1173,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{let existing=appState.categories.find(item=>item.id===cat.id);if(!existing){appState.categories.push({...cat});return;}if(!String(existing.name||'').trim())existing.name=cat.name;if(!String(existing.prefix||'').trim())existing.prefix=cat.prefix;if(!existing.icon)existing.icon=cat.icon;if(cat.parentId&&!existing.parentId)existing.parentId=cat.parentId;if(cat.audience&&!existing.audience)existing.audience=cat.audience;});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
+        function ensureStoreCategories(){if(!Array.isArray(appState.categories))appState.categories=[];DEFAULT_STATE.categories.forEach(cat=>{let existing=appState.categories.find(item=>item.id===cat.id);if(!existing){appState.categories.push({...cat});return;}if(!String(existing.name||'').trim())existing.name=cat.name;if(!String(existing.prefix||'').trim())existing.prefix=cat.prefix;if(!existing.icon)existing.icon=cat.icon;if(cat.parentId)existing.parentId=cat.parentId;if(cat.audience&&!existing.audience)existing.audience=cat.audience;});appState.categories.forEach((cat,index)=>{if(typeof cat.homepageOrder!=='number')cat.homepageOrder=index;if(typeof cat.homepageLimit!=='number')cat.homepageLimit=8;if(typeof cat.visible!=='boolean')cat.visible=true;if(cat.id==='جاكيتات')cat.prefix='GK';});}
         ensureStoreCategories();
         refreshProductCategoryOptions();
         let activeTheme = localStorage.getItem('huwayda_line_active_theme') || 'fire';
