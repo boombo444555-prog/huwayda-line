@@ -2899,7 +2899,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
 
         // Categories Visibility Toggle
         function renderAdminCategories(){
-            syncCategoryParentOptions();refreshProductCategoryOptions();
+            renderNewCategoryIconPicker();syncCategoryParentOptions();refreshProductCategoryOptions();
             const list=document.getElementById('admin-categories-list'),ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
             list.innerHTML=ordered.map(cat=>{
                 const idx=appState.categories.findIndex(item=>item.id===cat.id),depth=categoryDepth(cat),parent=cat.parentId?getCategoryById(cat.parentId):null;
