@@ -682,7 +682,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" required onchange="autoGenerateSKU();renderProductSizeOptions(false)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="">اختر الفئة</option><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الفئة المستهدفة *</label><select id="prod-audience" onchange="autoGenerateSKU();renderProductSizeOptions(false)" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="">اختر الفئة</option><option value="WO">نسائي (WO)</option><option value="ME">رجالي (ME)</option><option value="CH">أطفال (CH)</option></select></div><div><label class="block text-xs font-bold text-gray-400 mb-1.5">اسم المنتج *</label>
                             <input type="text" id="prod-title" required placeholder="مثال: حذاء الجري الناري X-Pro" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
 
@@ -1757,7 +1757,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                 <!-- Left: Images Gallery -->
                 <div class="bg-dark-900 p-6 flex flex-col justify-between">
                     <div class="relative aspect-square rounded-2xl overflow-hidden border border-dark-600 mb-4 product-gallery-main">
-                        <img id="modal-main-img" src="${prod.image}" onclick="openProductImageZoom()" onkeydown="if(event.key==='Enter'||event.key===' ')openProductImageZoom()" tabindex="0" role="button" aria-label="اضغط لتكبير صورة المنتج" draggable="false" class="w-full h-full object-cover cursor-zoom-in select-none">
+                        <img id="modal-main-img" src="${prod.image}" class="${prod.finished?'grayscale opacity-50 ':''}w-full h-full object-cover cursor-zoom-in select-none" onclick="openProductImageZoom()" onkeydown="if(event.key==='Enter'||event.key===' ')openProductImageZoom()" tabindex="0" role="button" aria-label="اضغط لتكبير صورة المنتج" draggable="false" class="w-full h-full object-cover cursor-zoom-in select-none">
                         <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-fire-orange text-xs font-black px-3 py-1 rounded-lg" dir="ltr">
                             ${prod.sku}
                         </span>
@@ -2710,9 +2710,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         };
         function renderProductSizeOptions(preserveSelection=false){
             const category=document.getElementById('prod-category')?.value||'';
-            const sizeWrap=document.getElementById('prod-size-options')?.parentElement?.parentElement;
-            if(isMakeupCategory(category)){if(sizeWrap)sizeWrap.classList.add('hidden');const box=document.getElementById('prod-size-options');if(box)box.innerHTML='<p class="text-xs text-gray-400">هذا القسم لا يحتاج إلى مقاسات.</p>';return;}if(sizeWrap)sizeWrap.classList.remove('hidden');
-            const audienceSelect=document.getElementById('prod-audience');
+            const sizeWrap=document.getElementById('prod-size-options')?.parentElement?.parentElement,audienceSelect=document.getElementById('prod-audience'),audienceWrap=audienceSelect?.parentElement;
+            if(isMakeupCategory(category)){if(sizeWrap)sizeWrap.classList.add('hidden');if(audienceWrap)audienceWrap.classList.add('hidden');if(audienceSelect){audienceSelect.value='WO';audienceSelect.required=false;}const box=document.getElementById('prod-size-options');if(box)box.innerHTML='<p class="text-xs text-gray-400">هذا القسم لا يحتاج إلى مقاسات أو فئة مستهدفة.</p>';return;}if(sizeWrap)sizeWrap.classList.remove('hidden');if(audienceWrap)audienceWrap.classList.remove('hidden');if(audienceSelect)audienceSelect.required=true;
             let audience=audienceSelect?.value||'WO';
             const config=appState.categories.find(c=>c.id===category);
             const prefix=String(config?.prefix||'').replace(/-$/,'').toUpperCase();
