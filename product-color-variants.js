@@ -308,7 +308,7 @@
     const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.saveProduct=function(e){
       const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),shoeType=$('shoe-type').value,selected=shoe?adminSizes():[];
-      const variants=draft.length?variantsFromDraft(old&&old.colorVariants||[]):(old&&old.colorVariants||[]);
+      const variants=draft.length?variantsFromDraft(old&&old.colorVariants||[]):(old&&old.colorVariants||[]),draftSnapshot=draft.map(item=>({...item}));
       if(shoe){
         if(!selected.length){showToast('اختر نمرة أوروبية واحدة على الأقل.','error');e.preventDefault();return}
         if(!variants.length&&draft.length){showToast('يمكنك حفظ صور المنتج بدون تقسيمها إلى ألوان.','warning')}
@@ -327,7 +327,7 @@
     };
     window.editProduct=function(id){
       editOriginal.call(this,id);const p=appState.products.find(x=>x.id===id);
-      draft=(p&&p.colorVariants||[]).flatMap(v=>(v.images||[]).map((url,i)=>({url,color:v.color,cover:url===v.thumbnail||(!v.thumbnail&&i===0)})));
+      draft=(p&&p.colorVariants||[]).flatMap(v=>(v.images||[]).map((url,i)=>({url,color:v.color,cover:url===v.thumbnail||(!v.thumbnail&&i===0)})));if(!draft.length&&Array.isArray(p?.productImages))draft=p.productImages.map((url,i)=>({url,color:'',cover:i===0}));
       colorStock={};(p&&p.colorVariants||[]).forEach(v=>{colorStock[key(v.color)]={mode:v.stockMode||'common',commonQuantity:Number(v.commonQuantity||0),bySize:{...(v.stockBySize||{})}}});
       if(isShoe(p)){$('shoe-type').value=p.shoeType||'women';renderShoeAdminSizes(p.sizes||sizesByType[$('shoe-type').value])}
       updateShoeVisibility();renderDraft();
@@ -337,6 +337,10 @@
     };
     window.openProductModal=function(id){
       openOriginal.call(this,id);const p=appState.products.find(x=>x.id===id),vs=p&&p.colorVariants||[];
+      if(!vs.length&&Array.isArray(p?.productImages)&&p.productImages.length>1){
+        const main=$('modal-main-img'),stage=main?.parentElement;
+        if(stage){const gallery=document.createElement('div');gallery.className='flex gap-2 overflow-x-auto mt-3';gallery.id='product-archive-gallery';p.productImages.forEach((url,index)=>{const img=document.createElement('img');img.src=url;img.loading='lazy';img.decoding='async';img.alt='صورة المنتج '+(index+1);img.className='w-16 h-16 rounded-lg object-cover border border-dark-600 cursor-pointer shrink-0';img.addEventListener('click',()=>{if(main)main.src=url;gallery.querySelectorAll('img').forEach(item=>item.classList.toggle('border-fire-red',item===img));});gallery.appendChild(img);});stage.insertAdjacentElement('afterend',gallery);}
+      }
       if(vs.length){
         const size=$('modal-size-options');if(size){
           const box=document.createElement('div');box.id='product-color-picker';box.className='mb-5';
