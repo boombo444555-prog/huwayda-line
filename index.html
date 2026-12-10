@@ -126,6 +126,16 @@ body.cute-theme #hero-section>.absolute:nth-child(2){background:linear-gradient(
 body.cute-theme .reel-ring{background:linear-gradient(45deg,#ec4899,#f9a8d4,#fbcfe8)}
 .theme-switch-btn{border:1px solid #ff2a2a;background:#151821;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;white-space:nowrap}
 body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b1c32}
+.desktop-category-group{position:relative;display:inline-flex;align-items:center}
+.desktop-category-trigger{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 4px;color:inherit}
+.desktop-category-submenu{display:none;position:absolute;top:100%;right:0;min-width:220px;max-height:min(70vh,520px);overflow-y:auto;z-index:90;padding:8px;background:#151821;border:1px solid #343846;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.desktop-category-group:hover>.desktop-category-submenu,.desktop-category-group:focus-within>.desktop-category-submenu{display:block}
+.desktop-category-submenu .desktop-category-group{display:block;width:100%}
+.desktop-category-submenu .desktop-category-submenu{top:0;right:100%;margin-right:2px}
+.desktop-category-submenu .desktop-category-trigger{width:100%;justify-content:space-between;padding:10px 12px;text-align:right;border-radius:8px}
+.desktop-category-submenu .desktop-category-trigger:hover{background:#252a36}
+body.cute-theme .desktop-category-submenu{background:#fff5f8;border-color:#fbcfe8}
+body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{background:#ffe4ef}
 .mobile-store-nav{display:none}
 @media(max-width:767px){body{padding-bottom:78px}.mobile-store-nav{display:flex;position:fixed;inset:auto 0 0;z-index:75;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));background:rgba(11,12,16,.97);border-top:1px solid #343846;backdrop-filter:blur(14px)}.mobile-store-nav button{flex:1;min-width:0;border:0;background:transparent;color:#d1d5db;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700}.mobile-store-nav i{font-size:16px}body.cute-theme .mobile-store-nav{background:rgba(255,245,248,.98);border-color:#fbcfe8}body.cute-theme .mobile-store-nav button{color:#835873}#theme-toggle-button{padding:7px 9px;font-size:10px}}
 @media(min-width:768px){.mobile-store-nav{display:none!important}}
@@ -904,7 +914,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             <div id="admin-tab-whatsapp" class="admin-tab-content hidden">
                 <div class="bg-dark-800 border border-green-600/30 rounded-2xl p-6 max-w-3xl">
                     <h3 class="text-lg font-black mb-2"><i class="fa-brands fa-whatsapp text-green-400 ml-2"></i>أرقام واتساب المتجر</h3>
-                    <p class="text-xs text-gray-400 mb-5">أضف رقم +972 أو رقم +970 أو الاثنين معاً، وحدد الرقم الرئيسي للطلبات المختلطة.</p>
+                    <p class="text-xs text-gray-400 mb-5">أضف حتى أربعة أرقام واتساب، سمِّ كل رقم، واختر الرقم الرئيسي أو خصص رقماً لكل قسم.</p>
                     <form onsubmit="saveWhatsAppSettings(event)" class="space-y-5">
                         <div id="whatsapp-number-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div><label class="block text-xs font-bold text-gray-300 mb-2">الرقم الرئيسي</label><select id="whatsapp-primary" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"></select><div class="border-t border-dark-600 pt-5">
                             <h4 class="font-black text-base mb-1">روابط التواصل الاجتماعي</h4>
@@ -1517,53 +1527,35 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         function selectNewCategoryIcon(icon){selectedNewCategoryIcon=STORE_CATEGORY_ICON_GROUPS.some(g=>g.icons.includes(icon))?icon:'fa-folder';const el=document.getElementById('new-category-selected-icon');if(el)el.className='fa-solid '+selectedNewCategoryIcon;document.getElementById('new-category-icon-picker')?.classList.add('hidden');}
         function addStoreCategory(){const name=document.getElementById('new-category-name')?.value.trim(),parentId=document.getElementById('new-category-parent')?.value||'',prefixInput=document.getElementById('new-category-prefix'),parent=parentId?getCategoryById(parentId):null,prefix=parent?(getCategoryRoot(parent)?.prefix||parent.prefix||'PR'):String(prefixInput?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!name)return showToast('اكتب اسم القسم أولاً.','warning');if(!parent&&!prefix)return showToast('اكتب اختصاراً للقسم الرئيسي.','warning');if(appState.categories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.parentId||'')===parentId))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');const id='cat_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),whatsappTarget=document.getElementById('new-category-whatsapp')?.value||'';appState.categories.push({id,name,prefix,parentId:parentId||null,...(parent?.audience?{audience:parent.audience}:{}),visible:true,icon:selectedNewCategoryIcon||'fa-folder',whatsappTarget,homepageOrder:appState.categories.length,homepageLimit:8});saveState();document.getElementById('new-category-name').value='';if(!parent&&prefixInput)prefixInput.value='';selectedNewCategoryIcon='fa-folder';const selectedIcon=document.getElementById('new-category-selected-icon');if(selectedIcon)selectedIcon.className='fa-solid fa-folder';renderNewCategoryIconPicker();refreshProductCategoryOptions();syncCategoryParentOptions();renderAdminCategories();renderAll();showToast('تمت إضافة القسم "'+name+'".');}
         function localizedCategoryName(category){const c=getCategoryById(category);return c?.name||category;}
+        function renderDesktopCategoryNodes(parentId=null){
+            const nodes=appState.categories.filter(c=>categoryIsEffectivelyVisible(c)&&String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            return nodes.map(cat=>{
+                const children=appState.categories.some(c=>categoryIsEffectivelyVisible(c)&&String(c.parentId||'')===String(cat.id));
+                const label=escapeReviewText(localizedCategoryName(cat.name));
+                const id=escapeReviewText(cat.id);
+                return children
+                    ? '<div class="desktop-category-group"><button type="button" class="desktop-category-trigger hover:text-fire-red transition" onclick="setCategory(\''+id+'\')">'+label+' <i class="fa-solid fa-chevron-down text-[9px]"></i></button><div class="desktop-category-submenu">'+renderDesktopCategoryNodes(cat.id)+'</div></div>'
+                    : '<button type="button" class="desktop-category-trigger hover:text-fire-red transition" onclick="setCategory(\''+id+'\')">'+label+'</button>';
+            }).join('');
+        }
         function renderNavigationAndTabs() {
             const visibleCategories = appState.categories.filter(c => categoryIsEffectivelyVisible(c));
-            
-            // Desktop Header Nav
             const navEl = document.getElementById('desktop-nav');
-            navEl.innerHTML = `
-                <a href="#hero-section" onclick="setCategory('الكل')" class="hover:text-fire-red transition">الرئيسية</a>
-                <a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>
-                ${visibleCategories.map(cat => `
-                    <a href="#catalog-section" onclick="setCategory('${cat.id}')" class="hover:text-fire-red transition">${localizedCategoryName(cat.name)}</a>
-                `).join('')}
-                <a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>
-            `;
-
-            // Ensure activeCategory is still visible
-            if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) {
-                activeCategory = 'الكل';
-            }
-
-            // Catalog Filter Tabs
+            navEl.innerHTML = '<a href="#hero-section" onclick="setCategory(\'الكل\')" class="hover:text-fire-red transition">الرئيسية</a><a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>'+renderDesktopCategoryNodes(null)+'<a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>';
+            if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) activeCategory = 'الكل';
             const tabsEl = document.getElementById('category-tabs');
             const allTabs = [{ id: 'الكل', name: storeLanguage==='en'?'All':storeLanguage==='he'?'הכל':'الكل', icon: 'fa-border-all' }, ...visibleCategories.map(c=>({...c,name:localizedCategoryName(c.name)}))];
-            
             tabsEl.innerHTML = allTabs.map(tab => {
                 const isActive = activeCategory === tab.id;
-                return `
-                    <button onclick="setCategory('${tab.id}')" 
-                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition ${
-                            isActive 
-                            ? 'bg-fire-gradient text-white shadow-lg shadow-fire-red/25' 
-                            : 'bg-dark-800 border border-dark-600 text-gray-300 hover:border-fire-red hover:text-white'
-                        }">
-                        <i class="fa-solid ${tab.icon}"></i>
-                        <span>${tab.name}</span>
-                    </button>
-                `;
+                return '<button onclick="setCategory(\''+escapeReviewText(tab.id)+'\')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition '+(isActive?'bg-fire-gradient text-white shadow-lg shadow-fire-red/25':'bg-dark-800 border border-dark-600 text-gray-300 hover:border-fire-red hover:text-white')+'"><i class="fa-solid '+(tab.icon||'fa-folder')+'"></i><span>'+escapeReviewText(tab.name)+'</span></button>';
             }).join('');
             const audienceEl=document.getElementById('audience-filter-tabs');
             if(audienceEl){
                 const show=activeCategory!=='الكل';
                 audienceEl.classList.toggle('hidden',!show);
                 audienceEl.innerHTML=show?[
-                    {id:'الكل',label:'كل الفئات'},
-                    {id:'ME',label:'رجالي'},
-                    {id:'CH',label:'أطفال'},
-                    {id:'WO',label:'نسائي'}
-                ].map(tab=>'<button type="button" onclick="setAudienceFilter(\''+tab.id+'\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\'الكل\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>':''):'';
+                    {id:'الكل',label:'كل الفئات'},{id:'ME',label:'رجالي'},{id:'CH',label:'أطفال'},{id:'WO',label:'نسائي'}
+                ].map(tab=>'<button type="button" onclick="setAudienceFilter(\''+tab.id+'\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\'الكل\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>'):'';
             }
         }
 
@@ -2526,69 +2518,61 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             });
         }
 
+        let whatsappSlotCount = 2;
         function renderAdminWhatsAppSettings() {
-            const config = appState.whatsapp || {};
-            const numbers = config.numbers || {};
-            const host = document.getElementById('whatsapp-number-fields');
-            const slots = [
-                {key:'one', code:'972', label:'الرقم الأول'},
-                {key:'two', code:'970', label:'الرقم الثاني'}
-            ];
-            if (host) host.innerHTML = slots.map(slot => {
-                const entry = numbers[slot.key] || {};
-                const code = entry.countryCode === '970' || entry.countryCode === '972' ? entry.countryCode : slot.code;
-                return '<div class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-2">' +
-                    '<label class="block text-sm font-bold">' + slot.label + '</label>' +
-                    '<div class="grid grid-cols-[100px_1fr] gap-2">' +
-                    '<select id="whatsapp-' + slot.key + '-code" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-sm text-white">' +
-                    '<option value="972" ' + (code === '972' ? 'selected' : '') + '>+972</option>' +
-                    '<option value="970" ' + (code === '970' ? 'selected' : '') + '>+970</option>' +
-                    '</select>' +
-                    '<input id="whatsapp-' + slot.key + '-phone" value="' + escapeReviewText(entry.phone || '') + '" type="tel" inputmode="numeric" placeholder="رقم الهاتف" class="min-w-0 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr">' +
-                    '</div></div>';
-            }).join('');
-            const primary = document.getElementById('whatsapp-primary');
-            if (primary) {
-                const available = slots.filter(slot => {
-                    const entry = numbers[slot.key] || {};
-                    return normalizeWhatsAppEntry(entry);
-                });
-                primary.innerHTML = available.map(slot => '<option value="' + slot.key + '">' + slot.label + ' (+' + (numbers[slot.key]?.countryCode || slot.code) + ')</option>').join('') || '<option value="one">أضف رقماً أولاً</option>';
-                primary.value = available.some(slot => slot.key === config.primary) ? config.primary : (available[0]?.key || 'one');
+            const config=appState.whatsapp||{},numbers=config.numbers||{};
+            whatsappSlotCount=Math.max(2,...['one','two','three','four'].map((k,i)=>normalizeWhatsAppEntry(numbers[k])?i+1:0));
+            const host=document.getElementById('whatsapp-number-fields');
+            const keys=['one','two','three','four'];
+            const defaultCodes=['972','970','972','970'];
+            if(host)host.innerHTML=keys.slice(0,whatsappSlotCount).map((key,i)=>{
+                const entry=numbers[key]||{};
+                return '<div class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-2"><label class="block text-sm font-bold">اسم الرقم '+(i+1)+'</label><input id="whatsapp-'+key+'-name" value="'+escapeReviewText(entry.name||('واتساب '+(i+1)))+'" placeholder="مثلاً: الطلبات أو الأحذية" class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><div class="grid grid-cols-[100px_1fr] gap-2"><select id="whatsapp-'+key+'-code" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-sm text-white"><option value="972" '+((entry.countryCode||defaultCodes[i])==='972'?'selected':'')+'>+972</option><option value="970" '+((entry.countryCode||defaultCodes[i])==='970'?'selected':'')+'>+970</option></select><input id="whatsapp-'+key+'-phone" value="'+escapeReviewText(entry.phone||'')+'" type="tel" inputmode="numeric" placeholder="رقم الهاتف" class="min-w-0 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr"></div></div>';
+            }).join('')+(whatsappSlotCount<4?'<button type="button" onclick="addWhatsAppNumberSlot()" class="border border-dashed border-green-600/60 text-green-400 rounded-xl px-4 py-3 text-sm font-bold">+ إضافة واتساب آخر</button>':'');
+            const primary=document.getElementById('whatsapp-primary');
+            if(primary){
+                const available=['one','two','three','four'].filter(k=>normalizeWhatsAppEntry(numbers[k]));
+                primary.innerHTML=available.map(k=>'<option value="'+k+'">'+escapeReviewText(numbers[k].name||'واتساب '+(keys.indexOf(k)+1))+'</option>').join('')||'<option value="one">أضف رقماً أولاً</option>';
+                primary.value=available.includes(config.primary)?config.primary:(available[0]||'one');
             }
-            const links = appState.socialLinks || {};
-            SOCIAL_LINK_FIELDS.forEach(item => {
-                const entry = links[item.key] || {};
-                const input = document.getElementById(item.input);
-                const checkbox = document.getElementById(item.input + '-visible');
-                if (input) input.value = entry.url || '';
-                if (checkbox) checkbox.checked = !!entry.visible;
-            });
+            const links=appState.socialLinks||{};
+            SOCIAL_LINK_FIELDS.forEach(item=>{const entry=links[item.key]||{},input=document.getElementById(item.input),checkbox=document.getElementById(item.input+'-visible');if(input)input.value=entry.url||'';if(checkbox)checkbox.checked=!!entry.visible;});
         }
-
-        function saveWhatsAppSettings(event) {
+        function addWhatsAppNumberSlot(){
+            if(whatsappSlotCount>=4)return;
+            whatsappSlotCount++;
+            const current=appState.whatsapp||{},numbers={...(current.numbers||{})};
+            const key=['one','two','three','four'][whatsappSlotCount-1];
+            numbers[key]=numbers[key]||{name:'واتساب '+whatsappSlotCount,countryCode:whatsappSlotCount%2?'972':'970',phone:''};
+            appState.whatsapp={...current,numbers};
+            renderAdminWhatsAppSettings();
+        }
+        function saveWhatsAppSettings(event){
             event.preventDefault();
-            const numbers = {
-                one: {name:'الرقم الأول', countryCode:document.getElementById('whatsapp-one-code').value, phone:document.getElementById('whatsapp-one-phone').value.trim()},
-                two: {name:'الرقم الثاني', countryCode:document.getElementById('whatsapp-two-code').value, phone:document.getElementById('whatsapp-two-phone').value.trim()}
-            };
-            if (!Object.values(numbers).some(normalizeWhatsAppEntry)) return showToast('أدخل رقم واتساب واحداً على الأقل.', 'error');
-            const primary = document.getElementById('whatsapp-primary').value;
-            if (!normalizeWhatsAppEntry(numbers[primary])) return showToast('اختر رقماً رئيسياً صالحاً.', 'error');
-            const socialLinks = {};
-            for (const item of SOCIAL_LINK_FIELDS) {
-                const url = document.getElementById(item.input).value.trim();
-                const visible = document.getElementById(item.input + '-visible').checked;
-                if (url && !(url.startsWith('https://') || url.startsWith('http://'))) {
-                    showToast('تأكد أن رابط ' + item.label + ' يبدأ بـ https:// أو http://', 'error');
-                    return;
-                }
-                socialLinks[item.key] = {url, visible:visible && !!url};
+            const keys=['one','two','three','four'],numbers={};
+            for(let i=0;i<whatsappSlotCount;i++){
+                const key=keys[i],phone=document.getElementById('whatsapp-'+key+'-phone')?.value.trim()||'';
+                const name=document.getElementById('whatsapp-'+key+'-name')?.value.trim()||('واتساب '+(i+1));
+                const countryCode=document.getElementById('whatsapp-'+key+'-code')?.value||'970';
+                numbers[key]={name,countryCode,phone};
             }
-            appState.whatsapp = {primary, numbers};
-            appState.socialLinks = socialLinks;
-            saveState();
+            if(!Object.values(numbers).some(normalizeWhatsAppEntry))return showToast('أدخل رقم واتساب واحداً على الأقل.','error');
+            const primary=document.getElementById('whatsapp-primary').value;
+            if(!normalizeWhatsAppEntry(numbers[primary]))return showToast('اختر رقماً رئيسياً صالحاً.','error');
+            const socialLinks={};
+            for(const item of SOCIAL_LINK_FIELDS){
+                const url=document.getElementById(item.input).value.trim(),visible=document.getElementById(item.input+'-visible').checked;
+                if(url&&!(url.startsWith('https://')||url.startsWith('http://'))){showToast('تأكد أن رابط '+item.label+' يبدأ بـ https:// أو http://','error');return;}
+                socialLinks[item.key]={url,visible:visible&&!!url};
+            }
+            appState.whatsapp={primary,numbers};appState.socialLinks=socialLinks;saveState();
+            refreshCategoryWhatsAppOptions();renderAdminCategories();
             showToast('تم حفظ أرقام واتساب وروابط التواصل.');
+        }
+        function refreshCategoryWhatsAppOptions(){
+            const nums=appState.whatsapp?.numbers||{},options='<option value="">استخدم الرقم الرئيسي</option>'+['one','two','three','four'].filter(k=>normalizeWhatsAppEntry(nums[k])).map(k=>'<option value="'+k+'">'+escapeReviewText(nums[k].name||k)+'</option>').join('');
+            const add=document.getElementById('new-category-whatsapp');if(add){const old=add.value;add.innerHTML=options;add.value=old;}
+            [...appState.categories].forEach((cat,i)=>{const el=document.getElementById('cat-edit-whatsapp-'+i);if(el){const old=el.value;el.innerHTML=options;el.value=old||cat.whatsappTarget||'';}});
         }
 
         function renderAdminAll() {
