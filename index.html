@@ -2686,7 +2686,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const allSubtotal=items.reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0);
             const shippingFee=Number(meta.shippingFee??Math.max(0,originalTotal-allSubtotal));
             const selectedSubtotal=items.filter(it=>it.invoiceIncluded!==false).reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0);
-            return {originalTotal,shippingFee,selectedSubtotal,newTotal:selectedSubtotal+shippingFee,hasExcluded:items.some(it=>it.invoiceIncluded===false)};
+            const hasExcluded=items.some(it=>it.invoiceIncluded===false);
+            return {originalTotal,shippingFee,selectedSubtotal,newTotal:hasExcluded?selectedSubtotal+shippingFee:originalTotal,hasExcluded};
         }
         function renderOrderInvoiceSummary(order,items){
             const totals=getOrderInvoiceNumbers(order,items);
