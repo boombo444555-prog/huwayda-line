@@ -349,7 +349,7 @@
       if(isShoe(p))renderShoeSizes(p);
     };
     window.addToCart=function(id){
-      const p=appState.products.find(x=>x.id===id);if(!p)return;
+      const p=appState.products.find(x=>x.id===id);if(!p)return;if(p.finished){showToast('هذا المنتج منتهي ولا يمكن إضافته إلى السلة.','warning');return}
       const color=activeColors[id]||(p.colorVariants&&p.colorVariants[0]&&p.colorVariants[0].color)||'',v=(p.colorVariants||[]).find(x=>x.color===color),size=selectedProductSizes[id]||(p.sizes||[])[0]||'Standard';
       if(isShoe(p)&&(p.colorVariants&&p.colorVariants.length>0)&&(!v||quantityFor(v,size)<1)){showToast('هذه النمرة غير متوفرة بهذا اللون حالياً.','error');return}
       const image=v&&(v.thumbnail||(v.images||[])[0])||p.image,found=cart.find(x=>x.productId===id&&x.size===size&&(x.color||'')===color),available=isShoe(p)&&p.colorVariants&&p.colorVariants.length>0?quantityFor(v,size):Infinity;
