@@ -1452,7 +1452,26 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         }
 
         function toggleStoreMenu(force){const panel=document.getElementById('store-menu-panel'),backdrop=document.getElementById('store-menu-backdrop');if(!panel||!backdrop)return;const open=typeof force==='boolean'?force:panel.classList.contains('hidden');panel.classList.toggle('hidden',!open);backdrop.classList.toggle('hidden',!open);document.body.classList.toggle('overflow-hidden',open);}
-        function renderStoreMenuCategories(){const el=document.getElementById('store-menu-categories');if(!el)return;el.innerHTML='';(appState.categories||[]).filter(c=>c.visible).forEach(cat=>{const b=document.createElement('button');b.type='button';b.className='store-menu-item';b.innerHTML='<i class="fa-solid fa-shirt"></i>';b.append(document.createTextNode(cat.name));b.onclick=()=>{setCategory(cat.id);document.getElementById('catalog-section').scrollIntoView({behavior:'smooth'});toggleStoreMenu(false);};el.appendChild(b);});}
+        let expandedStoreMenuCategories=new Set();
+        function renderStoreMenuCategories(){
+            const el=document.getElementById('store-menu-categories');if(!el)return;
+            const categories=(appState.categories||[]).filter(c=>categoryIsEffectivelyVisible(c));
+            const childrenOf=id=>categories.filter(c=>(c.parentId||null)===(id||null)).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            const renderBranch=(parentId=null,level=0)=>childrenOf(parentId).map(cat=>{
+                const children=childrenOf(cat.id),hasChildren=children.length>0,expanded=expandedStoreMenuCategories.has(cat.id);
+                const wrap=document.createElement('div');wrap.className='w-full';
+                const line=document.createElement('div');line.className='flex items-center gap-1 w-full';
+                const toggle=document.createElement('button');toggle.type='button';toggle.className='store-menu-item flex-1 text-right';toggle.style.paddingRight=(12+level*14)+'px';
+                toggle.innerHTML='<i class="fa-solid '+(cat.icon||'fa-folder')+'"></i> '+escapeReviewText(cat.name);
+                toggle.onclick=()=>{if(hasChildren&&!expanded){expandedStoreMenuCategories.add(cat.id);renderStoreMenuCategories();return;}setCategory(cat.id);document.getElementById('catalog-section')?.scrollIntoView({behavior:'smooth'});toggleStoreMenu(false);};
+                line.appendChild(toggle);
+                if(hasChildren){const exp=document.createElement('button');exp.type='button';exp.className='px-3 py-2 text-gray-300';exp.setAttribute('aria-label',expanded?'طي الأقسام الفرعية':'فتح الأقسام الفرعية');exp.innerHTML='<i class="fa-solid fa-chevron-'+(expanded?'up':'down')+'"></i>';exp.onclick=()=>{expanded?expandedStoreMenuCategories.delete(cat.id):expandedStoreMenuCategories.add(cat.id);renderStoreMenuCategories();};line.appendChild(exp);}
+                wrap.appendChild(line);
+                if(hasChildren&&expanded){const nested=document.createElement('div');nested.className='w-full';renderBranch(cat.id,level+1).forEach(node=>nested.appendChild(node));wrap.appendChild(nested);}
+                return wrap;
+            });
+            el.innerHTML='';renderBranch().forEach(node=>el.appendChild(node));
+        }
 
         function renderAll() {
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
@@ -2903,19 +2922,42 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const list=document.getElementById('admin-categories-list'),ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
             list.innerHTML=ordered.map(cat=>{
                 const idx=appState.categories.findIndex(item=>item.id===cat.id),depth=categoryDepth(cat),parent=cat.parentId?getCategoryById(cat.parentId):null;
-                return `<div class="bg-dark-900 border border-dark-600 p-3 rounded-xl space-y-2" style="margin-right:${depth*18}px">
+                const parentOptions='<option value="">قسم رئيسي</option>'+ordered.filter(x=>x.id!==cat.id&&!isCategoryDescendant(x.id,cat.id)).map(x=>'<option value="'+escapeReviewText(x.id)+'" '+(cat.parentId===x.id?'selected':'')+'>'+('— '.repeat(categoryDepth(x)))+escapeReviewText(x.name)+'</option>').join('');
+                return `<div class="bg-dark-900 border border-dark-600 p-3 rounded-xl space-y-3" style="margin-right:${depth*12}px">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-dark-800 flex items-center justify-center text-fire-orange"><i class="fa-solid ${cat.icon||'fa-folder'}"></i></div><div><h4 class="font-bold text-sm">${escapeReviewText(cat.name)}</h4><span class="text-[10px] text-gray-400">${parent?'فرعي تحت '+escapeReviewText(parent.name):'قسم رئيسي'} · بادئة الكود: <strong class="text-fire-red">${escapeReviewText((getCategoryRoot(cat)?.prefix||cat.prefix||'PR')+'-')}</strong></span></div></div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="moveCategory('${cat.id}',-1)" class="bg-dark-700 text-white px-2.5 py-2 rounded-lg text-xs" aria-label="رفع القسم"><i class="fa-solid fa-arrow-up"></i></button>
                             <button type="button" onclick="moveCategory('${cat.id}',1)" class="bg-dark-700 text-white px-2.5 py-2 rounded-lg text-xs" aria-label="تنزيل القسم"><i class="fa-solid fa-arrow-down"></i></button>
-                            <button onclick="toggleCategoryVisibility(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold ${cat.visible?'bg-green-500/20 text-green-400 border border-green-500/40':'bg-red-500/20 text-red-400 border border-red-500/40'}"><i class="fa-solid ${cat.visible?'fa-eye':'fa-eye-slash'}"></i> ${cat.visible?'ظاهر':'مخفي'}</button>
+                            <button type="button" onclick="toggleCategoryVisibility(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold ${cat.visible?'bg-green-500/20 text-green-400 border border-green-500/40':'bg-red-500/20 text-red-400 border border-red-500/40'}"><i class="fa-solid ${cat.visible?'fa-eye':'fa-eye-slash'}"></i> ${cat.visible?'ظاهر':'مخفي'}</button>
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="text-[11px] text-gray-400">اسم القسم<input id="cat-edit-name-${idx}" value="${escapeReviewText(cat.name)}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label>
+                        <label class="text-[11px] text-gray-400">نقله إلى قسم رئيسي / تحويله لرئيسي<select id="cat-edit-parent-${idx}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white">${parentOptions}</select></label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2"><label class="text-[11px] text-gray-400">الأيقونة <select id="cat-edit-icon-${idx}" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-white text-xs">${STORE_CATEGORY_ICON_GROUPS.map(g=>'<optgroup label="'+g.label+'">'+g.icons.map(ic=>'<option value="'+ic+'" '+((cat.icon||'fa-folder')===ic?'selected':'')+'>'+ic.replace('fa-','')+'</option>').join('')+'</optgroup>').join('')}</select></label>
+                    <button type="button" onclick="saveCategoryEdits('${cat.id}',${idx})" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-black self-end">حفظ تعديل القسم</button></div>
                     <div class="flex items-center gap-3 text-xs text-gray-300"><label for="home-limit-${idx}">عدد المنتجات المعروضة في الرئيسية</label><input id="home-limit-${idx}" type="number" min="1" max="48" value="${cat.homepageLimit??8}" onchange="updateCategoryHomepageLimit('${cat.id}',this.value)" class="w-20 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-white" dir="ltr"><span class="text-gray-500">منتج</span></div>
                 </div>`;
             }).join('');
         }
+        function isCategoryDescendant(candidateId,ancestorId){let current=getCategoryById(candidateId),guard=0;while(current?.parentId&&guard++<30){if(current.parentId===ancestorId)return true;current=getCategoryById(current.parentId);}return false;}
+        function saveCategoryEdits(categoryId,index){
+            const cat=getCategoryById(categoryId);if(!cat)return;
+            const name=document.getElementById('cat-edit-name-'+index)?.value.trim();
+            const parentId=document.getElementById('cat-edit-parent-'+index)?.value||null;
+            const icon=document.getElementById('cat-edit-icon-'+index)?.value||'fa-folder';
+            if(!name)return showToast('اسم القسم مطلوب.','warning');
+            if(appState.categories.some(x=>x.id!==categoryId&&x.name.toLowerCase()===name.toLowerCase()&&String(x.parentId||'')===String(parentId||'')))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');
+            if(parentId===categoryId|| (parentId&&isCategoryDescendant(parentId,categoryId)))return showToast('لا يمكن نقل القسم داخل نفسه أو داخل أحد فروعه.','warning');
+            cat.name=name;cat.parentId=parentId;cat.icon=icon;
+            if(parentId){const root=getCategoryRoot(parentId);cat.prefix=root?.prefix||cat.prefix||'PR';}
+            if(activeCategory===categoryId||isCategoryDescendant(activeCategory,categoryId)){activeCategory=categoryId;}
+            saveState();renderAdminCategories();renderAll();
+            showToast('تم حفظ اسم القسم ومكانه وأيقونته وتحديث القوائم والواجهة.');
+        }
+
         function moveCategory(categoryId,direction){
             const ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)),from=ordered.findIndex(c=>c.id===categoryId),to=from+direction;
             if(from<0||to<0||to>=ordered.length)return;
