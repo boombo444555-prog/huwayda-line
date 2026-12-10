@@ -2543,7 +2543,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         let whatsappSlotCount = 2;
         function renderAdminWhatsAppSettings() {
             const config=appState.whatsapp||{},numbers=config.numbers||{};
-            whatsappSlotCount=Math.max(2,...['one','two','three','four'].map((k,i)=>normalizeWhatsAppEntry(numbers[k])?i+1:0));
+            whatsappSlotCount=Math.max(2,whatsappSlotCount,...['one','two','three','four'].map((k,i)=>normalizeWhatsAppEntry(numbers[k])?i+1:0));
             const host=document.getElementById('whatsapp-number-fields');
             const keys=['one','two','three','four'];
             const defaultCodes=['972','970','972','970'];
