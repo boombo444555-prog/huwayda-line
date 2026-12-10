@@ -2531,8 +2531,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const numbers = config.numbers || {};
             const host = document.getElementById('whatsapp-number-fields');
             const slots = [
-                {key:'one', code:'972', label:'رقم واتساب +972'},
-                {key:'two', code:'970', label:'رقم واتساب +970'}
+                {key:'one', code:'972', label:'الرقم الأول'},
+                {key:'two', code:'970', label:'الرقم الثاني'}
             ];
             if (host) host.innerHTML = slots.map(slot => {
                 const entry = numbers[slot.key] || {};
@@ -2553,7 +2553,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                     const entry = numbers[slot.key] || {};
                     return normalizeWhatsAppEntry(entry);
                 });
-                primary.innerHTML = available.map(slot => '<option value="' + slot.key + '">' + slot.label + '</option>').join('') || '<option value="one">أضف رقماً أولاً</option>';
+                primary.innerHTML = available.map(slot => '<option value="' + slot.key + '">' + slot.label + ' (+' + (numbers[slot.key]?.countryCode || slot.code) + ')</option>').join('') || '<option value="one">أضف رقماً أولاً</option>';
                 primary.value = available.some(slot => slot.key === config.primary) ? config.primary : (available[0]?.key || 'one');
             }
             const links = appState.socialLinks || {};
@@ -2569,8 +2569,8 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
         function saveWhatsAppSettings(event) {
             event.preventDefault();
             const numbers = {
-                one: {name:'رقم +972', countryCode:document.getElementById('whatsapp-one-code').value, phone:document.getElementById('whatsapp-one-phone').value.trim()},
-                two: {name:'رقم +970', countryCode:document.getElementById('whatsapp-two-code').value, phone:document.getElementById('whatsapp-two-phone').value.trim()}
+                one: {name:'الرقم الأول', countryCode:document.getElementById('whatsapp-one-code').value, phone:document.getElementById('whatsapp-one-phone').value.trim()},
+                two: {name:'الرقم الثاني', countryCode:document.getElementById('whatsapp-two-code').value, phone:document.getElementById('whatsapp-two-phone').value.trim()}
             };
             if (!Object.values(numbers).some(normalizeWhatsAppEntry)) return showToast('أدخل رقم واتساب واحداً على الأقل.', 'error');
             const primary = document.getElementById('whatsapp-primary').value;
