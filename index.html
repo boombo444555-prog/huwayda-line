@@ -1540,22 +1540,44 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
         function renderNavigationAndTabs() {
             const visibleCategories = appState.categories.filter(c => categoryIsEffectivelyVisible(c));
+            
+            // Desktop Header Nav
             const navEl = document.getElementById('desktop-nav');
             navEl.innerHTML = '<a href="#hero-section" onclick="setCategory(\'الكل\')" class="hover:text-fire-red transition">الرئيسية</a><a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>'+renderDesktopCategoryNodes(null)+'<a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>';
-            if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) activeCategory = 'الكل';
+
+            // Ensure activeCategory is still visible
+            if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) {
+                activeCategory = 'الكل';
+            }
+
+            // Catalog Filter Tabs
             const tabsEl = document.getElementById('category-tabs');
             const allTabs = [{ id: 'الكل', name: storeLanguage==='en'?'All':storeLanguage==='he'?'הכל':'الكل', icon: 'fa-border-all' }, ...visibleCategories.map(c=>({...c,name:localizedCategoryName(c.name)}))];
+            
             tabsEl.innerHTML = allTabs.map(tab => {
                 const isActive = activeCategory === tab.id;
-                return '<button onclick="setCategory(\''+escapeReviewText(tab.id)+'\')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition '+(isActive?'bg-fire-gradient text-white shadow-lg shadow-fire-red/25':'bg-dark-800 border border-dark-600 text-gray-300 hover:border-fire-red hover:text-white')+'"><i class="fa-solid '+(tab.icon||'fa-folder')+'"></i><span>'+escapeReviewText(tab.name)+'</span></button>';
+                return `
+                    <button onclick="setCategory('${tab.id}')" 
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition ${
+                            isActive 
+                            ? 'bg-fire-gradient text-white shadow-lg shadow-fire-red/25' 
+                            : 'bg-dark-800 border border-dark-600 text-gray-300 hover:border-fire-red hover:text-white'
+                        }">
+                        <i class="fa-solid ${tab.icon}"></i>
+                        <span>${tab.name}</span>
+                    </button>
+                `;
             }).join('');
             const audienceEl=document.getElementById('audience-filter-tabs');
             if(audienceEl){
                 const show=activeCategory!=='الكل';
                 audienceEl.classList.toggle('hidden',!show);
                 audienceEl.innerHTML=show?[
-                    {id:'الكل',label:'كل الفئات'},{id:'ME',label:'رجالي'},{id:'CH',label:'أطفال'},{id:'WO',label:'نسائي'}
-                ].map(tab=>'<button type="button" onclick="setAudienceFilter(\''+tab.id+'\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\'الكل\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>'):'';
+                    {id:'الكل',label:'كل الفئات'},
+                    {id:'ME',label:'رجالي'},
+                    {id:'CH',label:'أطفال'},
+                    {id:'WO',label:'نسائي'}
+                ].map(tab=>'<button type="button" onclick="setAudienceFilter(\''+tab.id+'\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\'الكل\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>':''):'';
             }
         }
 
