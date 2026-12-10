@@ -301,10 +301,10 @@
     function renderShoeAdminSizes(checked){
       const type=$('shoe-type').value,list=sizesByType[type]||sizesByType.women,selected=checked||list;
       $('shoe-size-checkboxes').innerHTML=list.map(s=>'<label class="flex items-center justify-center gap-1 bg-dark-800 border border-dark-600 rounded-lg p-2 text-xs text-white"><input type="checkbox" data-shoe-size value="'+s+'" '+(selected.includes(s)?'checked':'')+'> '+s+'</label>').join('');
-      $('shoe-size-checkboxes').querySelectorAll('[data-shoe-size]').forEach(el=>el.addEventListener('change',()=>{$('prod-sizes').value=adminSizes().join(', ');renderDraft()}));
-      $('prod-sizes').value=adminSizes().join(', ');renderDraft();
+      $('shoe-size-checkboxes').querySelectorAll('[data-shoe-size]').forEach(el=>el.addEventListener('change',()=>{$('prod-sizes').value=adminSizes().join(', ');if(typeof setSelectedProductSizes==='function')setSelectedProductSizes(adminSizes());renderDraft()}));
+      $('prod-sizes').value=adminSizes().join(', ');if(typeof setSelectedProductSizes==='function')setSelectedProductSizes(adminSizes());renderDraft();
     }
-    function updateShoeVisibility(){const shoe=shoeForm(),category=$('prod-category').value;$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=!shoe;if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();if(!shoe&&!$('edit-product-id').value)$('prod-sizes').value=apparelSizes(category).join(', ');}
+    function updateShoeVisibility(){const shoe=shoeForm(),category=$('prod-category').value;$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=false;if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();if(!shoe&&!$('edit-product-id').value)$('prod-sizes').value=apparelSizes(category).join(', ');}
     const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.saveProduct=function(e){
       const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),shoeType=$('shoe-type').value,selected=shoe?adminSizes():[];
@@ -313,7 +313,7 @@
         if(!selected.length){showToast('اختر نمرة أوروبية واحدة على الأقل.','error');e.preventDefault();return}
         if(!variants.length&&draft.length){showToast('يمكنك حفظ صور المنتج بدون تقسيمها إلى ألوان.','warning')}
         for(const v of variants){const st=colorStock[key(v.color)]||{mode:v.stockMode||'common',commonQuantity:v.commonQuantity||0};if(st.mode==='common'&&Number(st.commonQuantity||0)<1){showToast('حدد كمية أكبر من صفر للون '+v.color+'.','error');e.preventDefault();return}}
-        $('prod-sizes').value=selected.join(', ');
+        $('prod-sizes').value=selected.join(', ');if(typeof setSelectedProductSizes==='function')setSelectedProductSizes(selected);
       }
       if(variants.length)$('prod-image').value=variants[0].thumbnail||variants[0].images[0];
       const queuedId=activeZipQueueId;
