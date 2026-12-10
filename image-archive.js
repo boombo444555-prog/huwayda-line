@@ -25,8 +25,9 @@
     return String(value || '').replace(/-/g,' ');
   }
   function categoryFolder(value) { return CATEGORY_FOLDERS[value] || safeSegment(value); }
-  function categoryLabel(value) { const stored=window.appState?.categories?.find(c=>c.id===value);return stored?.name||CATEGORY_LABELS[value]||displaySegment(value); }
-  function categoryValue(value) { const stored=window.appState?.categories?.find(c=>c.id===value);if(stored)return stored.id;const entry=Object.entries(CATEGORY_FOLDERS).find(([,folder])=>folder===value);return entry?entry[0]:value; }
+  function storeCategories(){return typeof appState!=='undefined'&&Array.isArray(appState.categories)?appState.categories:[];}
+  function categoryLabel(value) { const stored=storeCategories().find(c=>c.id===value);return stored?.name||CATEGORY_LABELS[value]||displaySegment(value); }
+  function categoryValue(value) { const stored=storeCategories().find(c=>c.id===value);if(stored)return stored.id;const entry=Object.entries(CATEGORY_FOLDERS).find(([,folder])=>folder===value);return entry?entry[0]:value; }
   const storage = () => supabaseClient.storage.from(BUCKET);
   function ensureUI() {
     if ($('image-archive-panel')) return;
@@ -66,7 +67,7 @@
       </div>`;
     nav.insertAdjacentElement('afterend', panel);
     const categorySelect=$('archive-category');
-    if(categorySelect&&Array.isArray(window.appState?.categories))categorySelect.innerHTML=window.appState.categories.map(cat=>'<option value="'+esc(cat.id)+'">'+esc(cat.name)+'</option>').join('');
+    if(categorySelect&&storeCategories().length)categorySelect.innerHTML=storeCategories().map(cat=>'<option value="'+esc(cat.id)+'">'+esc(cat.name)+'</option>').join('');
     const sticky = document.createElement('div');
     sticky.id = 'archive-selection-bar';
     sticky.className = 'hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[min(96vw,760px)] bg-dark-900 border border-fire-orange/70 shadow-2xl rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
@@ -92,6 +93,7 @@
     });
   }
   function openArchive() {
+    const categorySelect=$('archive-category');if(categorySelect&&storeCategories().length){const selectedValue=categorySelect.value;categorySelect.innerHTML=storeCategories().map(cat=>'<option value="'+esc(cat.id)+'">'+esc(cat.name)+'</option>').join('');if(storeCategories().some(cat=>cat.id===selectedValue))categorySelect.value=selectedValue;}
     document.querySelectorAll('#admin-panel-view .admin-tab-content').forEach(el => el.classList.add('hidden'));
     document.querySelectorAll('#admin-panel-view .admin-tab-btn').forEach(el => {
       el.className = 'admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
