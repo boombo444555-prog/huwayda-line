@@ -319,7 +319,8 @@
       const queuedId=activeZipQueueId;
       const result=saveOriginal.call(this,e);
       const p=id?appState.products.find(x=>x.id===id):appState.products[0];
-      if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}else if(p&&draft.length){p.colorVariants=[];p.image=$('prod-image').value||draft[0].url;}
+      if(p&&variants.length){p.colorVariants=variants;p.image=variants[0].thumbnail||variants[0].images[0]}else if(p&&draftSnapshot.length){p.colorVariants=[];p.image=draftSnapshot[0].url;}
+      if(p&&draftSnapshot.length)p.productImages=Array.from(new Set(draftSnapshot.map(item=>item.url).filter(Boolean)));
       if(p&&shoe){p.shoeType=shoeType;p.sizes=selected}
       if(p){saveState();renderAdminAll()}
       if(p&&queuedId){zipProductQueue=zipProductQueue.filter(item=>item.id!==queuedId);renderZipImportQueue();activeZipQueueId='';}
