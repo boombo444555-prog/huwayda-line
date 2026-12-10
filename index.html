@@ -2927,6 +2927,7 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
                         <label class="text-[11px] text-gray-400">اسم القسم<input id="cat-edit-name-${idx}" value="${escapeReviewText(cat.name)}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label>
                         <label class="text-[11px] text-gray-400">نقله إلى قسم رئيسي / تحويله لرئيسي<select id="cat-edit-parent-${idx}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white">${parentOptions}</select></label>
                     </div>
+                    <label class="block text-[11px] text-gray-400 mb-2">رقم واتساب القسم<select id="cat-edit-whatsapp-${idx}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-white text-xs"><option value="">استخدم الرقم الرئيسي</option>${['one','two','three','four'].filter(k=>normalizeWhatsAppEntry((appState.whatsapp||{}).numbers?.[k])).map(k=>'<option value="'+k+'" '+((cat.whatsappTarget||'')===k?'selected':'')+'>'+escapeReviewText(appState.whatsapp.numbers[k].name||k)+'</option>').join('')}</select></label>
                     <div class="flex flex-wrap items-center gap-2"><label class="text-[11px] text-gray-400">الأيقونة <select id="cat-edit-icon-${idx}" class="bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-white text-xs">${STORE_CATEGORY_ICON_GROUPS.map(g=>'<optgroup label="'+g.label+'">'+g.icons.map(ic=>'<option value="'+ic+'" '+((cat.icon||'fa-folder')===ic?'selected':'')+'>'+ic.replace('fa-','')+'</option>').join('')+'</optgroup>').join('')}</select></label>
                     <button type="button" onclick="saveCategoryEdits('${cat.id}',${idx})" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-black self-end">حفظ تعديل القسم</button></div>
                     <div class="flex items-center gap-3 text-xs text-gray-300"><label for="home-limit-${idx}">عدد المنتجات المعروضة في الرئيسية</label><input id="home-limit-${idx}" type="number" min="1" max="48" value="${cat.homepageLimit??8}" onchange="updateCategoryHomepageLimit('${cat.id}',this.value)" class="w-20 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-white" dir="ltr"><span class="text-gray-500">منتج</span></div>
@@ -2939,10 +2940,11 @@ body.cute-theme .theme-switch-btn{border-color:#ec4899;background:#fff;color:#3b
             const name=document.getElementById('cat-edit-name-'+index)?.value.trim();
             const parentId=document.getElementById('cat-edit-parent-'+index)?.value||null;
             const icon=document.getElementById('cat-edit-icon-'+index)?.value||'fa-folder';
+            const whatsappTarget=document.getElementById('cat-edit-whatsapp-'+index)?.value||'';
             if(!name)return showToast('اسم القسم مطلوب.','warning');
             if(appState.categories.some(x=>x.id!==categoryId&&x.name.toLowerCase()===name.toLowerCase()&&String(x.parentId||'')===String(parentId||'')))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');
             if(parentId===categoryId|| (parentId&&isCategoryDescendant(parentId,categoryId)))return showToast('لا يمكن نقل القسم داخل نفسه أو داخل أحد فروعه.','warning');
-            cat.name=name;cat.parentId=parentId;cat.icon=icon;
+            cat.name=name;cat.parentId=parentId;cat.icon=icon;cat.whatsappTarget=whatsappTarget;
             if(parentId){const root=getCategoryRoot(parentId);cat.prefix=root?.prefix||cat.prefix||'PR';}
             if(activeCategory===categoryId||isCategoryDescendant(activeCategory,categoryId)){activeCategory=categoryId;}
             saveState();renderAdminCategories();renderAll();
