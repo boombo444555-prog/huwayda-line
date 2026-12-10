@@ -304,7 +304,7 @@
       $('shoe-size-checkboxes').querySelectorAll('[data-shoe-size]').forEach(el=>el.addEventListener('change',()=>{$('prod-sizes').value=adminSizes().join(', ');if(typeof setSelectedProductSizes==='function')setSelectedProductSizes(adminSizes());renderDraft()}));
       $('prod-sizes').value=adminSizes().join(', ');if(typeof setSelectedProductSizes==='function')setSelectedProductSizes(adminSizes());renderDraft();
     }
-    function updateShoeVisibility(){const shoe=shoeForm(),category=$('prod-category').value;$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe);$('prod-sizes').required=false;if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();if(!shoe&&!$('edit-product-id').value)$('prod-sizes').value=apparelSizes(category).join(', ');}
+    function updateShoeVisibility(){const shoe=shoeForm(),category=$('prod-category').value,makeup=typeof isMakeupCategory==='function'&&isMakeupCategory(category);$('shoe-admin-options').classList.toggle('hidden',!shoe);sizeField.classList.toggle('hidden',shoe||makeup);$('prod-sizes').required=false;if(shoe&&!$('shoe-size-checkboxes').children.length)renderShoeAdminSizes();if(!shoe&&!makeup&&!$('edit-product-id').value)$('prod-sizes').value=apparelSizes(category).join(', ');}
     const saveOriginal=window.saveProduct,editOriginal=window.editProduct,openOriginal=window.openProductModal,resetOriginal=window.resetProductForm;
     window.saveProduct=function(e){
       const id=$('edit-product-id').value,old=id&&appState.products.find(p=>p.id===id),shoe=shoeForm(),shoeType=$('shoe-type').value,selected=shoe?adminSizes():[];
