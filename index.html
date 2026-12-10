@@ -906,7 +906,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-5 sm:p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-black"><i class="fa-solid fa-receipt text-fire-orange ml-2"></i>طلبات واتساب</h3><p class="text-xs text-gray-400 mt-1">كل طلب تم إرساله عبر واتساب محفوظ هنا برقم مستقل.</p></div><button type="button" onclick="renderAdminOrders()" class="bg-dark-700 hover:bg-dark-600 px-4 py-2 rounded-xl text-xs font-bold">تحديث الطلبات</button></div>
                     <div id="orders-auth-panel" class="bg-dark-900 border border-dark-600 rounded-xl p-4 space-y-3"><p class="text-sm font-bold">لإظهار الطلبات وتعديلها، سجّل الدخول بحساب الإدارة في Supabase.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="orders-admin-email" type="email" autocomplete="username" placeholder="بريد حساب الإدارة" class="min-w-0 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><input id="orders-admin-password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة" class="min-w-0 bg-dark-800 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"></div><button type="button" onclick="signInOrdersAdmin()" class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-extrabold">تسجيل الدخول وعرض الطلبات</button></div>
-                    <div id="orders-content" class="hidden space-y-4"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2 text-sm"><span class="text-gray-400">إجمالي الطلبات المحفوظة</span><strong id="orders-total-count" class="text-fire-orange text-lg">0</strong></div><label class="inline-flex items-center gap-2 text-xs text-gray-300 bg-dark-900 border border-dark-600 rounded-lg px-3 py-2"><input id="orders-preparation-toggle" type="checkbox" checked onchange="setOrderPreparationEnabled(this.checked)" class="accent-orange-500 w-4 h-4"><span>إظهار علامات تجهيز الأصناف</span></label></div><div id="orders-status-filters" class="flex flex-wrap gap-2"></div><div id="admin-orders-list" class="space-y-3"></div></div>
+                    <div id="orders-content" class="hidden space-y-4"><div class="flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2 text-sm"><span class="text-gray-400">إجمالي الطلبات المحفوظة</span><strong id="orders-total-count" class="text-fire-orange text-lg">0</strong></div><label class="inline-flex items-center gap-2 text-xs text-gray-300 bg-dark-900 border border-dark-600 rounded-lg px-3 py-2"><input id="orders-preparation-toggle" type="checkbox" checked onchange="setOrderPreparationEnabled(this.checked)" class="accent-orange-500 w-4 h-4"><span>تحديد الأصناف المتوفرة ضمن الفاتورة</span></label></div><div id="orders-status-filters" class="flex flex-wrap gap-2"></div><div id="admin-orders-list" class="space-y-3"></div></div>
                 </div>
             </div>
 
@@ -2622,11 +2622,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             list.innerHTML=pageRows.map(o=>{
                 const items=Array.isArray(o.order_data)?o.order_data:[];const orderMeta=items[0]?.orderMeta||{};const exchange=orderMeta.exchangeDetails;
                 const statusClass=o.status==='shipped'?'text-green-400':o.status==='ready'?'text-emerald-300':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
-                const itemRows=items.map((it,itemIndex)=>{const prepared=!!it.prepared;const preparationControl=orderPreparationEnabled?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" data-prepared="'+prepared+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!prepared)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(prepared?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز')+'">'+(prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=productById.get(String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+preparationControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong>'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');
-                const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
+                const itemRows=items.map((it,itemIndex)=>{const included=it.invoiceIncluded!==false;const selectionControl=orderPreparationEnabled?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" data-prepared="'+included+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!included)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(included?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(included?'استبعاد الصنف من الفاتورة':'إضافة الصنف للفاتورة')+'">'+(included?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=productById.get(String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+selectionControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong class="'+(included?'text-emerald-400':'text-gray-500 line-through')+'">'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
                 return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="'+statusClass+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><p>الاسم: '+escapeReviewText(o.customer_name)+'</p><p>الهاتف: <b dir="ltr">'+escapeReviewText(o.phone)+'</b></p><p>هاتف إضافي: '+escapeReviewText(o.alternate_phone||'—')+'</p><p>العنوان: '+escapeReviewText(o.address)+'</p><p>نوع الطلب: '+escapeReviewText(o.order_kind||'شراء')+'</p>'+(orderMeta.isVip?'<p class="text-amber-300 font-black">👑 زبون VIP</p>':'')+'</div>'+(exchange?'<div class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs space-y-1"><b class="text-amber-300">🔄 تفاصيل التبديل</b><p>القطعة القديمة: '+escapeReviewText(exchange.oldProductTitle)+' — '+escapeReviewText(exchange.oldSize)+'</p><p>القطعة البديلة: '+escapeReviewText(exchange.newProductTitle)+' — '+escapeReviewText(exchange.newSize)+'</p>'+(exchange.previousOrderNumber?'<p>رقم الطلب السابق: '+escapeReviewText(exchange.previousOrderNumber)+'</p>':'')+(Number(exchange.priceDifference)>0?'<p>فرق مطلوب: '+Number(exchange.priceDifference)+' ₪</p>':Number(exchange.creditAmount)>0?'<p>رصيد للزبونة: '+Number(exchange.creditAmount)+' ₪</p>':'')+'</div>':'')+
-                '<div class="bg-dark-800 rounded-xl px-3 py-1">'+(itemRows||'<p class="text-xs py-2">لا توجد تفاصيل منتجات.</p>')+'</div>'+renderOrderDepartmentActions(o,items)+'<div class="flex justify-between border-t border-dark-700 pt-3"><span class="text-xs text-gray-400">الإجمالي</span><b>'+Number(o.total||0)+' ₪</b></div>'+
+                '<div class="bg-dark-800 rounded-xl px-3 py-1">'+(itemRows||'<p class="text-xs py-2">لا توجد تفاصيل منتجات.</p>')+'</div>'+renderOrderDepartmentActions(o,items)+renderOrderInvoiceSummary(o,items)+'
                 '<div class="flex flex-wrap gap-2"><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'ready\')" class="bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold">جاهزة</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'shipped\')" class="bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تم شحن</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'deferred\')" class="bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-bold">مؤجلة</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'cancelled\')" class="bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تعديل</button></div>'+
                 '<form id="admin-order-edit-'+o.id+'" class="hidden bg-dark-800 rounded-xl p-3 space-y-3" onsubmit="saveAdminOrderEdit(event,\''+o.id+'\')"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input data-order-field="customer_name" required value="'+escapeReviewText(o.customer_name)+'" placeholder="اسم الزبونة" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="phone" required value="'+escapeReviewText(o.phone)+'" placeholder="الهاتف" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="alternate_phone" value="'+escapeReviewText(o.alternate_phone||'')+'" placeholder="هاتف إضافي" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="address" required value="'+escapeReviewText(o.address)+'" placeholder="العنوان" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></div><select data-order-field="order_kind" class="w-full bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="شراء" '+(o.order_kind==='شراء'?'selected':'')+'>شراء</option><option value="تبديل" '+(o.order_kind==='تبديل'?'selected':'')+'>تبديل</option></select><p class="text-xs text-fire-orange">تعديل المقاس أو الكمية</p>'+(editRows||'')+'<div class="flex gap-2"><button type="submit" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ التعديل</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 px-4 py-2 rounded-lg text-xs">إلغاء</button></div></form></article>';
             }).join('')+(visibleRows.length>pageRows.length?'<div class="text-center pt-3"><button type="button" onclick="showMoreAdminOrders()" class="bg-dark-700 border border-dark-600 rounded-xl px-5 py-3 text-sm font-bold">عرض 30 طلب إضافي ('+(visibleRows.length-pageRows.length)+' متبقي)</button></div>':'');
@@ -2659,42 +2658,70 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const message=lines.join(String.fromCharCode(10));
             window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank','noopener');
         }
-        function updatePreparationButton(button,prepared){
-            if(!button)return;
-            button.dataset.prepared=String(!!prepared);
-            button.classList.toggle('bg-emerald-700',!!prepared);
-            button.classList.toggle('border-emerald-500',!!prepared);
-            button.classList.toggle('text-white',!!prepared);
-            button.classList.toggle('bg-dark-900',!prepared);
-            button.classList.toggle('border-dark-600',!prepared);
-            button.classList.toggle('text-gray-400',!prepared);
-            button.innerHTML=prepared?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>';
-            button.setAttribute('aria-label',prepared?'إلغاء تجهيز الصنف':'تحديد الصنف كمجهز');
-            button.setAttribute('onclick',"toggleOrderItemPrepared('"+button.dataset.orderPrepOrder+"',"+button.dataset.orderPrepIndex+","+(!prepared)+")");
+
+        function getOrderInvoiceNumbers(order,items){
+            const meta=items?.[0]?.orderMeta||{};
+            const originalTotal=Number(meta.invoiceOriginalTotal??order.total??0);
+            const allSubtotal=items.reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0);
+            const shippingFee=Number(meta.shippingFee??Math.max(0,originalTotal-allSubtotal));
+            const selectedSubtotal=items.filter(it=>it.invoiceIncluded!==false).reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty)||1),0);
+            return {originalTotal,shippingFee,selectedSubtotal,newTotal:selectedSubtotal+shippingFee,hasExcluded:items.some(it=>it.invoiceIncluded===false)};
         }
-        function toggleOrderItemPrepared(orderId,itemIndex,prepared){
+        function renderOrderInvoiceSummary(order,items){
+            const totals=getOrderInvoiceNumbers(order,items);
+            if(!totals.hasExcluded)return '<div class="flex justify-between border-t border-dark-700 pt-3"><span class="text-xs text-gray-400">الإجمالي الأصلي</span><b class="text-orange-400">'+totals.originalTotal+' ₪</b></div>';
+            return '<div class="rounded-xl border border-emerald-600/30 bg-dark-800 p-3 space-y-2"><div class="flex justify-between text-sm"><span class="text-orange-400">الإجمالي الأصلي</span><b class="text-orange-400 line-through">'+totals.originalTotal+' ₪</b></div><div class="flex justify-between text-sm"><span class="text-emerald-400">قيمة الأصناف المحددة</span><b class="text-emerald-400">'+totals.selectedSubtotal+' ₪</b></div><div class="flex justify-between text-xs text-gray-400"><span>التوصيل</span><span>'+totals.shippingFee+' ₪</span></div><div class="flex justify-between border-t border-dark-600 pt-2"><b>الإجمالي الجديد</b><b class="text-emerald-400 text-lg">'+totals.newTotal+' ₪</b></div><button type="button" onclick="sendUpdatedOrderInvoice(\''+order.id+'\')" class="w-full bg-green-700 hover:bg-green-600 text-white rounded-lg px-4 py-2.5 text-xs font-black"><i class="fa-brands fa-whatsapp ml-1"></i> إرسال الفاتورة الجديدة للزبونة</button></div>';
+        }
+        function updatePreparationButton(button,included){
+            if(!button)return;
+            button.dataset.prepared=String(!!included);
+            button.classList.toggle('bg-emerald-700',!!included);button.classList.toggle('border-emerald-500',!!included);button.classList.toggle('text-white',!!included);
+            button.classList.toggle('bg-dark-900',!included);button.classList.toggle('border-dark-600',!included);button.classList.toggle('text-gray-400',!included);
+            button.innerHTML=included?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>';
+            button.setAttribute('aria-label',included?'استبعاد الصنف من الفاتورة':'إضافة الصنف للفاتورة');
+            button.setAttribute('onclick',"toggleOrderItemPrepared('"+button.dataset.orderPrepOrder+"',"+button.dataset.orderPrepIndex+","+(!included)+")");
+        }
+        async function toggleOrderItemPrepared(orderId,itemIndex,included){
             const button=document.querySelector('[data-order-prep-order="'+orderId+'"][data-order-prep-index="'+itemIndex+'"]');
-            if(button&&button.dataset.prepared===String(!!prepared))return;
-            updatePreparationButton(button,prepared);
+            if(button&&button.dataset.prepared===String(!!included))return;
+            updatePreparationButton(button,included);
             const previous=orderPrepQueues.get(orderId)||Promise.resolve();
             const task=previous.catch(()=>{}).then(async()=>{
-                const {data:sessionData}=await supabaseClient.auth.getSession();
-                if(!sessionData?.session)throw new Error('سجّل الدخول بحساب الإدارة أولاً.');
-                const {data:order,error:readError}=await supabaseClient.from('orders').select('order_data').eq('id',orderId).single();
+                const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)throw new Error('سجّل الدخول بحساب الإدارة أولاً.');
+                const {data:order,error:readError}=await supabaseClient.from('orders').select('order_data,total').eq('id',orderId).single();
                 if(readError||!order)throw new Error('تعذر قراءة الطلب.');
                 const items=Array.isArray(order.order_data)?order.order_data.map(x=>({...x})):[];
                 if(!items[itemIndex])throw new Error('الصنف غير موجود في الطلب.');
-                items[itemIndex].prepared=!!prepared;
-                const {error}=await supabaseClient.from('orders').update({order_data:items,updated_at:new Date().toISOString()}).eq('id',orderId);
-                if(error)throw new Error('تعذر حفظ علامة التجهيز: '+error.message);
+                items[itemIndex].invoiceIncluded=!!included;
+                items[0]=items[0]||{};
+                items[0].orderMeta={...(items[0].orderMeta||{}),invoiceOriginalTotal:Number(items[0].orderMeta?.invoiceOriginalTotal??order.total??0)};
+                const totals=getOrderInvoiceNumbers({total:order.total},items);
+                const {error}=await supabaseClient.from('orders').update({order_data:items,total:totals.newTotal,updated_at:new Date().toISOString()}).eq('id',orderId);
+                if(error)throw new Error('تعذر حفظ الفاتورة الجديدة: '+error.message);
+                const cached=adminOrdersCache?.find(x=>String(x.id)===String(orderId));if(cached){cached.order_data=items;cached.total=totals.newTotal;}
+                await renderAdminOrders(false);
             });
             orderPrepQueues.set(orderId,task);
-            task.catch(err=>{
-                const current=document.querySelector('[data-order-prep-order="'+orderId+'"][data-order-prep-index="'+itemIndex+'"]');
-                if(current&&current.dataset.prepared===String(!!prepared))updatePreparationButton(current,!prepared);
-                showToast(err.message||'تعذر حفظ علامة التجهيز.','error');
-            }).finally(()=>{if(orderPrepQueues.get(orderId)===task)orderPrepQueues.delete(orderId);});
+            task.catch(err=>{const current=document.querySelector('[data-order-prep-order="'+orderId+'"][data-order-prep-index="'+itemIndex+'"]');if(current&&current.dataset.prepared===String(!!included))updatePreparationButton(current,!included);showToast(err.message||'تعذر حفظ اختيار الأصناف.','error');}).finally(()=>{if(orderPrepQueues.get(orderId)===task)orderPrepQueues.delete(orderId);});
         }
+        function normalizeCustomerWhatsApp(phone){
+            let digits=String(phone||'').replace(/\\D/g,'');
+            if(digits.startsWith('00'))digits=digits.slice(2);
+            if(digits.startsWith('970')||digits.startsWith('972'))return digits;
+            if(digits.startsWith('0'))return '970'+digits.slice(1);
+            return digits.length===9?'970'+digits:digits;
+        }
+        function sendUpdatedOrderInvoice(orderId){
+            const order=adminOrdersCache?.find(x=>String(x.id)===String(orderId));if(!order)return;
+            const items=Array.isArray(order.order_data)?order.order_data:[];
+            const included=items.filter(it=>it.invoiceIncluded!==false);
+            if(!included.length)return showToast('حدد صنفاً واحداً على الأقل لإرسال الفاتورة.','warning');
+            const totals=getOrderInvoiceNumbers(order,items),customer=normalizeCustomerWhatsApp(order.phone);
+            if(!customer)return showToast('رقم هاتف الزبونة غير صالح لإرسال الفاتورة.','error');
+            const lines=['فاتورة محدثة من Huwayda Line','رقم الطلب: '+formatOrderNumber(order.order_number),'الاسم: '+(order.customer_name||''),'الأصناف المتوفرة:',...included.map((it,i)=>(i+1)+') '+(it.title||'منتج')+' | '+(it.sku||'')+' | '+(it.size||'')+' × '+(it.qty||1)+' = '+((Number(it.price)||0)*(Number(it.qty)||1))+' ₪'),'التوصيل: '+totals.shippingFee+' ₪','الإجمالي السابق: '+totals.originalTotal+' ₪','الإجمالي الجديد المطلوب: '+totals.newTotal+' ₪'];
+            window.open('https://wa.me/'+customer+'?text='+encodeURIComponent(lines.join(String.fromCharCode(10))),'_blank','noopener');
+        }
+
         function toggleAdminOrderEdit(id){document.getElementById('admin-order-edit-'+id)?.classList.toggle('hidden');}
         async function updateAdminOrderStatus(id,status){
             const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
