@@ -6,6 +6,8 @@
   let archiveItems = [];
   let selected = new Set();
   let loading = false;
+  let archiveVisibleCount = 60;
+  const ARCHIVE_PAGE_SIZE = 60;
   const $ = id => document.getElementById(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const slug = value => String(value || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70) || 'group';
@@ -200,6 +202,7 @@
     try {
       await checkSession();
       archiveItems=await listRecursive(ROOT);
+      archiveVisibleCount=ARCHIVE_PAGE_SIZE;
       archiveItems=archiveItems.filter(x=>IMAGE_EXTS.includes((x.name.split('.').pop()||'').toLowerCase()));
       selected=new Set([...selected].filter(path=>archiveItems.some(x=>x.path===path)));
       renderArchive();
@@ -212,15 +215,19 @@
     $('archive-count').textContent=archiveItems.length+' صورة غير مصنفة — المحدد '+selected.size;
     updateSelectionBar();
     if(!archiveItems.length){$('archive-grid').innerHTML='<p class="text-xs text-gray-400 col-span-full py-8 text-center">الأرشيف فارغ حالياً. ارفع ألبوم صور أو ملف ZIP بالأعلى.</p>';return;}
-    $('archive-grid').innerHTML=archiveItems.map(item=>{
-      const {data}=storage().getPublicUrl(item.path),url=data.publicUrl,checked=selected.has(item.path);
-      return '<label class="relative bg-dark-900 border '+(checked?'border-fire-orange':'border-dark-600')+' rounded-xl p-2 cursor-pointer"><input type="checkbox" data-archive-select="'+esc(item.path)+'" '+(checked?'checked':'')+' class="absolute top-3 right-3 z-10 w-5 h-5 accent-orange-500"><img loading="lazy" src="'+esc(url)+'" class="w-full aspect-square object-cover rounded-lg" alt=""><span class="block text-[10px] text-gray-400 truncate mt-1">'+esc(item.name)+'</span></label>';
-    }).join('');
+    const visible=archiveItems.slice(0,archiveVisibleCount);
+    $('archive-grid').innerHTML=visible.map(item=>{
+      const {data}=storage().getPublicUrl(item.path,{transform:{width:360,height:360,resize:'cover',quality:65}}),url=data.publicUrl,checked=selected.has(item.path);
+      return '<label class="relative bg-dark-900 border '+(checked?'border-fire-orange':'border-dark-600')+' rounded-xl p-2 cursor-pointer"><input type="checkbox" data-archive-select="'+esc(item.path)+'" '+(checked?'checked':'')+' class="absolute top-3 right-3 z-10 w-5 h-5 accent-orange-500"><img loading="lazy" decoding="async" src="'+esc(url)+'" width="360" height="360" class="w-full aspect-square object-cover rounded-lg" alt=""><span class="block text-[10px] text-gray-400 truncate mt-1">'+esc(item.name)+'</span></label>';
+    }).join('')+(archiveItems.length>visible.length?'<div class="col-span-full text-center py-3"><button type="button" id="archive-load-more" class="bg-dark-700 border border-dark-600 rounded-xl px-5 py-3 text-xs font-bold">تحميل 60 صورة إضافية ('+(archiveItems.length-visible.length)+' متبقية)</button></div>':'');
     $('archive-grid').querySelectorAll('[data-archive-select]').forEach(el=>el.addEventListener('change',()=>{
       if(el.checked)selected.add(el.dataset.archiveSelect);else selected.delete(el.dataset.archiveSelect);
       $('archive-count').textContent=archiveItems.length+' صورة غير مصنفة — المحدد '+selected.size;
       updateSelectionBar();
+      el.closest('label')?.classList.toggle('border-fire-orange',el.checked);
+      el.closest('label')?.classList.toggle('border-dark-600',!el.checked);
     }));
+    $('archive-load-more')?.addEventListener('click',()=>{archiveVisibleCount=Math.min(archiveItems.length,archiveVisibleCount+ARCHIVE_PAGE_SIZE);renderArchive();});
   }
   function updateSelectionBar() {
     const bar=$('archive-selection-bar');
@@ -232,18 +239,18 @@
     if(!selected.size)return showToast('حدد الصور التي تريد تصنيفها أولاً.','warning');
     const modal=$('archive-model-modal');
     $('archive-modal-title').textContent='إنشاء صنف جديد';
-    $('archive-modal-content').innerHTML='<p class="text-xs text-gray-400 mb-4">سيتم جمع '+selected.size+' صورة في صنف جديد. بعد إنشائه يمكنك فتحه وتقسيم الصور إلى ألوان.</p><label class="block text-xs text-gray-300 mb-1">اسم الصنف / الموديل</label><input id="archive-new-model-name" type="text" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-3" placeholder="مثلاً: حذاء رياضي 2026"><label class="block text-xs text-gray-300 mb-1">السعر (شيكل)</label><input id="archive-new-model-price" type="number" min="0" step="0.01" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-4" placeholder="مثلاً: 120"><button type="button" id="archive-create-model-submit" class="w-full bg-fire-gradient text-white rounded-xl px-4 py-3 text-sm font-black">إنشاء الصنف</button>';
+    $('archive-modal-content').innerHTML='<p class="text-xs text-gray-400 mb-4">سيتم جمع '+selected.size+' صورة في صنف جديد. يمكنك تجهيز المنتج مباشرة حتى لو لم تقسّم الصور إلى ألوان.</p><label class="block text-xs text-gray-300 mb-1">اسم الصنف / الموديل</label><input id="archive-new-model-name" type="text" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-3" placeholder="مثلاً: حذاء رياضي 2026"><label class="block text-xs text-gray-300 mb-1">السعر (شيكل)</label><input id="archive-new-model-price" type="number" min="0" step="0.01" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white mb-4" placeholder="اختياري — مثلاً: 120"><button type="button" id="archive-create-model-submit" class="w-full bg-fire-gradient text-white rounded-xl px-4 py-3 text-sm font-black">إنشاء الصنف</button>';
     $('archive-create-model-submit').addEventListener('click',createModelFromSelection);
     modal.classList.remove('hidden');
   }
   async function createModelFromSelection() {
     const name=$('archive-new-model-name').value.trim(),priceText=$('archive-new-model-price').value.trim(),price=Number(priceText);
     if(!name)return showToast('اكتب اسم الصنف.','warning');
-    if(!priceText||!Number.isFinite(price)||price<0)return showToast('اكتب سعراً صحيحاً للصنف.','warning');
+    if(priceText!==''&&(!Number.isFinite(price)||price<0))return showToast('اكتب سعراً صحيحاً للصنف.','warning');
     const targets=[...selected],categories=new Set(targets.map(path=>path.split('/')[1]||''));
     if(categories.size!==1)return showToast('حدد صوراً من نفس القسم فقط في كل صنف.','warning');
     const category=[...categories][0],modelSlug=safeSegment(name)+'-'+Date.now().toString(36),modelPath=CLASSIFIED+'/'+category+'/'+modelSlug;
-    const metadata={name,price,category,createdAt:new Date().toISOString()};
+    const metadata={name,price:priceText===''?null:price,category,createdAt:new Date().toISOString()};
     const {error:metaError}=await storage().upload(modelPath+'/__model.json',new Blob([JSON.stringify(metadata)],{type:'application/json'}),{contentType:'application/json',upsert:false});
     if(metaError)return showToast('تعذر إنشاء الصنف: '+metaError.message,'error');
     const unassigned=safeSegment('غير مصنف');let moved=0,failed=0;
@@ -323,7 +330,7 @@
         const [category,model]=btn.dataset.manageModel.split('/');
         const g=models.get(btn.dataset.manageModel);openModelManager(category,model,g.metadata);
       }));
-      host.querySelectorAll('[data-prepare-product]').forEach(btn=>btn.addEventListener('click',()=>{const g=models.get(btn.dataset.prepareProduct);if(!g)return;const colors=[...g.colors.entries()].filter(([c,images])=>c!==safeSegment('غير مصنف')&&images.length);if(!colors.length)return showToast('فرز الصور حسب اللون أولاً قبل تجهيز المنتج.','warning');if(typeof window.addArchivedImageGroupsToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');window.addArchivedImageGroupsToProduct(colors.map(([color,images])=>({color:displaySegment(color),images})),categoryLabel(g.category),g.metadata.price,g.metadata.name);document.querySelector('#admin-tab-btn-products')?.click();document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});}));host.querySelectorAll('[data-use-color]').forEach(btn=>btn.addEventListener('click',()=>{
+      host.querySelectorAll('[data-prepare-product]').forEach(btn=>btn.addEventListener('click',()=>{const g=models.get(btn.dataset.prepareProduct);if(!g)return;const groups=[...g.colors.entries()].filter(([,images])=>images.length).map(([color,images])=>({color:color===safeSegment('غير مصنف')?'':displaySegment(color),images}));if(!groups.length)return showToast('لا توجد صور في هذا الصنف.','warning');if(typeof window.addArchivedImageGroupsToProduct!=='function')return showToast('تعذر ربط الأرشيف بنموذج المنتج. حدّث الصفحة وحاول مرة ثانية.','error');window.addArchivedImageGroupsToProduct(groups,categoryLabel(g.category),g.metadata.price,g.metadata.name);document.querySelector('#admin-tab-btn-products')?.click();document.getElementById('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});}));host.querySelectorAll('[data-use-color]').forEach(btn=>btn.addEventListener('click',()=>{
         const [id,color]=btn.dataset.useColor.split('|'),g=models.get(id),images=g&&g.colors.get(color);
         if(!images||!images.length)return;
         if(typeof window.addArchivedImagesToProduct!=='function')return showToast('حدّث الصفحة لإتاحة ربط الأرشيف بنموذج المنتج.','error');
