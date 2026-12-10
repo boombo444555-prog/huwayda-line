@@ -191,14 +191,19 @@
   }
   async function listRecursive(folder) {
     const {data,error}=await storage().list(folder,{limit:1000,sortBy:{column:'name',order:'asc'}});
-    if(error) throw error;
-    const files=[];
+    if(error)throw error;
+    const files=[],folders=[];
     for(const item of data||[]){
-      const path=folder ? folder+'/'+item.name : item.name;
-      if(item.id || item.metadata) files.push({path,name:item.name,metadata:item.metadata||{}});
-      else files.push(...await listRecursive(path));
+      const path=folder?folder+'/'+item.name:item.name;
+      if(item.id||item.metadata)files.push({path,name:item.name,metadata:item.metadata||{}});
+      else folders.push(path);
     }
-    return files;
+    const nested=Array(folders.length);
+    let cursor=0;
+    await Promise.all(Array.from({length:Math.min(4,folders.length)},async()=>{
+      while(cursor<folders.length){const index=cursor++;nested[index]=await listRecursive(folders[index]);}
+    }));
+    return files.concat(...nested);
   }
   async function refreshArchive() {
     if(loading)return;
@@ -222,7 +227,7 @@
     if(!archiveItems.length){$('archive-grid').innerHTML='<p class="text-xs text-gray-400 col-span-full py-8 text-center">الأرشيف فارغ حالياً. ارفع ألبوم صور أو ملف ZIP بالأعلى.</p>';return;}
     const visible=archiveItems.slice(0,archiveVisibleCount);
     $('archive-grid').innerHTML=visible.map(item=>{
-      const {data}=storage().getPublicUrl(item.path,{transform:{width:360,height:360,resize:'cover',quality:65}}),url=data.publicUrl,checked=selected.has(item.path);
+      const {data}=storage().getPublicUrl(item.path),url=data.publicUrl,checked=selected.has(item.path);
       return '<label class="relative bg-dark-900 border '+(checked?'border-fire-orange':'border-dark-600')+' rounded-xl p-2 cursor-pointer"><input type="checkbox" data-archive-select="'+esc(item.path)+'" '+(checked?'checked':'')+' class="absolute top-3 right-3 z-10 w-5 h-5 accent-orange-500"><img loading="lazy" decoding="async" src="'+esc(url)+'" width="360" height="360" class="w-full aspect-square object-cover rounded-lg" alt=""><span class="block text-[10px] text-gray-400 truncate mt-1">'+esc(item.name)+'</span></label>';
     }).join('')+(archiveItems.length>visible.length?'<div class="col-span-full text-center py-3"><button type="button" id="archive-load-more" class="bg-dark-700 border border-dark-600 rounded-xl px-5 py-3 text-xs font-bold">تحميل 60 صورة إضافية ('+(archiveItems.length-visible.length)+' متبقية)</button></div>':'');
     $('archive-grid').querySelectorAll('[data-archive-select]').forEach(el=>el.addEventListener('change',()=>{
