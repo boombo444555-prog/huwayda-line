@@ -389,14 +389,21 @@
       if (!Array.isArray(images) || !images.length) return;
       const targetCategory = category || 'أحذية';
       if (draft.length && !confirm('سيتم إضافة صور الأرشيف إلى الصور الموجودة حالياً في نموذج المنتج. هل تريد المتابعة؟')) return;
+      const firstImageForProduct = draft.length === 0;
       $('prod-category').value = targetCategory;
+      $('prod-category').dispatchEvent(new Event('change',{bubbles:true}));
       updateShoeVisibility();
       if (productName && $('prod-title') && !$('prod-title').value.trim()) $('prod-title').value = productName;
       if (price != null && Number(price) > 0 && $('prod-price') && !$('prod-price').value) $('prod-price').value = Number(price);
       const hasCover = draft.some(item => key(item.color) === key(color) && item.cover);
       images.forEach((url,index) => draft.push({url,color,cover:!hasCover && index===0}));
+      if(firstImageForProduct && $('prod-image')) {
+        $('prod-image').value = images[0];
+        const preview=$('prod-image-preview');
+        if(preview){preview.src=images[0];preview.classList.remove('hidden');}
+      }
       renderDraft();
-      showToast('تمت إضافة '+images.length+' صورة من الأرشيف إلى نموذج المنتج. تم تعبئة الاسم والسعر المحفوظين إن كانا متوفرين؛ أكمل المقاسات والمخزون واحفظ المنتج.');
+      showToast('تمت إضافة '+images.length+' صورة من الأرشيف إلى نموذج المنتج. تم تعبئة الصورة الرئيسية والاسم والسعر المحفوظين إن كانا متوفرين؛ أكمل المقاسات والمخزون واحفظ المنتج.');
     };
     updateShoeVisibility();
   }
