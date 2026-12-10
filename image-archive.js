@@ -71,7 +71,7 @@
     const sticky = document.createElement('div');
     sticky.id = 'archive-selection-bar';
     sticky.className = 'hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[min(96vw,760px)] bg-dark-900 border border-fire-orange/70 shadow-2xl rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2';
-    sticky.innerHTML = '<div class="text-sm font-black text-white"><span id="archive-sticky-count">0</span> صورة محددة</div><div class="flex flex-wrap gap-2"><button type="button" id="archive-sticky-clear" class="bg-dark-700 text-gray-200 rounded-xl px-3 py-2 text-xs font-bold">إلغاء التحديد</button><button type="button" id="archive-sticky-delete" class="bg-red-700 text-white rounded-xl px-3 py-2 text-xs font-bold"><i class="fa-solid fa-trash ml-1"></i> حذف المحدد</button><button type="button" id="archive-sticky-classify" class="bg-fire-gradient text-white rounded-xl px-4 py-2 text-xs font-extrabold"><i class="fa-solid fa-folder-plus ml-1"></i> صنّف</button></div>';
+    sticky.innerHTML = '<div class="text-sm font-black text-white"><span id="archive-sticky-count">0</span> صورة محددة</div><div class="flex flex-wrap gap-2"><button type="button" id="archive-sticky-clear" class="bg-dark-700 text-gray-200 rounded-xl px-3 py-2 text-xs font-bold">إلغاء التحديد</button><button type="button" id="archive-sticky-delete" class="bg-red-700 text-white rounded-xl px-3 py-2 text-xs font-bold"><i class="fa-solid fa-trash ml-1"></i> حذف المحدد</button><button type="button" id="archive-sticky-classify" class="bg-dark-700 border border-dark-600 text-white rounded-xl px-3 py-2 text-xs font-bold"><i class="fa-solid fa-folder-plus ml-1"></i> صنّف</button><button type="button" id="archive-sticky-add-product" class="bg-fire-gradient text-white rounded-xl px-4 py-2 text-xs font-extrabold"><i class="fa-solid fa-box-open ml-1"></i> إضافة المحدد للمنتج</button></div>';
     document.body.appendChild(sticky);
     const modal = document.createElement('div');
     modal.id = 'archive-model-modal';
@@ -83,6 +83,7 @@
     $('archive-sticky-clear').addEventListener('click', () => { selected.clear(); renderArchive(); });
     $('archive-sticky-delete').addEventListener('click', deleteSelectedArchiveImages);
     $('archive-sticky-classify').addEventListener('click', openCreateModelModal);
+    $('archive-sticky-add-product').addEventListener('click', addSelectedImagesToProduct);
     $('archive-files').addEventListener('change', e => uploadImages(Array.from(e.target.files || []), e.target));
     $('archive-folder').addEventListener('change', e => uploadFolder(Array.from(e.target.files || []), e.target));
     $('archive-zip').addEventListener('change', e => uploadZip(e.target));
@@ -244,6 +245,21 @@
     if(!bar)return;
     $('archive-sticky-count').textContent=selected.size;
     bar.classList.toggle('hidden',selected.size===0);
+  }
+  function addSelectedImagesToProduct() {
+    const paths=[...selected];
+    if(!paths.length)return showToast('حدد الصور التي تريد إضافتها للمنتج أولاً.','warning');
+    const categories=new Set(paths.map(path=>path.split('/')[1]||''));
+    if(categories.size!==1)return showToast('حدد صوراً من قسم واحد فقط في كل مرة.','warning');
+    if(typeof window.addArchivedImagesToProduct!=='function')return showToast('تعذر تحميل نموذج صور المنتجات. حدّث الصفحة وحاول مرة ثانية.','error');
+    const category=categoryValue([...categories][0]);
+    const images=paths.map(path=>storage().getPublicUrl(path).data.publicUrl).filter(Boolean);
+    if(!images.length)return showToast('تعذر تجهيز روابط الصور المحددة.','error');
+    window.addArchivedImagesToProduct(images,'',category,null,'');
+    document.querySelector('#admin-tab-btn-products')?.click();
+    $('admin-product-form')?.scrollIntoView({behavior:'smooth',block:'start'});
+    selected.clear();renderArchive();
+    showToast('تم تجهيز '+images.length+' صورة في نموذج إضافة المنتج. أكمل بيانات المنتج واحفظه.');
   }
   function openCreateModelModal() {
     if(!selected.size)return showToast('حدد الصور التي تريد تصنيفها أولاً.','warning');
