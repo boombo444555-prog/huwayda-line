@@ -1782,6 +1782,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
             const modal = document.getElementById('product-modal');
             const content = document.getElementById('product-modal-content');
+            const galleryImages = Array.from(new Set([prod.image, prod.image2].concat(Array.isArray(prod.images) ? prod.images : []).filter(Boolean)));
 
             content.innerHTML = `
                 <!-- Left: Images Gallery -->
@@ -1792,14 +1793,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             ${prod.sku}
                         </span>
                     </div>
-                    ${prod.image2 ? `
-                        <div class="flex gap-3">
-                            <img onclick="setProductModalImage('${prod.image}')" src="${prod.image}" 
-                                 class="w-20 h-20 rounded-xl object-cover border-2 border-fire-red cursor-pointer">
-                            <img onclick="setProductModalImage('${prod.image2}')" src="${prod.image2}" 
-                                 class="w-20 h-20 rounded-xl object-cover border border-dark-600 hover:border-fire-red cursor-pointer">
-                        </div>
-                    ` : ''}
+                    ${galleryImages.length > 1 ? galleryImages.map((src,index)=>'<img onclick="setProductModalImage(\\''+src+'\\')" src="'+src+'" class="w-16 h-16 rounded-xl object-cover border '+(index===0?'border-2 border-fire-red':'border-dark-600 hover:border-fire-red')+' cursor-pointer" loading="lazy">').join('') : ''}
                 </div>
 
                 <!-- Right: Details & Reviews -->
