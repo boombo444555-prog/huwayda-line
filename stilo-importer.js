@@ -52,6 +52,10 @@ $('stilo-xlsx-file').addEventListener('change',async function(){
   $('stilo-import-file-label').textContent=file.name;$('stilo-import-preview-note').textContent=state.mode==='delete'?'الحذف حسب Stilo ID فقط':state.mode==='update'?'إضافة الصور الجديدة فقط':'الأصناف الجديدة فقط';$('stilo-import-preview').classList.remove('hidden');$('stilo-import-reset').classList.remove('hidden');$('stilo-import-status').textContent='راجع النتائج قبل التنفيذ.';render();
  }catch(e){reset();$('stilo-import-status').textContent=e.message||'تعذرت قراءة الملف.';showToast($('stilo-import-status').textContent,'error');}
 });
+var dropZone=$('stilo-xlsx-file').parentElement;
+['dragenter','dragover'].forEach(function(type){dropZone.addEventListener(type,function(e){e.preventDefault();dropZone.classList.add('border-fire-orange');});});
+['dragleave','drop'].forEach(function(type){dropZone.addEventListener(type,function(e){e.preventDefault();dropZone.classList.remove('border-fire-orange');});});
+dropZone.addEventListener('drop',function(e){var files=e.dataTransfer&&e.dataTransfer.files;if(!files||!files.length)return;try{var transfer=new DataTransfer();transfer.items.add(files[0]);$('stilo-xlsx-file').files=transfer.files;$('stilo-xlsx-file').dispatchEvent(new Event('change',{bubbles:true}));}catch(err){$('stilo-import-status').textContent='تعذر قراءة الملف المسحوب؛ اختَره بالضغط على خانة الملف.';}});
 $('stilo-import-reset').addEventListener('click',reset);
 $('stilo-import-confirm').addEventListener('click',async function(){
  if(state.busy)return;var rows=chosen();if(!rows.length)return;
