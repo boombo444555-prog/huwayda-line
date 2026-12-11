@@ -1793,7 +1793,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             ${prod.sku}
                         </span>
                     </div>
-                    ${galleryImages.length > 1 ? galleryImages.map((src,index)=>'<img onclick="setProductModalImage(\\''+src+'\\')" src="'+src+'" class="w-16 h-16 rounded-xl object-cover border '+(index===0?'border-2 border-fire-red':'border-dark-600 hover:border-fire-red')+' cursor-pointer" loading="lazy">').join('') : ''}
+                    ${galleryImages.length > 1 ? galleryImages.map((src,index)=>'<img onclick="setProductModalImage(this.src)" src="'+src+'" class="w-16 h-16 rounded-xl object-cover border '+(index===0?'border-2 border-fire-red':'border-dark-600 hover:border-fire-red')+' cursor-pointer" loading="lazy">').join('') : ''}
                 </div>
 
                 <!-- Right: Details & Reviews -->
