@@ -32,31 +32,36 @@ Deno.serve(async (req: Request) => {
     if (userResult.error || !userResult.data || !userResult.data.user) return json({ error: "جلسة الإدارة غير صالحة أو منتهية." }, 401);
 
     const body = await req.json().catch(() => ({}));
-    const stiloId = String(body.stiloId || "");
+    const source = String(body.source || "stilo");
+    const sourceId = String(body.sourceId || body.stiloId || "");
+    const rawIndex = Number(body.imageIndex);
+    const imageIndex = Number.isFinite(rawIndex) ? Math.max(0, Math.min(999, Math.floor(rawIndex))) : 0;
     const sourceUrl = String(body.sourceUrl || "");
-    if (!/^\d{1,12}$/.test(stiloId)) return json({ error: "معرّف Stilo غير صالح." }, 400);
+    if (!/^[a-z0-9_-]{1,32}$/i.test(sourceId)) return json({ error: "معرّف المنتج غير صالح." }, 400);
 
-    let source: URL;
-    try { source = new URL(sourceUrl); } catch { return json({ error: "رابط الصورة غير صالح." }, 400); }
-    if (source.protocol !== "https:" || source.hostname !== "stilo.ps" ||
-        !source.pathname.startsWith("/rails/active_storage/representations/redirect/")) {
-      return json({ error: "مسموح فقط بروابط صور Stilo الأصلية." }, 400);
-    }
+    let imageUrl: URL;
+    try { imageUrl = new URL(sourceUrl); } catch { return json({ error: "رابط الصورة غير صالح." }, 400); }
+    const allowedSource =
+      (source === "stilo" && imageUrl.hostname === "stilo.ps" &&
+       imageUrl.pathname.startsWith("/rails/active_storage/representations/redirect/")) ||
+      (source === "nancy" && imageUrl.hostname === "cdn.shopify.com");
+    if (imageUrl.protocol !== "https:" || !allowedSource) return json({ error: "مصدر الصورة غير مسموح لهذا المحل." }, 400);
 
-    const imageResponse = await fetch(source.toString(), {
+    const imageResponse = await fetch(imageUrl.toString(), {
       headers: { Accept: "image/jpeg,image/png,image/webp" },
       redirect: "follow",
     });
-    if (!imageResponse.ok) return json({ error: "تعذر تنزيل صورة Stilo (" + imageResponse.status + ")." }, 502);
+    if (!imageResponse.ok) return json({ error: "تعذر تنزيل الصورة (" + imageResponse.status + ")." }, 502);
     const finalUrl = new URL(imageResponse.url);
-    const allowedFinalHost = finalUrl.hostname === "stilo.ps" ||
-      finalUrl.hostname.endsWith(".stilo.ps") || finalUrl.hostname.endsWith(".amazonaws.com");
+    const allowedFinalHost = source === "stilo"
+      ? (finalUrl.hostname === "stilo.ps" || finalUrl.hostname.endsWith(".stilo.ps") || finalUrl.hostname.endsWith(".amazonaws.com"))
+      : finalUrl.hostname === "cdn.shopify.com";
     if (finalUrl.protocol !== "https:" || !allowedFinalHost) return json({ error: "مصدر الصورة بعد التحويل غير مسموح." }, 400);
 
     const contentType = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
     const extensionByType: Record<string, string> = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp" };
     const extension = extensionByType[contentType];
-    if (!extension) return json({ error: "رابط Stilo لم يُرجع صورة مدعومة." }, 415);
+    if (!extension) return json({ error: "الرابط لم يُرجع صورة مدعومة." }, 415);
     const declaredLength = Number(imageResponse.headers.get("content-length") || 0);
     if (declaredLength > 8 * 1024 * 1024) return json({ error: "حجم الصورة أكبر من 8MB." }, 413);
     const bytes = new Uint8Array(await imageResponse.arrayBuffer());
@@ -65,13 +70,13 @@ Deno.serve(async (req: Request) => {
     const adminClient = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const objectPath = "products/stilo/" + stiloId + "." + extension;
+    const objectPath = "products/" + source + "/" + sourceId + "_" + imageIndex + "." + extension;
     const upload = await adminClient.storage.from("huwayda-media").upload(objectPath, bytes, {
       contentType: contentType, cacheControl: "31536000", upsert: true,
     });
     if (upload.error) return json({ error: "فشل حفظ الصورة: " + upload.error.message }, 500);
     const publicData = adminClient.storage.from("huwayda-media").getPublicUrl(objectPath);
-    return json({ ok: true, stiloId: stiloId, publicUrl: publicData.data.publicUrl, path: objectPath });
+    return json({ ok: true, source: source, sourceId: sourceId, imageIndex: imageIndex, publicUrl: publicData.data.publicUrl, path: objectPath });
   } catch (error) {
     console.error("stilo-image-import error", error);
     return json({ error: error instanceof Error ? error.message : "حدث خطأ غير متوقع." }, 500);
