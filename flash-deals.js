@@ -20,6 +20,13 @@
   }
   window.readFlashDealForm = function(){const id=$('edit-product-id')?.value;const p=(appState.products||[]).find(x=>String(x.id)===String(id));return p?.flashDeal||null;};
   window.readVisibleProductSpecifications = () => Array.from(document.querySelectorAll('.prod-spec-visible:checked')).map(x=>x.value);
+  function toLocalDateTimeValue(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+'T'+pad(date.getHours())+':'+pad(date.getMinutes());
+  }
   function isActive(p,now=Date.now()) {
     const d=p?.flashDeal;if(!d?.enabled)return false;
     if(d.mode==='quantity')return Number(d.remainingQuantity)>0;
@@ -143,7 +150,7 @@
       '<label class="flex items-center gap-2 text-sm text-amber-300"><input id="flash-manager-enabled" type="checkbox" class="accent-orange-500"> تفعيل الصفقة لهذا المنتج</label>'+
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">نوع الصفقة<select id="flash-manager-mode" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="quantity">حسب الكمية</option><option value="time">حسب الوقت</option></select></label><label class="text-xs text-gray-300">سعر الصفقة (₪)<input id="flash-manager-price" type="number" min="0.01" step="0.01" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
       '<div id="flash-manager-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">إجمالي القطع<input id="flash-manager-total" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">المتبقي<input id="flash-manager-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
-      '<div id="flash-manager-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">بداية العرض<input id="flash-manager-start" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">نهاية العرض<input id="flash-manager-end" type="datetime-local" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div id="flash-manager-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">تاريخ ووقت بداية العرض<input id="flash-manager-start" type="datetime-local" step="60" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">تاريخ ووقت نهاية العرض<input id="flash-manager-end" type="datetime-local" step="60" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
       '<div class="flex flex-wrap gap-2"><button type="button" id="flash-manager-save" class="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-2.5 rounded-xl text-sm font-black">حفظ الصفقة على المنتج</button><button type="button" id="flash-manager-clear" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">إلغاء الصفقة</button></div></div>';
     const dedicatedHost=$('flash-deal-manager-host');
     if(dedicatedHost)dedicatedHost.replaceChildren(panel);
@@ -153,8 +160,8 @@
       const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value)),d=p?.flashDeal||{};
       $('flash-manager-enabled').checked=d.enabled===true;$('flash-manager-mode').value=d.mode||'quantity';$('flash-manager-price').value=d.price??'';
       $('flash-manager-total').value=d.totalQuantity??'';$('flash-manager-remaining').value=d.remainingQuantity??d.totalQuantity??'';
-      $('flash-manager-start').value=d.startsAt?new Date(d.startsAt).toISOString().slice(0,16):'';
-      $('flash-manager-end').value=d.endsAt?new Date(d.endsAt).toISOString().slice(0,16):'';
+      $('flash-manager-start').value=toLocalDateTimeValue(d.startsAt);
+      $('flash-manager-end').value=toLocalDateTimeValue(d.endsAt);
       $('flash-manager-quantity-fields').classList.toggle('hidden',mode.value==='time');$('flash-manager-time-fields').classList.toggle('hidden',mode.value!=='time');
     };
     const refresh=()=>{
