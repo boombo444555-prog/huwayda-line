@@ -2546,6 +2546,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
             if (tabName === 'reviews') renderAdminReviews();
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
+            if (tabName === 'analytics') loadSiteAnalytics();
         }
 
         const SOCIAL_LINK_FIELDS = [
@@ -3442,8 +3443,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             let ref='';try{ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';}catch(_e){}
             const value=tagged||ref;
             if(!value)return 'direct';
-            if(/whatsapp|wa\\.me|whatsapp\\.com/.test(value))return 'whatsapp';
-            if(/facebook|fb\\.com|l\\.facebook/.test(value))return 'facebook';
+            if(/whatsapp|wa\.me|whatsapp\.com/.test(value))return 'whatsapp';
+            if(/facebook|fb\.com|l\.facebook|^fb$/.test(value))return 'facebook';
             if(/instagram/.test(value))return 'instagram';
             if(/google/.test(value))return 'google';
             if(/tiktok/.test(value))return 'tiktok';
@@ -3584,7 +3585,6 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             try {
                 if (tabName === 'reviews' && typeof window.renderAdminReviews === 'function') window.renderAdminReviews();
                 if (tabName === 'orders' && typeof window.renderAdminOrders === 'function') window.renderAdminOrders(true);
-                if (tabName === 'analytics' && typeof window.loadSiteAnalytics === 'function') window.loadSiteAnalytics();
                 if (tabName === 'vip' && typeof window.renderVip === 'function') window.renderVip();
             } catch (error) {
                 console.error('[Admin tabs] Tab content refresh failed:', tabName, error);
