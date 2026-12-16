@@ -821,6 +821,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <input id="new-category-prefix" type="text" maxlength="6" placeholder="اختصار الكود للرئيسي" class="min-w-0 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" dir="ltr"></div><label class="block text-xs text-gray-300 mt-3">رقم واتساب المسؤول عن القسم<select id="new-category-whatsapp" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></select></label>
                         <div class="mt-4"><label class="block text-xs font-black text-gray-300 mb-2">أيقونة القسم</label><button type="button" onclick="toggleNewCategoryIconPicker()" class="h-11 w-12 rounded-xl border border-dark-600 bg-dark-800 text-fire-orange"><i id="new-category-selected-icon" class="fa-solid fa-folder"></i></button><div id="new-category-icon-picker" class="hidden space-y-3 mt-3"></div></div>
                         <p class="text-[10px] text-gray-500 mt-2">القسم الفرعي يرث اختصار القسم الرئيسي تلقائياً. يمكنك إنشاء مستويات فرعية متعددة.</p><button type="button" onclick="addStoreCategory()" class="mt-3 bg-fire-gradient text-white rounded-lg px-4 py-2 text-xs font-black">إضافة القسم</button></div></div>
+                    <div class="flex justify-end mb-2"><button type="button" onclick="toggleAdminCategoryTree()" id="admin-category-tree-toggle" class="rounded-lg border border-fire-orange/50 bg-fire-orange/10 text-orange-300 px-3 py-2 text-xs font-black"><i class="fa-solid fa-sitemap ml-1"></i> عرض شجرة الأصناف</button></div>
+                    <div id="admin-category-tree" class="hidden mb-4 rounded-xl border border-dark-600 bg-dark-950 p-3"></div>
                     <div id="admin-categories-list" class="space-y-3">
                         <!-- Populated via JS -->
                     </div>
@@ -3053,10 +3055,17 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             `).join('');
         }
 
+        const CATEGORY_TREE_PALETTE=['#ff6b35','#3b9cff','#a78bfa','#22c55e','#ec4899','#eab308','#14b8a6','#f97316'];
+        let adminCategoryTreeOpen=false;
+        function getCategoryTreeColor(cat){const root=getCategoryRoot(cat)||cat;const roots=appState.categories.filter(c=>!c.parentId).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));return CATEGORY_TREE_PALETTE[Math.max(0,roots.findIndex(c=>c.id===root.id))%CATEGORY_TREE_PALETTE.length];}
+        function getOrderedCategoryTree(parentId=null){const children=appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));return children.flatMap(c=>[c,...getOrderedCategoryTree(c.id)]);}
+        function renderAdminCategoryTreeNodes(parentId=null,depth=0){return appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{const color=getCategoryTreeColor(cat);return '<div style="margin-right:'+(depth*18)+'px"><button type="button" onclick="focusAdminCategory(\''+escapeReviewText(cat.id)+'\')" class="w-full flex items-center gap-2 text-right rounded-lg px-3 py-2 mb-1 border" style="border-color:'+color+'88;background:'+color+(depth?'18':'25')+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'" style="color:'+color+'"></i><span class="text-xs font-bold text-white">'+escapeReviewText(cat.name)+'</span></button>'+renderAdminCategoryTreeNodes(cat.id,depth+1)+'</div>';}).join('');}
+        function toggleAdminCategoryTree(){adminCategoryTreeOpen=!adminCategoryTreeOpen;const panel=document.getElementById('admin-category-tree'),button=document.getElementById('admin-category-tree-toggle');if(panel){panel.classList.toggle('hidden',!adminCategoryTreeOpen);panel.innerHTML=adminCategoryTreeOpen?renderAdminCategoryTreeNodes():'';}if(button)button.innerHTML='<i class="fa-solid fa-sitemap ml-1"></i> '+(adminCategoryTreeOpen?'إخفاء شجرة الأصناف':'عرض شجرة الأصناف');}
+        function focusAdminCategory(id){const el=document.getElementById('admin-category-card-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('ring-2','ring-fire-orange');setTimeout(()=>el.classList.remove('ring-2','ring-fire-orange'),1500);}}
         // Categories Visibility Toggle
         function renderAdminCategories(){
             renderNewCategoryIconPicker();syncCategoryParentOptions();refreshProductCategoryOptions();
-            const list=document.getElementById('admin-categories-list'),ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            const list=document.getElementById('admin-categories-list'),ordered=getOrderedCategoryTree();
             list.innerHTML=ordered.map(cat=>{
                 const idx=appState.categories.findIndex(item=>item.id===cat.id),depth=categoryDepth(cat),parent=cat.parentId?getCategoryById(cat.parentId):null;
                 const parentOptions='<option value="">قسم رئيسي</option>'+ordered.filter(x=>x.id!==cat.id&&!isCategoryDescendant(x.id,cat.id)).map(x=>'<option value="'+escapeReviewText(x.id)+'" '+(cat.parentId===x.id?'selected':'')+'>'+('— '.repeat(categoryDepth(x)))+escapeReviewText(x.name)+'</option>').join('');
