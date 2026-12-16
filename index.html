@@ -1757,14 +1757,18 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const visibleIds=visibleCategories.map(c=>c.id);
             const themeProducts=appState.products.filter(p=>(p.theme||'both')==='both'||(p.theme||'both')===activeTheme).filter(p=>productCategoryIsVisible(p));
             if(activeCategory==='الكل'&&!searchQuery){
-                const rows=visibleCategories.map(cat=>{
-                    const products=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
-                    if(!products.length)return '';
-                    return `<section class="mb-0">
-                        <div class="flex items-center justify-between gap-3 mb-4"><h3 class="text-xl sm:text-2xl font-black">${escapeReviewText(localizedCategoryName(cat.name))}</h3><button onclick="setCategory('${cat.id}')" class="text-xs font-bold text-fire-orange hover:text-white">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>
-                        <div class="product-cards-grid product-view-${productView}">${products.map(renderProductCard).join('')}</div>
-                    </section>`;
+                const renderBranch=(parentId=null,depth=0)=>appState.categories.filter(c=>categoryIsEffectivelyVisible(c)&&String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
+                    const children=renderBranch(cat.id,depth+1),products=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
+                    if(!products.length&&!children)return '';
+                    const color=getCategoryTreeColor(cat),shade=depth===0?'20':depth===1?'14':'0d';
+                    return '<section class="mb-1 rounded-2xl p-3 sm:p-4" style="border:1px solid '+color+(depth?'66':'bb')+';background:linear-gradient(110deg,'+color+shade+',rgba(11,12,16,.55) 70%)">'+
+                        '<div class="flex items-center justify-between gap-3 mb-4 border-r-4 pr-3" style="border-color:'+color+'">'+
+                            '<h3 class="text-lg sm:text-xl font-black flex items-center gap-2" style="color:'+(depth?color:'#fff')+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'" style="color:'+color+'"></i>'+escapeReviewText(localizedCategoryName(cat.name))+'</h3>'+
+                            '<button onclick="setCategory(\''+escapeReviewText(cat.id)+'\')" class="text-xs font-bold" style="color:'+color+'">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>'+
+                        (products.length?'<div class="product-cards-grid product-view-'+productView+'">'+products.map(renderProductCard).join('')+'</div>':'')+
+                        (children?'<div class="mt-4 mr-2 sm:mr-4 pr-3 sm:pr-4 border-r-2 space-y-4" style="border-color:'+color+'88">'+children+'</div>':'')+'</section>';
                 }).join('');
+                const rows=renderBranch(null,0);
                 grid.innerHTML=rows;
                 emptyMsg.classList.toggle('hidden',!!rows);
                 return;
