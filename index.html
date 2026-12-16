@@ -646,6 +646,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
             <!-- Admin Navigation Tabs -->
             <div id="admin-navigation-tabs" class="w-full min-w-0 flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
+                <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-chart-line text-emerald-400"></i> الإحصائيات</button>
                 <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-shirt"></i> إدارة المنتجات والموديلات
                 </button>
@@ -666,6 +667,24 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 </button>
             </div>
 
+            <div id="admin-tab-analytics" class="admin-tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-xl font-black">📊 إحصائيات Huwayda Line</h3><p class="text-xs text-gray-400 mt-1">آخر 30 يوماً — عدد الزوار والزيارات ومصادر الدخول والطلبات</p></div><button type="button" onclick="loadSiteAnalytics()" class="bg-dark-700 hover:bg-dark-600 text-white rounded-xl px-4 py-2 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i> تحديث الإحصائيات</button></div>
+                <div id="site-analytics-status" class="text-xs text-gray-400">جاري تحميل الإحصائيات...</div>
+                <div id="site-analytics-content" class="space-y-5">
+                    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                        <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4"><p class="text-xs text-gray-400">زوار فريدون</p><strong id="analytics-visitors" class="block text-2xl font-black text-emerald-300 mt-2">—</strong></div>
+                        <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4"><p class="text-xs text-gray-400">الزيارات</p><strong id="analytics-visits" class="block text-2xl font-black text-sky-300 mt-2">—</strong></div>
+                        <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4"><p class="text-xs text-gray-400">الطلبات المسجلة</p><strong id="analytics-orders" class="block text-2xl font-black text-amber-300 mt-2">—</strong></div>
+                        <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4"><p class="text-xs text-gray-400">قيمة الطلبات غير الملغاة</p><strong id="analytics-revenue" class="block text-2xl font-black text-fire-orange mt-2">—</strong></div>
+                    </div>
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                        <div class="xl:col-span-2 bg-dark-800 border border-dark-600 rounded-2xl p-4"><h4 class="font-black text-sm mb-4">الزيارات اليومية — آخر 14 يوماً</h4><div id="analytics-daily-chart" class="h-48 flex items-end gap-1.5 sm:gap-2"></div></div>
+                        <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4"><h4 class="font-black text-sm mb-4">مصادر الزيارات</h4><div id="analytics-sources" class="space-y-3 text-sm"></div></div>
+                    </div>
+                    <p class="text-[10px] text-gray-500">يتم احتساب الزيارة مرة واحدة لكل جلسة، والزائر الفريد باستخدام معرّف عشوائي محفوظ على جهازه. قد تظهر بعض زيارات تطبيقات التواصل كمباشرة إذا لم ترسل التطبيق معلومات المصدر.</p>
+                </div>
+            </div>
+
             <div id="admin-tab-flash-deals" class="admin-tab-content hidden space-y-6">
                 <div class="bg-dark-800 border border-amber-500/30 rounded-2xl p-5">
                     <h3 class="text-lg font-black text-amber-300 mb-2">🔥 إدارة الصفقات السريعة</h3>
@@ -677,7 +696,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             <!-- TAB 1: PRODUCTS MANAGEMENT -->
             <div id="admin-tab-products" class="admin-tab-content space-y-8">
                 <!-- Add / Edit Product Form -->
-                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
+                <div id="product-editor-placeholder"></div>
+                <div id="product-editor-card" class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 id="product-form-title" class="text-lg font-black mb-4 flex items-center gap-2">
                         <i class="fa-solid fa-plus-circle text-fire-red"></i>
                         <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>
@@ -2912,6 +2932,35 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             else showToast('تعذر فتح إعداد الصفقة السريعة. حدّث الصفحة وحاول مجدداً.','error');
         }
 
+        function ensureProductEditorModal(){
+            const card=document.getElementById('product-editor-card');if(!card)return null;
+            let placeholder=document.getElementById('product-editor-placeholder');
+            if(!placeholder){placeholder=document.createElement('div');placeholder.id='product-editor-placeholder';card.parentNode.insertBefore(placeholder,card);}
+            let modal=document.getElementById('product-editor-modal');
+            if(!modal){
+                modal=document.createElement('div');modal.id='product-editor-modal';
+                modal.className='hidden fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto';
+                modal.innerHTML='<div class="max-w-5xl mx-auto my-2 sm:my-6"><div class="flex items-center justify-between gap-3 mb-3 bg-dark-950 border border-dark-600 rounded-xl px-4 py-3"><div><p class="font-black text-white">تعديل بيانات الصنف</p><p class="text-[11px] text-gray-400">عدّل المعلومات ثم احفظ وارجع لقائمة المنتجات</p></div><button type="button" onclick="resetProductForm()" class="bg-dark-700 hover:bg-red-700 text-white rounded-lg px-3 py-2 text-sm font-bold"><i class="fa-solid fa-xmark ml-1"></i> إغلاق</button></div><div id="product-editor-modal-content"></div></div>';
+                document.body.appendChild(modal);
+            }
+            return {card,modal,placeholder,content:document.getElementById('product-editor-modal-content')};
+        }
+        function openProductEditorModal(){
+            const parts=ensureProductEditorModal();if(!parts)return;
+            parts.content.appendChild(parts.card);
+            parts.modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            parts.modal.scrollTop=0;
+        }
+        function closeProductEditorModal(){
+            const modal=document.getElementById('product-editor-modal');
+            const card=document.getElementById('product-editor-card');
+            const placeholder=document.getElementById('product-editor-placeholder');
+            if(modal&&card&&placeholder&&card.parentNode!==placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder.nextSibling);
+            if(modal)modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
         function editProduct(prodId){
             const prod=appState.products.find(p=>p.id===prodId);if(!prod)return;
             document.getElementById('edit-product-id').value=prod.id;
@@ -2946,7 +2995,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: '+escapeReviewText(prod.title)+'</span>';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
             document.getElementById('include-flash-deal-btn')?.classList.remove('hidden');
-            document.getElementById('admin-product-form').scrollIntoView({behavior:'smooth'});
+            openProductEditorModal();
         }
 
         function resetProductForm(){
@@ -2965,6 +3014,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.getElementById('cancel-edit-btn').classList.add('hidden');
             document.getElementById('include-flash-deal-btn')?.classList.add('hidden');
             autoGenerateSKU();
+            closeProductEditorModal();
         }
 
         function toggleProductFinished(prodId){const product=appState.products.find(p=>p.id===prodId);if(!product)return;product.finished=!product.finished;saveState();renderAdminProductsTable();renderProducts();showToast(product.finished?'تم تحديد الصنف كمنتهي. زر السلة اختفى وبقيت التقييمات.':'تمت إعادة تفعيل الصنف.');}
@@ -3387,6 +3437,63 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             showToast('تم حذف التقييم ومرفقاته.');
         }
 
+        function getHuwaydaAnalyticsSource(){
+            const params=new URLSearchParams(location.search);const tagged=(params.get('utm_source')||'').toLowerCase();
+            let ref='';try{ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';}catch(_e){}
+            const value=tagged||ref;
+            if(!value)return 'direct';
+            if(/whatsapp|wa\\.me|whatsapp\\.com/.test(value))return 'whatsapp';
+            if(/facebook|fb\\.com|l\\.facebook/.test(value))return 'facebook';
+            if(/instagram/.test(value))return 'instagram';
+            if(/google/.test(value))return 'google';
+            if(/tiktok/.test(value))return 'tiktok';
+            if(/snapchat/.test(value))return 'snapchat';
+            return 'other';
+        }
+        async function recordHuwaydaVisit(){
+            try{
+                if(!supabaseClient||sessionStorage.getItem('huwayda_analytics_recorded')==='1')return;
+                let visitorKey=localStorage.getItem('huwayda_analytics_visitor');
+                if(!visitorKey){visitorKey=window.crypto?.randomUUID?crypto.randomUUID():('hv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2));localStorage.setItem('huwayda_analytics_visitor',visitorKey);}
+                let referrerHost='';try{referrerHost=document.referrer?new URL(document.referrer).hostname.slice(0,255):'';}catch(_e){}
+                sessionStorage.setItem('huwayda_analytics_recorded','1');
+                const {error}=await supabaseClient.from('site_analytics_events').insert({visitor_key:visitorKey,path:(location.pathname||'/').slice(0,500),source:getHuwaydaAnalyticsSource(),referrer_host:referrerHost});
+                if(error){sessionStorage.removeItem('huwayda_analytics_recorded');console.warn('[Huwayda analytics] visit insert failed',error.message);}
+            }catch(error){console.warn('[Huwayda analytics] tracking unavailable',error);}
+        }
+        async function loadSiteAnalytics(){
+            const status=document.getElementById('site-analytics-status');if(!status)return;
+            if(!supabaseClient){status.textContent='تعذر الاتصال بقاعدة البيانات.';return;}
+            status.textContent='جاري تحميل آخر 30 يوماً...';
+            const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
+            try{
+                const {data:sessionData}=await supabaseClient.auth.getSession();
+                if(!sessionData?.session){status.textContent='لعرض إحصائيات الزوار، سجّل الدخول بحساب إدارة Supabase من قسم الواجهة والريلز.';return;}
+                const [eventsResult,ordersResult]=await Promise.all([
+                    supabaseClient.from('site_analytics_events').select('visitor_key,source,created_at,path').gte('created_at',since).order('created_at',{ascending:true}).limit(10000),
+                    supabaseClient.from('orders').select('total,created_at,status').gte('created_at',since).limit(10000)
+                ]);
+                if(eventsResult.error)throw eventsResult.error;
+                const events=eventsResult.data||[],orders=ordersResult.error?[]:(ordersResult.data||[]);
+                const uniqueVisitors=new Set(events.map(x=>x.visitor_key)).size;
+                document.getElementById('analytics-visitors').textContent=uniqueVisitors.toLocaleString('ar');
+                document.getElementById('analytics-visits').textContent=events.length.toLocaleString('ar');
+                const validOrders=orders.filter(x=>x.status!=='cancelled');
+                document.getElementById('analytics-orders').textContent=orders.length.toLocaleString('ar');
+                document.getElementById('analytics-revenue').textContent=validOrders.reduce((sum,x)=>sum+(Number(x.total)||0),0).toLocaleString('ar',{maximumFractionDigits:0})+' ₪';
+                const daily=new Map();
+                for(let offset=13;offset>=0;offset--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-offset);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');daily.set(key,{label:d.toLocaleDateString('ar-PS',{day:'numeric',month:'short'}),count:0});}
+                events.forEach(event=>{const d=new Date(event.created_at);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(daily.has(key))daily.get(key).count++;});
+                const max=Math.max(1,...Array.from(daily.values()).map(x=>x.count));
+                document.getElementById('analytics-daily-chart').innerHTML=Array.from(daily.values()).map(day=>'<div class="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1"><span class="text-[9px] text-gray-400">'+day.count+'</span><div title="'+day.label+': '+day.count+' زيارة" class="w-full max-w-7 rounded-t-md bg-gradient-to-t from-orange-600 to-amber-300" style="height:'+Math.max(day.count?5:1,day.count/max*78)+'%"></div><span class="text-[8px] sm:text-[9px] text-gray-500 whitespace-nowrap">'+day.label+'</span></div>').join('');
+                const sourceNames={whatsapp:'واتساب',facebook:'فيسبوك',instagram:'إنستغرام',google:'جوجل',tiktok:'تيك توك',snapchat:'سناب شات',direct:'مباشر / غير معروف',other:'مصادر أخرى'};
+                const sourceCounts={};events.forEach(x=>{const k=sourceNames[x.source]?x.source:'other';sourceCounts[k]=(sourceCounts[k]||0)+1;});
+                const sorted=Object.entries(sourceCounts).sort((a,b)=>b[1]-a[1]);
+                document.getElementById('analytics-sources').innerHTML=sorted.length?sorted.map(([key,count])=>'<div><div class="flex justify-between gap-2 mb-1"><span>'+sourceNames[key]+'</span><strong>'+count.toLocaleString('ar')+'</strong></div><div class="h-1.5 rounded-full bg-dark-950 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300" style="width:'+Math.max(2,count/events.length*100)+'%"></div></div></div>').join(''):'<p class="text-gray-500 text-xs">لسه ما في بيانات زيارات. رح تظهر بعد دخول الزوار للموقع.</p>';
+                status.textContent='تم التحديث — '+events.length.toLocaleString('ar')+' زيارة مسجلة خلال آخر 30 يوماً.'+(ordersResult.error?' تعذر تحميل بيانات الطلبات.':'');
+            }catch(error){status.textContent='تعذر تحميل الإحصائيات: '+(error.message||'خطأ غير معروف');}
+        }
+
         // --- 9. INITIALIZE APP ---
         async function initializeStorefront() {
             renderProductSizeOptions();
@@ -3477,6 +3584,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             try {
                 if (tabName === 'reviews' && typeof window.renderAdminReviews === 'function') window.renderAdminReviews();
                 if (tabName === 'orders' && typeof window.renderAdminOrders === 'function') window.renderAdminOrders(true);
+                if (tabName === 'analytics' && typeof window.loadSiteAnalytics === 'function') window.loadSiteAnalytics();
                 if (tabName === 'vip' && typeof window.renderVip === 'function') window.renderVip();
             } catch (error) {
                 console.error('[Admin tabs] Tab content refresh failed:', tabName, error);
@@ -3487,6 +3595,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
     <script>
         window.addEventListener('DOMContentLoaded', async () => {
             if (typeof window.initializeStorefront === 'function') await window.initializeStorefront();
+            if (typeof window.recordHuwaydaVisit === 'function') await window.recordHuwaydaVisit();
             if (sessionStorage.getItem('huwayda_admin_open') === '1') {
                 openAdminPanel();
                 const savedTab=sessionStorage.getItem('huwayda_admin_tab')||'products';
