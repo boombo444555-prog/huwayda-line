@@ -3140,7 +3140,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(appState.categories.some(x=>x.id!==categoryId&&x.name.toLowerCase()===name.toLowerCase()&&String(x.parentId||'')===String(parentId||'')))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');
             if(parentId===categoryId||(parentId&&isCategoryDescendant(parentId,categoryId)))return showToast('لا يمكن نقل القسم داخل نفسه أو داخل أحد فروعه.','warning');
             if(parentId!==cat.parentId&&appState.categories.some(x=>x.locked&&isCategoryDescendant(x.id,cat.id)))return showToast('لا يمكن نقل هذا القسم لأن أحد فروعه مثبّت.','warning');
-            const targetParent=parentId?getCategoryById(parentId):null;
+            const targetParent=parentId?getCategoryById(parentId):null,currentParent=cat.parentId?getCategoryById(cat.parentId):null;
+            if(currentParent?.locked&&parentId!==cat.parentId)return showToast('القسم الرئيسي الحالي مثبّت؛ لا يمكن إخراج قسم فرعي منه.','warning');
             if(targetParent?.locked&&parentId!==cat.parentId)return showToast('القسم الرئيسي المستهدف مثبّت؛ لا يمكن نقل قسم إليه.','warning');
             if(!parentId&&(!newPrefix||newPrefix.length>6))return showToast('أدخل بادئة كود صحيحة من حرف إلى 6 أحرف/أرقام.','warning');
             const oldRoot=getCategoryRoot(cat);
@@ -3165,6 +3166,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function deleteStoreCategory(categoryId){
             const category=getCategoryById(categoryId);if(!category)return;
             if(category.locked)return showToast('هذا القسم مثبّت نهائياً ولا يمكن حذفه.','warning');
+            const parent=category.parentId?getCategoryById(category.parentId):null;
+            if(parent?.locked)return showToast('القسم الرئيسي مثبّت؛ لا يمكن حذف أحد فروعه.','warning');
             const ids=[categoryId,...appState.categories.filter(c=>isCategoryDescendant(c.id,categoryId)).map(c=>c.id)];
             if(appState.categories.some(c=>ids.includes(c.id)&&c.locked))return showToast('لا يمكن حذف القسم لأن أحد أقسامه أو فروعه مثبّت.','warning');
             const used=appState.products.filter(p=>ids.includes(p.category));
@@ -3177,6 +3180,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function moveCategory(categoryId,direction){
             const category=getCategoryById(categoryId);if(!category)return;
             if(category.locked)return showToast('هذا القسم مثبّت ولا يمكن تغيير ترتيبه.','warning');
+            const parent=category.parentId?getCategoryById(category.parentId):null;
+            if(parent?.locked)return showToast('القسم الرئيسي مثبّت؛ لا يمكن تغيير ترتيب فروعه.','warning');
             const siblings=appState.categories.filter(c=>String(c.parentId||'')===String(category.parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
             const from=siblings.findIndex(c=>c.id===categoryId),to=from+direction;if(from<0||to<0||to>=siblings.length)return;
             if(siblings[to]?.locked)return showToast('لا يمكن تحريك قسم عبر قسم مثبّت.','warning');
