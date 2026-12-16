@@ -812,7 +812,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             <div id="admin-tab-categories" class="admin-tab-content hidden">
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6 max-w-2xl">
                     <h3 class="text-lg font-black mb-2">ترتيب وعرض الأقسام في الصفحة الرئيسية</h3>
-                    <p class="text-xs text-gray-400 mb-6">رتّب الأقسام كما تريد، وحدد عدد المنتجات الظاهرة من كل قسم في الصفحة الرئيسية. عند إخفاء قسم يختفي بالكامل من الرئيسية والقائمة والفلاتر.</p>
+                    <p class="text-xs text-gray-400 mb-3">رتّب الأقسام وعدّل أسماءها وبادئات الأكواد واحذف الأقسام التجريبية قبل الاعتماد النهائي. بعد الاعتماد النهائي ستبقى إمكانية الإخفاء والإظهار فقط.</p>
+                    <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 mb-4 flex flex-wrap items-center justify-between gap-3"><div><strong class="text-sm text-amber-300">حالة هيكل الأقسام</strong><p id="category-structure-lock-status" class="text-xs text-gray-300 mt-1">لم يتم اعتماد الهيكل نهائياً — الحذف وتعديل بادئات الأكواد متاحان.</p></div><button type="button" id="category-structure-lock-button" onclick="openCategoryStructureLock()" class="rounded-lg bg-amber-500 text-black px-4 py-2 text-xs font-black">اعتماد الأقسام نهائياً</button></div>
                     <div class="bg-dark-900 border border-dark-600 rounded-xl p-4 mb-4">
                         <button type="button" onclick="toggleNewCategoryForm()" class="w-full flex justify-between font-black text-sm"><span>إضافة قسم رئيسي أو فرعي</span><i id="new-category-form-chevron" class="fa-solid fa-chevron-down"></i></button><div id="new-category-form-body" class="hidden mt-4">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1567,7 +1568,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function toggleNewCategoryIconPicker(){document.getElementById('new-category-icon-picker')?.classList.toggle('hidden');}
         function renderNewCategoryIconPicker(){const host=document.getElementById('new-category-icon-picker');if(!host)return;host.innerHTML='';STORE_CATEGORY_ICON_GROUPS.forEach(group=>{const section=document.createElement('section');section.className='space-y-2';const heading=document.createElement('h5');heading.className='text-[10px] font-bold text-gray-400';heading.textContent=group.label;section.appendChild(heading);const grid=document.createElement('div');grid.className='grid grid-cols-5 sm:grid-cols-10 gap-2';group.icons.forEach(icon=>{const button=document.createElement('button');button.type='button';button.title=icon;button.className='h-10 rounded-lg border flex items-center justify-center '+(selectedNewCategoryIcon===icon?'border-fire-orange bg-fire-orange/15 text-fire-orange':'border-dark-600 bg-dark-800 text-gray-300');button.setAttribute('aria-label','اختيار '+icon);const glyph=document.createElement('i');glyph.className='fa-solid '+icon;button.appendChild(glyph);button.addEventListener('click',()=>selectNewCategoryIcon(icon));grid.appendChild(button);});section.appendChild(grid);host.appendChild(section);});}
         function selectNewCategoryIcon(icon){selectedNewCategoryIcon=STORE_CATEGORY_ICON_GROUPS.some(g=>g.icons.includes(icon))?icon:'fa-folder';const el=document.getElementById('new-category-selected-icon');if(el)el.className='fa-solid '+selectedNewCategoryIcon;document.getElementById('new-category-icon-picker')?.classList.add('hidden');}
-        function addStoreCategory(){const name=document.getElementById('new-category-name')?.value.trim(),parentId=document.getElementById('new-category-parent')?.value||'',prefixInput=document.getElementById('new-category-prefix'),parent=parentId?getCategoryById(parentId):null,prefix=parent?(getCategoryRoot(parent)?.prefix||parent.prefix||'PR'):String(prefixInput?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!name)return showToast('اكتب اسم القسم أولاً.','warning');if(!parent&&!prefix)return showToast('اكتب اختصاراً للقسم الرئيسي.','warning');if(appState.categories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.parentId||'')===parentId))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');const id='cat_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),whatsappTarget=document.getElementById('new-category-whatsapp')?.value||'';appState.categories.push({id,name,prefix,parentId:parentId||null,...(parent?.audience?{audience:parent.audience}:{}),visible:true,icon:selectedNewCategoryIcon||'fa-folder',whatsappTarget,homepageOrder:appState.categories.length,homepageLimit:8});saveState();document.getElementById('new-category-name').value='';if(!parent&&prefixInput)prefixInput.value='';selectedNewCategoryIcon='fa-folder';const selectedIcon=document.getElementById('new-category-selected-icon');if(selectedIcon)selectedIcon.className='fa-solid fa-folder';renderNewCategoryIconPicker();refreshProductCategoryOptions();syncCategoryParentOptions();renderAdminCategories();renderAll();showToast('تمت إضافة القسم "'+name+'".');}
+        function addStoreCategory(){if(appState.categoryStructureLocked)return showToast('تم اعتماد هيكل الأقسام نهائياً؛ لا يمكن إضافة أقسام جديدة.','warning');const name=document.getElementById('new-category-name')?.value.trim(),parentId=document.getElementById('new-category-parent')?.value||'',prefixInput=document.getElementById('new-category-prefix'),parent=parentId?getCategoryById(parentId):null,prefix=parent?(getCategoryRoot(parent)?.prefix||parent.prefix||'PR'):String(prefixInput?.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!name)return showToast('اكتب اسم القسم أولاً.','warning');if(!parent&&!prefix)return showToast('اكتب اختصاراً للقسم الرئيسي.','warning');if(appState.categories.some(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.parentId||'')===parentId))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');const id='cat_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),whatsappTarget=document.getElementById('new-category-whatsapp')?.value||'';appState.categories.push({id,name,prefix,parentId:parentId||null,...(parent?.audience?{audience:parent.audience}:{}),visible:true,icon:selectedNewCategoryIcon||'fa-folder',whatsappTarget,homepageOrder:appState.categories.length,homepageLimit:8});saveState();document.getElementById('new-category-name').value='';if(!parent&&prefixInput)prefixInput.value='';selectedNewCategoryIcon='fa-folder';const selectedIcon=document.getElementById('new-category-selected-icon');if(selectedIcon)selectedIcon.className='fa-solid fa-folder';renderNewCategoryIconPicker();refreshProductCategoryOptions();syncCategoryParentOptions();renderAdminCategories();renderAll();showToast('تمت إضافة القسم "'+name+'".');}
         function localizedCategoryName(category){const c=getCategoryById(category);return c?.name||category;}
         function renderDesktopCategoryNodes(parentId=null){
             const nodes=appState.categories.filter(c=>categoryIsEffectivelyVisible(c)&&String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
@@ -3069,6 +3070,9 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         // Categories Visibility Toggle
         function renderAdminCategories(){
             renderNewCategoryIconPicker();syncCategoryParentOptions();refreshProductCategoryOptions();
+            const lockStatus=document.getElementById('category-structure-lock-status'),lockButton=document.getElementById('category-structure-lock-button');
+            if(lockStatus)lockStatus.textContent=appState.categoryStructureLocked?'تم اعتماد هيكل الأقسام نهائياً — يمكنك الإخفاء والإظهار فقط.':'لم يتم اعتماد الهيكل نهائياً — الحذف وتعديل الأسماء والبادئات متاح.';
+            if(lockButton){lockButton.disabled=!!appState.categoryStructureLocked;lockButton.textContent=appState.categoryStructureLocked?'تم الاعتماد نهائياً':'اعتماد الأقسام نهائياً';lockButton.classList.toggle('opacity-40',!!appState.categoryStructureLocked);}
             const list=document.getElementById('admin-categories-list'),ordered=getOrderedCategoryTree();
             list.innerHTML=ordered.map(cat=>{
                 const idx=appState.categories.findIndex(item=>item.id===cat.id),depth=categoryDepth(cat),parent=cat.parentId?getCategoryById(cat.parentId):null;
@@ -3084,13 +3088,14 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label class="text-[11px] text-gray-400">اسم القسم<input id="cat-edit-name-${idx}" value="${escapeReviewText(cat.name)}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></label>
-                        <label class="text-[11px] text-gray-400">نقله إلى قسم رئيسي / تحويله لرئيسي<select id="cat-edit-parent-${idx}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white">${parentOptions}</select></label>
+                        <label class="text-[11px] text-gray-400">اسم القسم<input id="cat-edit-name-${idx}" value="${escapeReviewText(cat.name)}" ${appState.categoryStructureLocked?'disabled':''} class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50"></label>
+                        <label class="text-[11px] text-gray-400">نقله إلى قسم رئيسي / تحويله لرئيسي<select id="cat-edit-parent-${idx}" ${appState.categoryStructureLocked?'disabled':''} class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50">${parentOptions}</select></label>
+                        ${!parent?`<label class="text-[11px] text-gray-400">بادئة كود المنتجات للقسم الرئيسي<input id="cat-edit-prefix-${idx}" value="${escapeReviewText(cat.prefix||'PR')}" maxlength="6" ${appState.categoryStructureLocked?'disabled':''} dir="ltr" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white uppercase disabled:opacity-50"></label>`:''}
                     </div>
                     <label class="block text-[11px] text-gray-400 mb-2">رقم واتساب القسم<select id="cat-edit-whatsapp-${idx}" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-white text-xs"><option value="">استخدم الرقم الرئيسي</option>${['one','two','three','four'].filter(k=>normalizeWhatsAppEntry((appState.whatsapp||{}).numbers?.[k])).map(k=>'<option value="'+k+'" '+((cat.whatsappTarget||'')===k?'selected':'')+'>'+escapeReviewText(appState.whatsapp.numbers[k].name||k)+'</option>').join('')}</select></label>
                     <div class="flex flex-wrap items-end gap-3">
                     <div class="relative"><span class="block text-[11px] text-gray-400 mb-1">أيقونة القسم</span><button type="button" onclick="toggleCategoryEditIconPicker(${idx})" class="h-10 w-12 rounded-xl border border-dark-600 bg-dark-800 text-fire-orange flex items-center justify-center" title="اختيار أيقونة"><i id="cat-edit-icon-preview-${idx}" class="fa-solid ${cat.icon||'fa-folder'}"></i></button><input type="hidden" id="cat-edit-icon-${idx}" value="${cat.icon||'fa-folder'}"><div id="cat-edit-icon-picker-${idx}" class="hidden absolute z-30 top-full right-0 mt-2 w-72 max-h-72 overflow-y-auto rounded-xl border border-dark-600 bg-dark-900 p-3 shadow-2xl space-y-3"></div></div>
-                    <button type="button" onclick="saveCategoryEdits('${cat.id}',${idx})" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-black self-end">حفظ تعديل القسم</button></div>
+                    <button type="button" onclick="saveCategoryEdits('${cat.id}',${idx})" ${appState.categoryStructureLocked?'disabled':''} class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-black self-end disabled:opacity-40">حفظ تعديل القسم</button>${!appState.categoryStructureLocked?`<button type="button" onclick="deleteStoreCategory('${cat.id}')" class="bg-red-500/15 border border-red-500/40 text-red-300 px-4 py-2 rounded-lg text-xs font-black self-end">حذف نهائي</button>`:''}</div>
                     <div class="flex items-center gap-3 text-xs text-gray-300"><label for="home-limit-${idx}">عدد المنتجات المعروضة في الرئيسية</label><input id="home-limit-${idx}" type="number" min="1" max="48" value="${cat.homepageLimit??8}" onchange="updateCategoryHomepageLimit('${cat.id}',this.value)" class="w-20 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1.5 text-white" dir="ltr"><span class="text-gray-500">منتج</span></div>
                 </div>`;
             }).join('');
@@ -3126,19 +3131,49 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
         function isCategoryDescendant(candidateId,ancestorId){let current=getCategoryById(candidateId),guard=0;while(current?.parentId&&guard++<30){if(current.parentId===ancestorId)return true;current=getCategoryById(current.parentId);}return false;}
         function saveCategoryEdits(categoryId,index){
+            if(appState.categoryStructureLocked)return showToast('تم اعتماد هيكل الأقسام نهائياً؛ التعديل غير متاح.','warning');
             const cat=getCategoryById(categoryId);if(!cat)return;
             const name=document.getElementById('cat-edit-name-'+index)?.value.trim();
             const parentId=document.getElementById('cat-edit-parent-'+index)?.value||null;
             const icon=document.getElementById('cat-edit-icon-'+index)?.value||'fa-folder';
             const whatsappTarget=document.getElementById('cat-edit-whatsapp-'+index)?.value||'';
+            const prefixInput=document.getElementById('cat-edit-prefix-'+index);
+            const newPrefix=prefixInput?String(prefixInput.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''):null;
             if(!name)return showToast('اسم القسم مطلوب.','warning');
             if(appState.categories.some(x=>x.id!==categoryId&&x.name.toLowerCase()===name.toLowerCase()&&String(x.parentId||'')===String(parentId||'')))return showToast('يوجد قسم بهذا الاسم في نفس المستوى.','warning');
-            if(parentId===categoryId|| (parentId&&isCategoryDescendant(parentId,categoryId)))return showToast('لا يمكن نقل القسم داخل نفسه أو داخل أحد فروعه.','warning');
+            if(parentId===categoryId||(parentId&&isCategoryDescendant(parentId,categoryId)))return showToast('لا يمكن نقل القسم داخل نفسه أو داخل أحد فروعه.','warning');
+            if(!parentId&&(!newPrefix||newPrefix.length>6))return showToast('أدخل بادئة كود صحيحة من حرف إلى 6 أحرف/أرقام.','warning');
+            const oldRoot=getCategoryRoot(cat);
             cat.name=name;cat.parentId=parentId;cat.icon=icon;cat.whatsappTarget=whatsappTarget;
             if(parentId){const root=getCategoryRoot(parentId);cat.prefix=root?.prefix||cat.prefix||'PR';}
-            if(activeCategory===categoryId||isCategoryDescendant(activeCategory,categoryId)){activeCategory=categoryId;}
+            else {cat.prefix=newPrefix;if(oldRoot?.id===cat.id)appState.categories.filter(x=>isCategoryDescendant(x.id,cat.id)).forEach(x=>x.prefix=newPrefix);}
+            if(activeCategory===categoryId||isCategoryDescendant(activeCategory,categoryId))activeCategory=categoryId;
             saveState();renderAdminCategories();renderAll();
-            showToast('تم حفظ اسم القسم ومكانه وأيقونته وتحديث القوائم والواجهة.');
+            showToast('تم حفظ بيانات القسم وبادئة الكود وتحديث القوائم والواجهة.');
+        }
+        function deleteStoreCategory(categoryId){
+            if(appState.categoryStructureLocked)return showToast('تم اعتماد هيكل الأقسام نهائياً؛ الحذف غير متاح.','warning');
+            const category=getCategoryById(categoryId);if(!category)return;
+            const ids=[categoryId,...appState.categories.filter(c=>isCategoryDescendant(c.id,categoryId)).map(c=>c.id)];
+            const used=appState.products.filter(p=>ids.includes(p.category));
+            if(used.length)return showToast('لا يمكن حذف هذا القسم لأنه يحتوي على '+used.length+' منتج. انقل المنتجات إلى قسم آخر أولاً.','warning');
+            if(!confirm('هل أنت متأكد من حذف القسم "'+category.name+'" وكل أقسامه الفرعية؟ لا يمكن التراجع عن الحذف.'))return;
+            appState.categories=appState.categories.filter(c=>!ids.includes(c.id));
+            if(ids.includes(activeCategory))activeCategory='الكل';
+            saveState();renderAdminCategories();renderAll();
+            showToast('تم حذف القسم والأقسام الفرعية الفارغة نهائياً.');
+        }
+        function openCategoryStructureLock(){
+            if(appState.categoryStructureLocked)return showToast('هيكل الأقسام معتمد نهائياً بالفعل.','warning');
+            const first=prompt('لتثبيت هيكل الأقسام نهائياً، أدخل كلمة مرور الإدارة:');
+            if(first===null)return;
+            const second=prompt('أعد إدخال كلمة مرور الإدارة للتأكيد النهائي:');
+            if(second===null)return;
+            if(first!=='2009'||second!=='2009')return showToast('كلمة المرور غير صحيحة أو غير متطابقة. لم يتم اعتماد الهيكل.','error');
+            if(!confirm('بعد الاعتماد لن تتمكن من حذف الأقسام أو تعديل أسمائها أو بادئات الأكواد أو نقلها. ستبقى إمكانية الإخفاء والإظهار فقط. هل تريد المتابعة؟'))return;
+            appState.categoryStructureLocked=true;
+            saveState();renderAdminCategories();
+            showToast('تم اعتماد هيكل الأقسام نهائياً. الحذف وتعديل البادئات مقفلان.');
         }
 
         function moveCategory(categoryId,direction){
