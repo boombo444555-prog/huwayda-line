@@ -425,11 +425,13 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     <h2 class="text-2xl sm:text-3xl font-black">أحدث <span class="text-fire-gradient">المنتجات والموديلات</span></h2>
                 </div>
 
-                <!-- Dynamic Category Filter Tabs -->
-                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                    <!-- Populated dynamically via JS -->
+                <!-- Category and audience filters: grouped to prevent wrapping into each other -->
+                <div class="w-full md:flex-1 min-w-0 flex flex-col items-stretch gap-3">
+                    <div id="category-tabs" class="w-full min-w-0 flex flex-wrap items-center justify-start gap-2 pb-1">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                    <div id="audience-filter-tabs" class="hidden w-full min-w-0 flex flex-wrap items-center justify-start gap-2 pt-3 border-t border-dark-700/70" aria-label="تصفية حسب الفئة"></div>
                 </div>
-                <div id="audience-filter-tabs" class="hidden flex flex-wrap items-center gap-2 pt-3" aria-label="تصفية حسب الفئة"></div>
             </div>
             <div class="flex items-center justify-end gap-2 mb-5">
                 <span class="text-xs font-bold text-gray-400 ml-1">طريقة العرض</span>
