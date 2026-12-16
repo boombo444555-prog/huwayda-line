@@ -149,8 +149,8 @@
       '<label class="text-xs text-gray-300">مكان العرض في الصفحة الرئيسية<select id="flash-manager-position" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="after-reels">تحت الريلز</option><option value="before-reels">فوق الريلز</option></select></label></div>'+
       '<label class="flex items-center gap-2 text-sm text-amber-300"><input id="flash-manager-enabled" type="checkbox" class="accent-orange-500"> تفعيل الصفقة لهذا المنتج</label>'+
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">نوع الصفقة<select id="flash-manager-mode" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"><option value="quantity">حسب الكمية</option><option value="time">حسب الوقت</option></select></label><label class="text-xs text-gray-300">سعر الصفقة (₪)<input id="flash-manager-price" type="number" min="0.01" step="0.01" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
-      '<div id="flash-manager-quantity-fields" class="grid grid-cols-2 gap-3"><label class="text-xs text-gray-300">إجمالي القطع<input id="flash-manager-total" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">المتبقي<input id="flash-manager-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
-      '<div id="flash-manager-time-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-xs text-gray-300">تاريخ ووقت بداية العرض<input id="flash-manager-start" type="datetime-local" step="60" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">تاريخ ووقت نهاية العرض<input id="flash-manager-end" type="datetime-local" step="60" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div id="flash-manager-quantity-fields" class="grid grid-cols-2 gap-3" style="display:grid"><label class="text-xs text-gray-300">إجمالي القطع<input id="flash-manager-total" type="number" min="1" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">المتبقي<input id="flash-manager-remaining" type="number" min="0" step="1" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
+      '<div id="flash-manager-time-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3" style="display:none"><label class="text-xs text-gray-300">تاريخ ووقت بداية العرض<input id="flash-manager-start" type="datetime-local" step="60" autocomplete="off" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label><label class="text-xs text-gray-300">تاريخ ووقت نهاية العرض<input id="flash-manager-end" type="datetime-local" step="60" autocomplete="off" class="mt-1 w-full min-w-0 [color-scheme:dark] bg-dark-800 border border-dark-600 rounded-lg p-2 text-sm text-white"></label></div>'+
       '<div class="flex flex-wrap gap-2"><button type="button" id="flash-manager-save" class="bg-gradient-to-r from-red-600 to-orange-500 text-white px-4 py-2.5 rounded-xl text-sm font-black">حفظ الصفقة على المنتج</button><button type="button" id="flash-manager-clear" class="bg-dark-700 text-white px-4 py-2.5 rounded-xl text-sm">إلغاء الصفقة</button></div></div>';
     const dedicatedHost=$('flash-deal-manager-host');
     if(dedicatedHost)dedicatedHost.replaceChildren(panel);
@@ -162,7 +162,7 @@
       $('flash-manager-total').value=d.totalQuantity??'';$('flash-manager-remaining').value=d.remainingQuantity??d.totalQuantity??'';
       $('flash-manager-start').value=toLocalDateTimeValue(d.startsAt);
       $('flash-manager-end').value=toLocalDateTimeValue(d.endsAt);
-      $('flash-manager-quantity-fields').classList.toggle('hidden',mode.value==='time');$('flash-manager-time-fields').classList.toggle('hidden',mode.value!=='time');
+      const timeMode=mode.value==='time';$('flash-manager-quantity-fields').style.display=timeMode?'none':'grid';$('flash-manager-time-fields').style.display=timeMode?'grid':'none';
     };
     const refresh=()=>{
       const selected=productSelect.value;
@@ -172,6 +172,27 @@
     };
     productSelect.addEventListener('change',fill);
     mode.addEventListener('change',fill);
+    window.prepareFlashDealForProduct=function(id){
+      refresh();
+      const p=(appState.products||[]).find(x=>String(x.id)===String(id));
+      if(!p)return showToast('لم يتم العثور على الصنف المطلوب.','error');
+      productSelect.value=String(id);
+      fill();
+      if(!p.flashDeal){
+        $('flash-manager-enabled').checked=true;
+        mode.value='quantity';
+        $('flash-manager-price').value='';
+        const available=Math.max(1,Math.floor(Number(p.stockQuantity)||1));
+        $('flash-manager-total').value=available;
+        $('flash-manager-remaining').value=available;
+        $('flash-manager-start').value='';
+        $('flash-manager-end').value='';
+        fill();
+      }
+      $('flash-deal-manager')?.setAttribute('open','');
+      $('flash-deal-manager')?.scrollIntoView({behavior:'smooth',block:'start'});
+      $('flash-manager-price')?.focus({preventScroll:true});
+    };
     position.addEventListener('change',()=>{appState.flashDealsPosition=position.value;saveState();renderDeals();});
     $('flash-manager-save').onclick=()=>{
       const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value));if(!p)return showToast('اختر المنتج الذي تريد ربط الصفقة به.','error');
@@ -184,8 +205,16 @@
         deal={enabled:true,mode:'quantity',price,totalQuantity:total,remainingQuantity:remaining};
       }else{
         const start=$('flash-manager-start').value,end=$('flash-manager-end').value;
-        if(!start||!end||new Date(end)<=new Date(start))return showToast('حدد بداية ونهاية صحيحتين للصفقة.','error');
-        deal={enabled:true,mode:'time',price,startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString()};
+        const parseLocal=value=>{
+          const m=String(value||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/);
+          if(!m)return null;
+          const date=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),0,0);
+          if(!Number.isFinite(date.getTime())||date.getFullYear()!==Number(m[1])||date.getMonth()!==Number(m[2])-1||date.getDate()!==Number(m[3])||date.getHours()!==Number(m[4])||date.getMinutes()!==Number(m[5]))return null;
+          return date;
+        };
+        const startDate=parseLocal(start),endDate=parseLocal(end);
+        if(!startDate||!endDate||endDate.getTime()<=startDate.getTime())return showToast('حدد تاريخ ووقت بداية ونهاية صحيحين، ويجب أن تكون النهاية بعد البداية.','error');
+        deal={enabled:true,mode:'time',price,startsAt:startDate.toISOString(),endsAt:endDate.toISOString()};
       }
       p.flashDeal=deal;saveState();renderDeals();refresh();showToast('تم ربط الصفقة وحفظها على المنتج المحدد.');
     };
