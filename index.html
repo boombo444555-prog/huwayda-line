@@ -2903,6 +2903,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         async function includeEditedProductInFlashDeal(){
             const productId=document.getElementById('edit-product-id')?.value;
             if(!productId){showToast('افتح تعديل الصنف أولاً قبل تحويله إلى صفقة سريعة.','warning');return;}
+            const productForm=document.getElementById('admin-product-form');
+            if(productForm&&!productForm.reportValidity())return;
             await saveProduct({preventDefault(){}});
             if(document.getElementById('edit-product-id')?.value){return;}
             switchAdminTab('flash-deals');
