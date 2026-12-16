@@ -3073,7 +3073,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             list.innerHTML=ordered.map(cat=>{
                 const idx=appState.categories.findIndex(item=>item.id===cat.id),depth=categoryDepth(cat),parent=cat.parentId?getCategoryById(cat.parentId):null;
                 const parentOptions='<option value="">قسم رئيسي</option>'+ordered.filter(x=>x.id!==cat.id&&!isCategoryDescendant(x.id,cat.id)).map(x=>'<option value="'+escapeReviewText(x.id)+'" '+(cat.parentId===x.id?'selected':'')+'>'+('— '.repeat(categoryDepth(x)))+escapeReviewText(x.name)+'</option>').join('');
-                const treeColor=getCategoryTreeColor(cat);\n                return `<div id="admin-category-card-${escapeReviewText(cat.id)}" class="bg-dark-900 border p-3 rounded-xl space-y-3 transition" style="margin-right:${depth*14}px;border-color:${treeColor}99;background:${treeColor}12">
+                const treeColor=getCategoryTreeColor(cat);
+                return `<div id="admin-category-card-${escapeReviewText(cat.id)}" class="bg-dark-900 border p-3 rounded-xl space-y-3 transition" style="margin-right:${depth*14}px;border-color:${treeColor}99;background:${treeColor}12">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:${treeColor}25;color:${treeColor}"><i class="fa-solid ${cat.icon||'fa-folder'}"></i></div><div><h4 class="font-bold text-sm">${escapeReviewText(cat.name)}</h4><span class="text-[10px] text-gray-400">${parent?'فرعي تحت '+escapeReviewText(parent.name):'قسم رئيسي'} · بادئة الكود: <strong class="text-fire-red">${escapeReviewText((getCategoryRoot(cat)?.prefix||cat.prefix||'PR')+'-')}</strong></span></div></div>
                         <div class="flex items-center gap-2">
