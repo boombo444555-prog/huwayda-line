@@ -3453,7 +3453,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
         async function recordHuwaydaVisit(){
             try{
-                if(!supabaseClient||sessionStorage.getItem('huwayda_analytics_recorded')==='1')return;
+                if(!supabaseClient||sessionStorage.getItem('huwayda_analytics_recorded')==='1'||sessionStorage.getItem('huwayda_admin_open')==='1')return;
                 let visitorKey=localStorage.getItem('huwayda_analytics_visitor');
                 if(!visitorKey){visitorKey=window.crypto?.randomUUID?crypto.randomUUID():('hv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2));localStorage.setItem('huwayda_analytics_visitor',visitorKey);}
                 let referrerHost='';try{referrerHost=document.referrer?new URL(document.referrer).hostname.slice(0,255):'';}catch(_e){}
