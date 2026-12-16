@@ -649,6 +649,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-shirt"></i> إدارة المنتجات والموديلات
                 </button>
+                <button onclick="switchAdminTab('flash-deals')" id="admin-tab-btn-flash-deals" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-bolt text-amber-300"></i> الصفقات السريعة</button>
                 <button onclick="switchAdminTab('orders')" id="admin-tab-btn-orders" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-receipt"></i> الطلبات <span id="admin-orders-count" class="bg-fire-red text-white text-xs px-2 py-0.5 rounded-full">0</span></button>
                 <button onclick="switchAdminTab('categories')" id="admin-tab-btn-categories" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-eye"></i> إظهار / إخفاء الأقسام
@@ -665,10 +666,16 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 </button>
             </div>
 
+            <div id="admin-tab-flash-deals" class="admin-tab-content hidden space-y-6">
+                <div class="bg-dark-800 border border-amber-500/30 rounded-2xl p-5">
+                    <h3 class="text-lg font-black text-amber-300 mb-2">🔥 إدارة الصفقات السريعة</h3>
+                    <p class="text-sm text-gray-400">اختر الصنف، حدّد سعر العرض، ثم فعّل الصفقة حسب الكمية أو حسب تاريخ ووقت البداية والنهاية.</p>
+                </div>
+                <div id="flash-deal-manager-host" class="w-full"></div>
+            </div>
+
             <!-- TAB 1: PRODUCTS MANAGEMENT -->
             <div id="admin-tab-products" class="admin-tab-content space-y-8">
-                <!-- Dedicated mount point: Flash Deal Manager belongs only to Products -->
-                <div id="flash-deal-manager-host" class="w-full"></div>
                 <!-- Add / Edit Product Form -->
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-6">
                     <h3 id="product-form-title" class="text-lg font-black mb-4 flex items-center gap-2">
@@ -742,6 +749,9 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                         <div class="md:col-span-3 flex items-center gap-3 pt-2">
                             <button type="submit" class="bg-fire-gradient text-white px-6 py-2.5 rounded-xl text-sm font-extrabold shadow-lg shadow-fire-red/20">
                                 <i class="fa-solid fa-check ml-1"></i> حفظ المنتج
+                            </button>
+                            <button type="button" id="include-flash-deal-btn" onclick="includeEditedProductInFlashDeal()" class="hidden bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white px-5 py-2.5 rounded-xl text-sm font-black shadow-lg">
+                                <i class="fa-solid fa-bolt ml-1"></i> تضمين بالصفقة السريعة
                             </button>
                             <button type="button" id="cancel-edit-btn" onclick="resetProductForm()" class="hidden bg-dark-700 hover:bg-dark-600 text-gray-300 px-5 py-2.5 rounded-xl text-sm font-bold">
                                 إلغاء التعديل
@@ -2491,17 +2501,22 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
 
         function openAdminPanel() {
+            sessionStorage.setItem('huwayda_admin_open','1');
             document.getElementById('admin-panel-view').classList.remove('hidden');
             autoGenerateSKU();
             renderAdminAll();
         }
 
         function closeAdminPanel() {
+            sessionStorage.removeItem('huwayda_admin_open');
+            sessionStorage.removeItem('huwayda_admin_tab');
+            sessionStorage.removeItem('huwayda_admin_scroll');
             document.getElementById('admin-panel-view').classList.add('hidden');
             renderAll();
         }
 
         function switchAdminTab(tabName) {
+            sessionStorage.setItem('huwayda_admin_tab',tabName);
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
 
@@ -2885,6 +2900,16 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             resetProductForm();saveState();renderAdminAll();
         }
 
+        async function includeEditedProductInFlashDeal(){
+            const productId=document.getElementById('edit-product-id')?.value;
+            if(!productId){showToast('افتح تعديل الصنف أولاً قبل تحويله إلى صفقة سريعة.','warning');return;}
+            await saveProduct({preventDefault(){}});
+            if(document.getElementById('edit-product-id')?.value){return;}
+            switchAdminTab('flash-deals');
+            if(typeof window.prepareFlashDealForProduct==='function')window.prepareFlashDealForProduct(productId);
+            else showToast('تعذر فتح إعداد الصفقة السريعة. حدّث الصفحة وحاول مجدداً.','error');
+        }
+
         function editProduct(prodId){
             const prod=appState.products.find(p=>p.id===prodId);if(!prod)return;
             document.getElementById('edit-product-id').value=prod.id;
@@ -2918,6 +2943,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.getElementById('prod-theme-target').value=prod.theme||'both';
             document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-pen-to-square text-fire-orange"></i> <span>تعديل المنتج: '+escapeReviewText(prod.title)+'</span>';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('include-flash-deal-btn')?.classList.remove('hidden');
             document.getElementById('admin-product-form').scrollIntoView({behavior:'smooth'});
         }
 
@@ -2935,6 +2961,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.getElementById('prod-image2-preview').classList.add('hidden');
             document.getElementById('product-form-title').innerHTML='<i class="fa-solid fa-plus-circle text-fire-red"></i> <span>إضافة منتج جديد (اختصار ثابت + كود الكرتونة)</span>';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('include-flash-deal-btn')?.classList.add('hidden');
             autoGenerateSKU();
         }
 
@@ -3456,8 +3483,21 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }, true);
     </script>
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            if (typeof window.initializeStorefront === 'function') window.initializeStorefront();
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (typeof window.initializeStorefront === 'function') await window.initializeStorefront();
+            if (sessionStorage.getItem('huwayda_admin_open') === '1') {
+                openAdminPanel();
+                const savedTab=sessionStorage.getItem('huwayda_admin_tab')||'products';
+                if(document.getElementById('admin-tab-'+savedTab))switchAdminTab(savedTab);
+                const savedScroll=Number(sessionStorage.getItem('huwayda_admin_scroll')||0);
+                requestAnimationFrame(()=>{const panel=document.getElementById('admin-panel-view');if(panel)panel.scrollTop=savedScroll;});
+            }
+        });
+        window.addEventListener('pagehide',()=>{
+            if(sessionStorage.getItem('huwayda_admin_open')==='1'){
+                const panel=document.getElementById('admin-panel-view');
+                if(panel)sessionStorage.setItem('huwayda_admin_scroll',String(panel.scrollTop));
+            }
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
