@@ -1846,7 +1846,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                         <span class="text-xs font-extrabold text-fire-orange uppercase">${prod.category}</span>
                         <h2 class="text-2xl font-black mt-1 mb-2">${prod.title}</h2>
                         <div class="text-3xl font-black text-fire-gradient mb-4">${prod.price} ₪</div>
-                        <p class="text-gray-300 text-sm leading-relaxed mb-6">${prod.description || 'منتج رياضي عالي الجودة من تشكيلة Huwayda Line.'}</p>${renderProductSpecifications(prod.specifications)}
+                        ${prod.description && String(prod.description).trim() ? `<p class="text-gray-300 text-sm leading-relaxed mb-6">${prod.description}</p>` : ''}${renderProductSpecifications(prod.specifications)}
 
                         <!-- Size Selector -->
                         <div class="mb-6">
