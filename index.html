@@ -3141,11 +3141,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
 
         function moveCategory(categoryId,direction){
-            const ordered=[...appState.categories].sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)),from=ordered.findIndex(c=>c.id===categoryId),to=from+direction;
-            if(from<0||to<0||to>=ordered.length)return;
-            [ordered[from],ordered[to]]=[ordered[to],ordered[from]];
-            ordered.forEach((cat,index)=>{appState.categories.find(c=>c.id===cat.id).homepageOrder=index;});
-            saveState();renderAdminCategories();
+            const category=getCategoryById(categoryId);if(!category)return;
+            const siblings=appState.categories.filter(c=>String(c.parentId||'')===String(category.parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+            const from=siblings.findIndex(c=>c.id===categoryId),to=from+direction;if(from<0||to<0||to>=siblings.length)return;
+            [siblings[from],siblings[to]]=[siblings[to],siblings[from]];
+            siblings.forEach((cat,index)=>{cat.homepageOrder=index;});
+            saveState();renderAdminCategories();renderAll();
         }
         function updateCategoryHomepageLimit(categoryId,value){
             const category=appState.categories.find(c=>c.id===categoryId);if(!category)return;
