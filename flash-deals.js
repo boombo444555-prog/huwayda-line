@@ -156,13 +156,21 @@
     if(dedicatedHost)dedicatedHost.replaceChildren(panel);
     else {const form=$('admin-product-form');if(form)host.insertBefore(panel,form);else host.prepend(panel);}
     const productSelect=$('flash-manager-product'),mode=$('flash-manager-mode'),position=$('flash-manager-position');
+    const updateModeFields=()=>{
+      const timeMode=mode.value==='time';
+      $('flash-manager-quantity-fields').style.display=timeMode?'none':'grid';
+      $('flash-manager-time-fields').style.display=timeMode?'grid':'none';
+    };
     const fill=()=>{
       const p=(appState.products||[]).find(x=>String(x.id)===String(productSelect.value)),d=p?.flashDeal||{};
-      $('flash-manager-enabled').checked=d.enabled===true;$('flash-manager-mode').value=d.mode||'quantity';$('flash-manager-price').value=d.price??'';
-      $('flash-manager-total').value=d.totalQuantity??'';$('flash-manager-remaining').value=d.remainingQuantity??d.totalQuantity??'';
+      $('flash-manager-enabled').checked=d.enabled===true;
+      mode.value=d.mode||'quantity';
+      $('flash-manager-price').value=d.price??'';
+      $('flash-manager-total').value=d.totalQuantity??'';
+      $('flash-manager-remaining').value=d.remainingQuantity??d.totalQuantity??'';
       $('flash-manager-start').value=toLocalDateTimeValue(d.startsAt);
       $('flash-manager-end').value=toLocalDateTimeValue(d.endsAt);
-      const timeMode=mode.value==='time';$('flash-manager-quantity-fields').style.display=timeMode?'none':'grid';$('flash-manager-time-fields').style.display=timeMode?'grid':'none';
+      updateModeFields();
     };
     const refresh=()=>{
       const selected=productSelect.value;
@@ -171,7 +179,9 @@
       position.value=appState.flashDealsPosition||'after-reels';fill();
     };
     productSelect.addEventListener('change',fill);
-    mode.addEventListener('change',fill);
+    // Changing the deal type must not reload the saved product settings:
+    // doing so resets the select back to the product's previous mode.
+    mode.addEventListener('change',updateModeFields);
     window.prepareFlashDealForProduct=function(id){
       refresh();
       const p=(appState.products||[]).find(x=>String(x.id)===String(id));
