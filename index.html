@@ -334,7 +334,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <div class="max-w-2xl">
                     <div class="inline-flex items-center gap-2 bg-fire-red/15 border border-fire-red/50 text-fire-red px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold mb-6">
                         <i class="fa-solid fa-bolt animate-pulse"></i>
-                        <span>تشكيلة الأداء الخارق 2026</span>
+                        <span id="hero-badge-text">تشكيلة الأداء الخارق 2027</span>
                     </div>
                     <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
                         أشعل طاقتك وتفوق بأداء <span class="text-fire-gradient">ناري</span> لا يُقهر
@@ -862,6 +862,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </h3>
                     <form onsubmit="saveHeroSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1.5">الشارة العلوية للواجهة</label>
+                            <input type="text" id="admin-hero-badge" placeholder="مثال: تشكيلة الأداء الخارق 2027" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
+                        </div>
+                        <div>
                             <label class="block text-xs font-bold text-gray-400 mb-1.5">العنوان الرئيسي</label>
                             <input type="text" id="admin-hero-title" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-fire-red focus:outline-none">
                         </div>
@@ -1006,6 +1010,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         // --- 1. INITIAL DEFAULT STATE ---
         const DEFAULT_STATE = {
             hero: {
+                badgeText: 'تشكيلة الأداء الخارق 2027',
                 title: 'أشعل طاقتك وتفوق بأداء <span class="text-fire-gradient">ناري</span> لا يُقهر',
                 subtitle: 'تشكيلة متكاملة من الملابس الرياضية، الأحذية الاحترافية، اللانجري الرياضي، وأدوات التمرين المصممة بأعلى معايير الجودة والمرونة.',
                 bgImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1600&q=80',
@@ -1538,6 +1543,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const titleText = plainHeroTitle(hero.title);
             const escapedTitle = titleText.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
             document.getElementById('hero-title').innerHTML = escapedTitle.replace(/ناري/g, '<span class="text-fire-gradient">ناري</span>');
+            const badgeText = hero.badgeText ?? DEFAULT_STATE.hero.badgeText;
+            const badge = document.getElementById('hero-badge-text');
+            badge.textContent = badgeText;
+            badge.parentElement.style.display = badgeText ? '' : 'none';
             document.getElementById('hero-subtitle').textContent = hero.subtitle;
             const slides = (hero.images || [hero.bgImage]).filter(Boolean);
             if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; }
@@ -3302,6 +3311,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function renderAdminHeroAndReels() {
             const hero = getThemeHero(adminThemeTarget);
             document.getElementById('admin-theme-editor').value = adminThemeTarget;
+            document.getElementById('admin-hero-badge').value = hero.badgeText ?? DEFAULT_STATE.hero.badgeText;
             document.getElementById('admin-hero-title').value = plainHeroTitle(hero.title);
             document.getElementById('admin-hero-subtitle').value = hero.subtitle;
             const heroImages = hero.images || [hero.bgImage];
@@ -3358,6 +3368,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function saveHeroSettings(e) {
             e.preventDefault();
             const hero = getThemeHero(adminThemeTarget);
+            hero.badgeText = document.getElementById('admin-hero-badge').value.trim();
             hero.title = plainHeroTitle(document.getElementById('admin-hero-title').value).trim();
             hero.subtitle = document.getElementById('admin-hero-subtitle').value;
             hero.images = Array.from({length: 5}, (_, i) =>
