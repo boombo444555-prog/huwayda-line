@@ -3221,13 +3221,29 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const parent=category.parentId?getCategoryById(category.parentId):null;
             if(parent?.locked)return showToast('القسم الرئيسي مثبّت؛ لا يمكن حذف أحد فروعه.','warning');
             const ids=[categoryId,...appState.categories.filter(c=>isCategoryDescendant(c.id,categoryId)).map(c=>c.id)];
-            if(appState.categories.some(c=>ids.includes(c.id)&&c.locked))return showToast('لا يمكن حذف القسم لأن أحد أقسامه أو فروعه مثبّت.','warning');
-            const used=appState.products.filter(p=>ids.includes(p.category));
-            if(used.length)return showToast('لا يمكن حذف هذا القسم لأنه يحتوي على '+used.length+' منتج. انقل المنتجات إلى قسم آخر أولاً.','warning');
-            if(!confirm('هل أنت متأكد من حذف القسم "'+category.name+'" وكل أقسامه الفرعية؟ لا يمكن التراجع عن الحذف.'))return;
-            appState.categories=appState.categories.filter(c=>!ids.includes(c.id));
-            if(ids.includes(activeCategory))activeCategory='الكل';
-            saveState();renderAdminCategories();renderAll();showToast('تم حذف القسم والأقسام الفرعية الفارغة نهائياً.');
+            const idSet=new Set(ids.map(String));
+            if(appState.categories.some(c=>idSet.has(String(c.id))&&c.locked))return showToast('لا يمكن حذف القسم لأن أحد أقسامه أو فروعه مثبّت.','warning');
+            const used=appState.products.filter(p=>idSet.has(String(p.category)));
+            let archiveCategory=null;
+            if(used.length){
+                const keep=confirm('القسم "'+category.name+'" يحتوي هو أو أحد فروعه على '+used.length+' منتج.\n\nاضغط موافق للاحتفاظ بكل المنتجات ونقلها إلى قسم "الأصناف ذات الأقسام المحذوفة".\n\nاضغط إلغاء لاختيار حذف المنتجات نهائياً.');
+                if(keep){
+                    archiveCategory=appState.categories.find(c=>!idSet.has(String(c.id))&&String(c.name||'').trim()==='الأصناف ذات الأقسام المحذوفة'&&!c.parentId);
+                    if(!archiveCategory){
+                        const archiveId='deleted_categories_'+Date.now().toString(36);
+                        archiveCategory={id:archiveId,name:'الأصناف ذات الأقسام المحذوفة',prefix:'DEL',parentId:null,visible:false,icon:'fa-box-archive',homepageOrder:appState.categories.length,homepageLimit:48,whatsappTarget:''};
+                        appState.categories.push(archiveCategory);
+                    }else{archiveCategory.parentId=null;archiveCategory.visible=false;}
+                    used.forEach(product=>{product.category=archiveCategory.id;});
+                }else{
+                    if(!confirm('تأكيد نهائي: سيتم حذف '+used.length+' منتج مع بياناتها من المتجر، بالإضافة إلى القسم وفروعه. لا يمكن التراجع. هل تريد المتابعة؟'))return;
+                    appState.products=appState.products.filter(p=>!idSet.has(String(p.category)));
+                }
+            }else if(!confirm('هل أنت متأكد من حذف القسم "'+category.name+'" وكل أقسامه الفرعية الفارغة؟'))return;
+            appState.categories=appState.categories.filter(c=>!idSet.has(String(c.id)));
+            if(idSet.has(String(activeCategory)))activeCategory='الكل';
+            saveState();renderAdminCategories();renderAll();
+            showToast(used.length&&archiveCategory?'تم حذف القسم ونقل '+used.length+' منتج إلى "الأصناف ذات الأقسام المحذوفة".':used.length?'تم حذف القسم والمنتجات المحددة.':'تم حذف القسم والأقسام الفرعية الفارغة.');
         }
         function moveCategory(categoryId,direction){
             const category=getCategoryById(categoryId);if(!category)return;
