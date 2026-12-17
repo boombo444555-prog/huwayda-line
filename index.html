@@ -3051,6 +3051,19 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function setAdminProductsView(view){if(!['table','large','small','tree'].includes(view))return;adminProductsView=view;localStorage.setItem('huwayda_admin_products_view',view);renderAdminProductsTable();}
         function adminProductCategoryName(id){return appState.categories.find(c=>String(c.id)===String(id))?.name||String(id||'بدون قسم');}
         function adminProductCategoryOptions(){const walk=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).flatMap(c=>[{id:c.id,name:c.name,depth},...walk(c.id,depth+1)]);return walk();}
+        function adminProductMatchesCategoryFilter(product,filter){
+            if(!filter)return true;
+            if(filter==='root-products'){const cat=appState.categories.find(c=>String(c.id)===String(product.category));return !!cat&&!cat.parentId;}
+            if(filter==='no-category')return !appState.categories.some(c=>String(c.id)===String(product.category));
+            const split=filter.indexOf(':');if(split<0)return String(product.category)===String(filter);
+            const type=filter.slice(0,split),targetId=filter.slice(split+1);
+            if(type==='sub')return String(product.category)===targetId;
+            if(type==='main'){
+                let current=appState.categories.find(c=>String(c.id)===String(product.category)),seen=new Set();
+                while(current&&!seen.has(String(current.id))){if(String(current.id)===targetId)return true;seen.add(String(current.id));current=appState.categories.find(c=>String(c.id)===String(current.parentId));}
+            }
+            return false;
+        }
         function adminProductActions(p){return `<div class="flex items-center justify-center gap-1.5" onclick="event.stopPropagation()">
             <button type="button" onclick="openProductModal('${p.id}')" title="معاينة المنتج ومرفقاته" aria-label="معاينة المنتج ومرفقاته" class="w-9 h-9 rounded-lg bg-dark-700 hover:bg-sky-600 text-white"><i class="fa-solid fa-eye"></i></button>
             <button type="button" onclick="editProduct('${p.id}')" title="تعديل المنتج" aria-label="تعديل المنتج" class="w-9 h-9 rounded-lg bg-dark-700 hover:bg-fire-orange hover:text-dark-950 text-white"><i class="fa-solid fa-pen"></i></button>
@@ -3066,10 +3079,13 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const products=appState.products||[],query=(document.getElementById('admin-products-search')?.value||'').trim().toLowerCase(),filter=document.getElementById('admin-products-category-filter')?.value||'';
             document.getElementById('admin-products-count').textContent=products.length;
             const options=adminProductCategoryOptions(),filterEl=document.getElementById('admin-products-category-filter'),moveEl=document.getElementById('admin-products-move-target');
-            const optionHtml=options.map(c=>'<option value="'+String(c.id).replace(/"/g,'&quot;')+'">'+('　'.repeat(c.depth))+escapeReviewText(c.name)+'</option>').join('');
-            if(filterEl){const old=filterEl.value;filterEl.innerHTML='<option value="">كل الأقسام</option>'+optionHtml;filterEl.value=old;}
+            const mainOptions=options.filter(c=>c.depth===0),subOptions=options.filter(c=>c.depth>0);
+            const optionHtml='<option value="">جميع المنتجات</option><option value="root-products">منتجات ليست بقسم فرعي (ضمن الأقسام الرئيسية)</option><option value="no-category">منتجات بدون قسم</option>'+
+                mainOptions.map(c=>'<option value="main:'+String(c.id).replace(/"/g,'&quot;')+'">قسم رئيسي: '+escapeReviewText(c.name)+'</option>').join('')+
+                subOptions.map(c=>'<option value="sub:'+String(c.id).replace(/"/g,'&quot;')+'">قسم فرعي: '+('　'.repeat(Math.max(0,c.depth-1)))+escapeReviewText(c.name)+'</option>').join('');
+            if(filterEl){const old=filterEl.value;filterEl.innerHTML=optionHtml;filterEl.value=old;}
             if(moveEl){const old=moveEl.value;moveEl.innerHTML='<option value="">انقل إلى قسم...</option>'+optionHtml;moveEl.value=old;}
-            const filtered=products.filter(p=>(!filter||String(p.category)===String(filter))&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
+            const filtered=products.filter(p=>adminProductMatchesCategoryFilter(p,filter)&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
             selectedAdminProductIds=new Set([...selectedAdminProductIds].filter(id=>products.some(p=>String(p.id)===id)));
             renderAdminProductBulkBar();
             const table=document.getElementById('admin-products-table'),grid=document.getElementById('admin-products-grid'),tree=document.getElementById('admin-products-tree'),tableWrap=document.getElementById('admin-products-table-wrap'),empty=document.getElementById('admin-products-empty');
