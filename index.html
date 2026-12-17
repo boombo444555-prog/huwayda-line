@@ -782,29 +782,39 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </form>
                 </div>
 
-                <!-- Existing Products Table -->
+                <!-- Product manager: flexible views and bulk actions -->
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl overflow-hidden">
-                    <div class="p-5 border-b border-dark-600 flex items-center justify-between">
-                        <h3 class="font-black text-base">قائمة المنتجات الحالية (<span id="admin-products-count">0</span>)</h3>
+                    <div class="p-4 sm:p-5 border-b border-dark-600 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="font-black text-base">المنتجات الحالية (<span id="admin-products-count">0</span>)</h3>
+                            <div class="flex flex-wrap gap-2" role="group" aria-label="طريقة عرض المنتجات">
+                                <button type="button" onclick="setAdminProductsView('table')" data-admin-products-view="table" class="px-3 py-2 rounded-lg text-xs font-bold bg-dark-700"><i class="fa-solid fa-table-list ml-1"></i> جدول</button>
+                                <button type="button" onclick="setAdminProductsView('large')" data-admin-products-view="large" class="px-3 py-2 rounded-lg text-xs font-bold bg-dark-700"><i class="fa-solid fa-grip ml-1"></i> مربعات كبيرة</button>
+                                <button type="button" onclick="setAdminProductsView('small')" data-admin-products-view="small" class="px-3 py-2 rounded-lg text-xs font-bold bg-dark-700"><i class="fa-solid fa-grip ml-1"></i> مربعات صغيرة</button>
+                                <button type="button" onclick="setAdminProductsView('tree')" data-admin-products-view="tree" class="px-3 py-2 rounded-lg text-xs font-bold bg-dark-700"><i class="fa-solid fa-sitemap ml-1"></i> شجرة الأقسام</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-[minmax(180px,1fr)_minmax(180px,240px)] gap-2">
+                            <input id="admin-products-search" type="search" oninput="renderAdminProductsTable()" placeholder="ابحث باسم المنتج أو الكود..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
+                            <select id="admin-products-category-filter" onchange="renderAdminProductsTable()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><option value="">كل الأقسام</option></select>
+                        </div>
+                        <div id="admin-products-bulk-bar" class="hidden rounded-xl border border-fire-orange/40 bg-dark-900 p-3 flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-fire-orange" id="admin-products-selected-count">0 محدد</span>
+                            <button type="button" onclick="toggleSelectAllAdminProducts()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">تحديد الكل الظاهر</button>
+                            <select id="admin-products-move-target" class="min-w-[180px] flex-1 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white"><option value="">انقل إلى قسم...</option></select>
+                            <button type="button" onclick="moveSelectedAdminProducts()" class="px-4 py-2 rounded-lg bg-fire-gradient text-white text-xs font-black"><i class="fa-solid fa-arrow-right-arrow-left ml-1"></i> نقل المحدد</button>
+                            <button type="button" onclick="clearAdminProductSelection()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">إلغاء التحديد</button>
+                        </div>
                     </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right text-sm">
-                            <thead class="bg-dark-900 text-gray-400 text-xs uppercase">
-                                <tr>
-                                    <th class="py-3.5 px-4">المنتج</th>
-                                    <th class="py-3.5 px-4">كود الموديل</th>
-                                    <th class="py-3.5 px-4">القسم</th>
-                                    <th class="py-3.5 px-4">السعر</th>
-                                    <th class="py-3.5 px-4">المقاسات</th>
-                                    <th class="py-3.5 px-4">المخزون</th>
-                                    <th class="py-3.5 px-4 text-center">إجراءات</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-products-table" class="divide-y divide-dark-600/60">
-                                <!-- Populated via JS -->
-                            </tbody>
-                        </table>
+                    <div id="admin-products-table-wrap" class="overflow-x-auto">
+                        <table class="w-full text-right text-sm"><thead class="bg-dark-900 text-gray-400 text-xs uppercase"><tr>
+                            <th class="py-3 px-3"><input type="checkbox" aria-label="تحديد الكل" onchange="toggleSelectAllAdminProducts(this.checked)"></th>
+                            <th class="py-3 px-3">المنتج</th><th class="py-3 px-3">الكود</th><th class="py-3 px-3">القسم</th><th class="py-3 px-3">السعر</th><th class="py-3 px-3">المخزون</th><th class="py-3 px-3 text-center">إجراءات</th>
+                        </tr></thead><tbody id="admin-products-table" class="divide-y divide-dark-600/60"></tbody></table>
                     </div>
+                    <div id="admin-products-grid" class="hidden p-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"></div>
+                    <div id="admin-products-tree" class="hidden p-3 sm:p-5 space-y-3"></div>
+                    <p id="admin-products-empty" class="hidden p-8 text-center text-sm text-gray-400">ما في منتجات مطابقة للبحث.</p>
                 </div>
             </div>
 
@@ -3028,35 +3038,60 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         function toggleProductFinished(prodId){const product=appState.products.find(p=>p.id===prodId);if(!product)return;product.finished=!product.finished;saveState();renderAdminProductsTable();renderProducts();showToast(product.finished?'تم تحديد الصنف كمنتهي. زر السلة اختفى وبقيت التقييمات.':'تمت إعادة تفعيل الصنف.');}
         function deleteProduct(prodId) {
+            const product=appState.products.find(p=>p.id===prodId);if(!product)return;
+            if(!confirm('هل أنت متأكد من حذف المنتج «'+(product.title||'')+'» نهائياً؟'))return;
             appState.products = appState.products.filter(p => p.id !== prodId);
             saveState();
             renderAdminAll();
             showToast('تم حذف المنتج من المتجر.');
         }
 
-        function renderAdminProductsTable() {
-            document.getElementById('admin-products-count').textContent = appState.products.length;
-            const tbody = document.getElementById('admin-products-table');
-            tbody.innerHTML = appState.products.map(p => `
-                <tr class="hover:bg-dark-900/50">
-                    <td class="py-3 px-4 flex items-center gap-3">
-                        <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover shrink-0">
-                        <span class="font-bold">${p.title}</span>
-                    </td>
-                    <td class="py-3 px-4 font-black text-fire-orange" dir="ltr">${p.sku}</td>
-                    <td class="py-3 px-4 text-gray-300">${p.category}</td>
-                    <td class="py-3 px-4 font-bold">${Number(p.oldPrice)>Number(p.price)?`<span class="block text-[10px] text-gray-500 line-through">${p.oldPrice} ₪</span>`:""}${p.price} ₪</td>
-                    <td class="py-3 px-4 text-xs text-gray-400" dir="ltr">${p.sizes.join(', ')}</td>
-                    <td class="py-3 px-4 text-xs font-bold text-fire-orange" dir="ltr">${p.stockQuantity===null||p.stockQuantity===undefined?"حسب المقاسات":Number(p.stockQuantity)||0}</td>
-                    <td class="py-3 px-4 text-center">
-                        <div class="inline-flex gap-2">
-                            <button onclick="editProduct('${p.id}')" class="bg-dark-700 hover:bg-fire-orange hover:text-dark-950 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">تعديل</button>
-                            <button onclick="toggleProductFinished('${p.id}')" class="${p.finished?'bg-emerald-800':'bg-amber-800'} text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">${p.finished?'إعادة تفعيل':'تم انتهاء الصنف'}</button>
-                            <button onclick="deleteProduct('${p.id}')" class="bg-dark-700 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">حذف</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+        let adminProductsView=localStorage.getItem('huwayda_admin_products_view')||'large';
+        let selectedAdminProductIds=new Set();
+        function setAdminProductsView(view){if(!['table','large','small','tree'].includes(view))return;adminProductsView=view;localStorage.setItem('huwayda_admin_products_view',view);renderAdminProductsTable();}
+        function adminProductCategoryName(id){return appState.categories.find(c=>String(c.id)===String(id))?.name||String(id||'بدون قسم');}
+        function adminProductCategoryOptions(){const walk=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).flatMap(c=>[{id:c.id,name:c.name,depth},...walk(c.id,depth+1)]);return walk();}
+        function adminProductActions(p){return `<div class="flex items-center justify-center gap-1.5">
+            <button type="button" onclick="editProduct('${p.id}')" title="تعديل المنتج" aria-label="تعديل المنتج" class="w-9 h-9 rounded-lg bg-dark-700 hover:bg-fire-orange hover:text-dark-950 text-white"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" onclick="toggleProductFinished('${p.id}')" title="${p.finished?'إعادة تفعيل الصنف':'إنهاء الصنف'}" aria-label="${p.finished?'إعادة تفعيل الصنف':'إنهاء الصنف'}" class="w-9 h-9 rounded-lg ${p.finished?'bg-emerald-800':'bg-amber-800'} text-white"><i class="fa-solid ${p.finished?'fa-rotate-left':'fa-circle-check'}"></i></button>
+            <button type="button" onclick="deleteProduct('${p.id}')" title="حذف المنتج" aria-label="حذف المنتج" class="w-9 h-9 rounded-lg bg-dark-700 hover:bg-red-600 text-white"><i class="fa-solid fa-trash"></i></button></div>`;}
+        function toggleAdminProductSelection(id,checked){if(checked)selectedAdminProductIds.add(String(id));else selectedAdminProductIds.delete(String(id));renderAdminProductBulkBar();document.querySelectorAll('[data-admin-product-check]').forEach(el=>{if(String(el.value)===String(id))el.checked=!!checked;});}
+        function toggleSelectAllAdminProducts(checked){const ids=Array.from(document.querySelectorAll('[data-admin-product-check]')).map(el=>String(el.value));const shouldCheck=typeof checked==='boolean'?checked:ids.some(id=>!selectedAdminProductIds.has(id));ids.forEach(id=>shouldCheck?selectedAdminProductIds.add(id):selectedAdminProductIds.delete(id));renderAdminProductsTable();}
+        function clearAdminProductSelection(){selectedAdminProductIds.clear();renderAdminProductsTable();}
+        function renderAdminProductBulkBar(){const bar=document.getElementById('admin-products-bulk-bar'),count=document.getElementById('admin-products-selected-count');if(bar)bar.classList.toggle('hidden',selectedAdminProductIds.size===0);if(count)count.textContent=selectedAdminProductIds.size+' محدد';}
+        function moveSelectedAdminProducts(){const target=document.getElementById('admin-products-move-target')?.value;if(!target)return showToast('اختر القسم الذي تريد نقل المنتجات إليه.','error');const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));if(!products.length)return clearAdminProductSelection();if(!confirm('سيتم نقل '+products.length+' منتج إلى قسم "'+adminProductCategoryName(target)+'". هل تريد المتابعة؟'))return;products.forEach(p=>p.category=target);saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم نقل '+products.length+' منتج بنجاح.');}
+        function renderAdminProductsTable(){
+            const products=appState.products||[],query=(document.getElementById('admin-products-search')?.value||'').trim().toLowerCase(),filter=document.getElementById('admin-products-category-filter')?.value||'';
+            document.getElementById('admin-products-count').textContent=products.length;
+            const options=adminProductCategoryOptions(),filterEl=document.getElementById('admin-products-category-filter'),moveEl=document.getElementById('admin-products-move-target');
+            const optionHtml=options.map(c=>'<option value="'+String(c.id).replace(/"/g,'&quot;')+'">'+('　'.repeat(c.depth))+escapeReviewText(c.name)+'</option>').join('');
+            if(filterEl){const old=filterEl.value;filterEl.innerHTML='<option value="">كل الأقسام</option>'+optionHtml;filterEl.value=old;}
+            if(moveEl){const old=moveEl.value;moveEl.innerHTML='<option value="">انقل إلى قسم...</option>'+optionHtml;moveEl.value=old;}
+            const filtered=products.filter(p=>(!filter||String(p.category)===String(filter))&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
+            selectedAdminProductIds=new Set([...selectedAdminProductIds].filter(id=>products.some(p=>String(p.id)===id)));
+            renderAdminProductBulkBar();
+            const table=document.getElementById('admin-products-table'),grid=document.getElementById('admin-products-grid'),tree=document.getElementById('admin-products-tree'),tableWrap=document.getElementById('admin-products-table-wrap'),empty=document.getElementById('admin-products-empty');
+            const showTable=adminProductsView==='table',showGrid=adminProductsView==='large'||adminProductsView==='small',showTree=adminProductsView==='tree';
+            tableWrap.classList.toggle('hidden',!showTable);grid.classList.toggle('hidden',!showGrid);tree.classList.toggle('hidden',!showTree);
+            document.querySelectorAll('[data-admin-products-view]').forEach(b=>{const active=b.dataset.adminProductsView===adminProductsView;b.classList.toggle('bg-fire-gradient',active);b.classList.toggle('text-white',active);b.setAttribute('aria-pressed',String(active));});
+            empty.classList.toggle('hidden',filtered.length>0);
+            const check=p=>'<input type="checkbox" data-admin-product-check value="'+String(p.id).replace(/"/g,'&quot;')+'" '+(selectedAdminProductIds.has(String(p.id))?'checked':'')+' onchange="toggleAdminProductSelection(this.value,this.checked)" aria-label="تحديد المنتج">';
+            table.innerHTML=filtered.map(p=>`<tr class="hover:bg-dark-900/50"><td class="px-3 py-3">${check(p)}</td>
+                <td class="py-3 px-3"><div class="flex items-center gap-3 min-w-[180px]"><img src="${p.image||''}" class="w-11 h-11 rounded-lg object-cover shrink-0" loading="lazy"><span class="font-bold">${escapeReviewText(p.title)}</span></div></td>
+                <td class="py-3 px-3 font-black text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</td><td class="py-3 px-3 text-gray-300">${escapeReviewText(adminProductCategoryName(p.category))}</td>
+                <td class="py-3 px-3 font-bold">${Number(p.oldPrice)>Number(p.price)?'<span class="block text-[10px] text-gray-500 line-through">'+p.oldPrice+' ₪</span>':''}${p.price} ₪</td>
+                <td class="py-3 px-3 text-xs">${p.stockQuantity===null||p.stockQuantity===undefined?'حسب المقاسات':Number(p.stockQuantity)||0}</td><td class="py-3 px-3">${adminProductActions(p)}</td></tr>`).join('');
+            grid.className='p-3 sm:p-5 grid gap-3 '+(adminProductsView==='small'?'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7':'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5');
+            grid.innerHTML=filtered.map(p=>`<article class="relative min-w-0 rounded-xl border ${selectedAdminProductIds.has(String(p.id))?'border-fire-orange':'border-dark-600'} bg-dark-900/70 overflow-hidden">
+                <label class="absolute top-2 right-2 z-10 rounded-lg bg-black/70 p-1.5"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)" aria-label="تحديد المنتج"></label>
+                <div class="${adminProductsView==='small'?'aspect-square':'aspect-[4/5]'} bg-dark-800"><img src="${p.image||''}" alt="${escapeReviewText(p.title)}" loading="lazy" class="w-full h-full object-cover"></div>
+                <div class="p-2.5 space-y-1"><p class="text-xs font-black line-clamp-2">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange font-bold" dir="ltr">${escapeReviewText(p.sku)}</p><p class="text-[10px] text-gray-400 truncate">${escapeReviewText(adminProductCategoryName(p.category))}</p>
+                <div class="flex items-center justify-between gap-1"><span class="text-xs font-black">${p.price} ₪</span>${p.finished?'<span class="text-[9px] text-amber-300">منتهي</span>':''}</div></div><div class="border-t border-dark-700 p-2">${adminProductActions(p)}</div></article>`).join('');
+            const renderBranch=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
+                const group=filtered.filter(p=>String(p.category)===String(cat.id)),children=renderBranch(cat.id,depth+1);if(!group.length&&!children)return '';
+                return `<details class="rounded-xl border border-dark-600 bg-dark-900/50" ${depth===0?'open':''}><summary class="cursor-pointer p-3 font-black flex items-center justify-between"><span>${'　'.repeat(depth)}<i class="fa-solid ${depth===0?'fa-folder-open':'fa-folder'} text-fire-orange ml-2"></i>${escapeReviewText(cat.name)}</span><span class="text-xs text-gray-400">${group.length} منتج</span></summary><div class="p-3 pt-0 space-y-2">${group.map(p=>`<div class="flex items-center gap-2 rounded-lg bg-dark-800 p-2"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)"><img src="${p.image||''}" class="w-10 h-10 rounded-lg object-cover"><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</p></div><span class="text-xs">${p.price} ₪</span>${adminProductActions(p)}</div>`).join('')}${children}</div></details>`;
+            }).join('');
+            tree.innerHTML=renderBranch(null,0)||'<p class="text-center text-sm text-gray-400">لا توجد منتجات ضمن الأقسام.</p>';
         }
 
         const CATEGORY_TREE_PALETTE=['#ff6b35','#3b9cff','#a78bfa','#22c55e','#ec4899','#eab308','#14b8a6','#f97316'];
