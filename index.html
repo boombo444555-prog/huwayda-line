@@ -796,12 +796,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-[minmax(180px,1fr)_minmax(180px,240px)] gap-2">
                             <input id="admin-products-search" type="search" oninput="renderAdminProductsTable()" placeholder="ابحث باسم المنتج أو الكود..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
-                            <select id="admin-products-category-filter" onchange="renderAdminProductsTable()" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white"><option value="">كل الأقسام</option></select>
+                            <div id="admin-products-category-filter" class="relative min-w-0"></div>
                         </div>
                         <div id="admin-products-bulk-bar" class="hidden rounded-xl border border-fire-orange/40 bg-dark-900 p-3 flex flex-wrap items-center gap-2">
                             <span class="text-xs font-bold text-fire-orange" id="admin-products-selected-count">0 محدد</span>
                             <button type="button" onclick="toggleSelectAllAdminProducts()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">تحديد الكل الظاهر</button>
-                            <select id="admin-products-move-target" class="min-w-[180px] flex-1 bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white"><option value="">انقل إلى قسم...</option></select>
+                            <div id="admin-products-move-target" class="relative min-w-[220px] flex-1"></div>
                             <button type="button" onclick="moveSelectedAdminProducts()" class="px-4 py-2 rounded-lg bg-fire-gradient text-white text-xs font-black"><i class="fa-solid fa-arrow-right-arrow-left ml-1"></i> نقل المحدد</button>
                             <button type="button" onclick="clearAdminProductSelection()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">إلغاء التحديد</button>
                         </div>
@@ -3051,6 +3051,31 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function setAdminProductsView(view){if(!['table','large','small','tree'].includes(view))return;adminProductsView=view;localStorage.setItem('huwayda_admin_products_view',view);renderAdminProductsTable();}
         function adminProductCategoryName(id){return appState.categories.find(c=>String(c.id)===String(id))?.name||String(id||'بدون قسم');}
         function adminProductCategoryOptions(){const walk=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).flatMap(c=>[{id:c.id,name:c.name,depth},...walk(c.id,depth+1)]);return walk();}
+        let adminProductsCategoryFilter='';
+        let adminProductsMoveTarget='';
+        function adminProductPickerTree(parentId,depth,mode){
+            return appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
+                const color=getCategoryTreeColor(cat),id=String(cat.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+                const value=(depth===0?'main:':'sub:')+cat.id;
+                const label=(depth===0?'':('— '.repeat(depth)))+cat.name;
+                return '<button type="button" onclick="chooseAdminProductPicker(\\''+mode+'\\',\\''+id+'\\',\\''+escapeReviewText(label).replace(/'/g,"\\\\'")+'\\')" class="w-full flex items-center gap-2 text-right rounded-lg px-3 py-2 hover:brightness-125" style="margin-right:'+(depth*12)+'px;width:calc(100% - '+(depth*12)+'px);background:'+color+'18;color:'+color+';border-right:3px solid '+color+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'"></i><span class="text-xs font-bold">'+escapeReviewText(cat.name)+'</span></button>'+adminProductPickerTree(cat.id,depth+1,mode);
+            }).join('');
+        }
+        function renderAdminProductPicker(id,mode){
+            const el=document.getElementById(id);if(!el)return;
+            const isFilter=mode==='filter',value=isFilter?adminProductsCategoryFilter:adminProductsMoveTarget;
+            let label=isFilter?'جميع المنتجات':'انقل إلى قسم...';
+            if(value==='root-products')label='منتجات بالقسم الرئيسي مباشرة';
+            else if(value==='no-category')label='منتجات بدون قسم';
+            else if(value){const raw=value.includes(':')?value.slice(value.indexOf(':')+1):value;label=appState.categories.find(c=>String(c.id)===String(raw))?.name||'اختر قسماً';}
+            const specials=isFilter?'<button type="button" onclick="chooseAdminProductPicker(\\'filter\\',\\'\\',\\'جميع المنتجات\\')" class="w-full text-right px-3 py-2 rounded-lg text-sm font-bold text-white hover:bg-dark-700">جميع المنتجات</button><button type="button" onclick="chooseAdminProductPicker(\\'filter\\',\\'root-products\\',\\'منتجات بالقسم الرئيسي مباشرة\\')" class="w-full text-right px-3 py-2 rounded-lg text-sm text-amber-300 hover:bg-dark-700">● منتجات بالقسم الرئيسي مباشرة</button><button type="button" onclick="chooseAdminProductPicker(\\'filter\\',\\'no-category\\',\\'منتجات بدون قسم\\')" class="w-full text-right px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-dark-700">○ منتجات بدون قسم</button><div class="border-t border-dark-600 my-1"></div>':'';
+            el.innerHTML='<button type="button" onclick="toggleAdminProductPicker(\\''+mode+'\\')" class="w-full min-h-[42px] flex items-center justify-between gap-2 bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><span class="truncate">'+escapeReviewText(label)+'</span><i class="fa-solid fa-chevron-down text-xs text-gray-400"></i></button><div id="'+id+'-menu" class="hidden absolute z-50 top-full right-0 mt-1 w-full max-h-72 overflow-y-auto rounded-xl border border-dark-600 bg-dark-950 p-2 shadow-2xl space-y-1">'+specials+adminProductPickerTree(null,0,mode)+'</div>';
+        }
+        function toggleAdminProductPicker(mode){const id=mode==='filter'?'admin-products-category-filter':'admin-products-move-target',menu=document.getElementById(id+'-menu');if(menu)menu.classList.toggle('hidden');}
+        function chooseAdminProductPicker(mode,value,label){
+            if(mode==='filter'){adminProductsCategoryFilter=value;renderAdminProductsTable();}
+            else{adminProductsMoveTarget=value;renderAdminProductPicker('admin-products-move-target','move');}
+        }
         function adminProductMatchesCategoryFilter(product,filter){
             if(!filter)return true;
             if(filter==='root-products'){const cat=appState.categories.find(c=>String(c.id)===String(product.category));return !!cat&&!cat.parentId;}
@@ -3074,17 +3099,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function toggleSelectAllAdminProducts(checked){const ids=Array.from(document.querySelectorAll('[data-admin-product-check]')).map(el=>String(el.value));const shouldCheck=typeof checked==='boolean'?checked:ids.some(id=>!selectedAdminProductIds.has(id));ids.forEach(id=>shouldCheck?selectedAdminProductIds.add(id):selectedAdminProductIds.delete(id));renderAdminProductsTable();}
         function clearAdminProductSelection(){selectedAdminProductIds.clear();renderAdminProductsTable();}
         function renderAdminProductBulkBar(){const bar=document.getElementById('admin-products-bulk-bar'),count=document.getElementById('admin-products-selected-count');if(bar)bar.classList.toggle('hidden',selectedAdminProductIds.size===0);if(count)count.textContent=selectedAdminProductIds.size+' محدد';}
-        function moveSelectedAdminProducts(){const target=document.getElementById('admin-products-move-target')?.value;if(!target)return showToast('اختر القسم الذي تريد نقل المنتجات إليه.','error');const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));if(!products.length)return clearAdminProductSelection();if(!confirm('سيتم نقل '+products.length+' منتج إلى قسم "'+adminProductCategoryName(target)+'". هل تريد المتابعة؟'))return;products.forEach(p=>p.category=target);saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم نقل '+products.length+' منتج بنجاح.');}
+        function moveSelectedAdminProducts(){const target=adminProductsMoveTarget;if(!target)return showToast('اختر القسم الذي تريد نقل المنتجات إليه.','error');const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));if(!products.length)return clearAdminProductSelection();if(!confirm('سيتم نقل '+products.length+' منتج إلى قسم "'+adminProductCategoryName(target)+'". هل تريد المتابعة؟'))return;products.forEach(p=>p.category=target);saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم نقل '+products.length+' منتج بنجاح.');}
         function renderAdminProductsTable(){
-            const products=appState.products||[],query=(document.getElementById('admin-products-search')?.value||'').trim().toLowerCase(),filter=document.getElementById('admin-products-category-filter')?.value||'';
+            const products=appState.products||[],query=(document.getElementById('admin-products-search')?.value||'').trim().toLowerCase(),filter=adminProductsCategoryFilter;
             document.getElementById('admin-products-count').textContent=products.length;
-            const options=adminProductCategoryOptions(),filterEl=document.getElementById('admin-products-category-filter'),moveEl=document.getElementById('admin-products-move-target');
-            const mainOptions=options.filter(c=>c.depth===0),subOptions=options.filter(c=>c.depth>0);
-            const optionHtml='<option value="">جميع المنتجات</option><option value="root-products">منتجات ليست بقسم فرعي (ضمن الأقسام الرئيسية)</option><option value="no-category">منتجات بدون قسم</option>'+
-                mainOptions.map(c=>'<option value="main:'+String(c.id).replace(/"/g,'&quot;')+'">قسم رئيسي: '+escapeReviewText(c.name)+'</option>').join('')+
-                subOptions.map(c=>'<option value="sub:'+String(c.id).replace(/"/g,'&quot;')+'">قسم فرعي: '+('　'.repeat(Math.max(0,c.depth-1)))+escapeReviewText(c.name)+'</option>').join('');
-            if(filterEl){const old=filterEl.value;filterEl.innerHTML=optionHtml;filterEl.value=old;}
-            if(moveEl){const old=moveEl.value;moveEl.innerHTML='<option value="">انقل إلى قسم...</option>'+optionHtml;moveEl.value=old;}
+            renderAdminProductPicker('admin-products-category-filter','filter');
+            renderAdminProductPicker('admin-products-move-target','move');
             const filtered=products.filter(p=>adminProductMatchesCategoryFilter(p,filter)&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
             selectedAdminProductIds=new Set([...selectedAdminProductIds].filter(id=>products.some(p=>String(p.id)===id)));
             renderAdminProductBulkBar();
@@ -3107,7 +3127,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <div class="flex items-center justify-between gap-1"><span class="text-xs font-black">${p.price} ₪</span>${p.finished?'<span class="text-[9px] text-amber-300">منتهي</span>':''}</div></div><div class="border-t border-dark-700 p-2">${adminProductActions(p)}</div></article>`).join('');
             const renderBranch=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
                 const group=filtered.filter(p=>String(p.category)===String(cat.id)),children=renderBranch(cat.id,depth+1);if(!group.length&&!children)return '';
-                return `<details class="rounded-xl border border-dark-600 bg-dark-900/50" ${depth===0?'open':''}><summary class="cursor-pointer p-3 font-black flex items-center justify-between"><span>${'　'.repeat(depth)}<i class="fa-solid ${depth===0?'fa-folder-open':'fa-folder'} text-fire-orange ml-2"></i>${escapeReviewText(cat.name)}</span><span class="text-xs text-gray-400">${group.length} منتج</span></summary><div class="p-3 pt-0 space-y-2">${group.map(p=>`<div class="flex items-center gap-2 rounded-lg bg-dark-800 p-2"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)"><img src="${p.image||''}" class="w-10 h-10 rounded-lg object-cover"><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</p></div><span class="text-xs">${p.price} ₪</span>${adminProductActions(p)}</div>`).join('')}${children}</div></details>`;
+                const color=getCategoryTreeColor(cat);return `<details class="rounded-xl border bg-dark-900/50" style="border-color:${color}88" ${depth===0?'open':''}><summary class="cursor-pointer p-3 font-black flex items-center justify-between" style="background:${color}12"><span style="color:${color}">${'　'.repeat(depth)}<i class="fa-solid ${cat.icon||'fa-folder'} ml-2"></i>${escapeReviewText(cat.name)}</span><span class="text-xs text-gray-300">${group.length} منتج</span></summary><div class="p-3 pt-0 space-y-2">${group.map(p=>`<div class="flex items-center gap-2 rounded-lg bg-dark-800 p-2"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)"><img src="${p.image||''}" class="w-10 h-10 rounded-lg object-cover"><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</p></div><span class="text-xs">${p.price} ₪</span>${adminProductActions(p)}</div>`).join('')}${children}</div></details>`;
             }).join('');
             tree.innerHTML=renderBranch(null,0)||'<p class="text-center text-sm text-gray-400">لا توجد منتجات ضمن الأقسام.</p>';
         }
