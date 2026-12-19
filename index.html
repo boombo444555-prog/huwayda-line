@@ -150,6 +150,11 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         .mobile-search-row{display:none!important}
         .store-menu-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
         .store-menu-panel{position:fixed;z-index:111;top:12px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;background:#151821;color:#fff;border:1px solid #343846;border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+        /* Mobile-safe independent scrolling for the admin workspace */
+        #admin-panel-view{position:fixed;inset:0;height:100%;height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+        #admin-panel-view>.sticky{position:sticky;top:0}
+        #admin-panel-view .admin-tab-content{min-width:0}
+        @supports (-webkit-touch-callout:none){#admin-panel-view{overflow-y:scroll;-webkit-overflow-scrolling:touch}}
         .store-menu-item{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px;border-radius:12px;color:#f3f4f6;background:transparent;font-weight:800;font-size:14px}
         .store-menu-item:hover{background:#252a36}.store-menu-trigger{min-width:42px}body.cute-theme .store-menu-trigger{background:#fff;border-color:#fbcfe8;color:#5b3450}
         body.cute-theme .store-menu-panel{background:#fff5f8;color:#3b1c32;border-color:#fbcfe8}
@@ -2588,18 +2593,55 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }
         }
 
+        let adminBodyLockState = null;
+        function lockAdminBackgroundScroll() {
+            if (adminBodyLockState) return;
+            const body = document.body;
+            const scrollY = window.scrollY || window.pageYOffset || 0;
+            adminBodyLockState = {scrollY,position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width,overflow:body.style.overflow};
+            body.style.position = 'fixed';
+            body.style.top = (-scrollY) + 'px';
+            body.style.left = '0';
+            body.style.right = '0';
+            body.style.width = '100%';
+            body.style.overflow = 'hidden';
+            document.documentElement.classList.add('admin-panel-open');
+        }
+        function unlockAdminBackgroundScroll() {
+            if (!adminBodyLockState) return;
+            const body = document.body, previous = adminBodyLockState;
+            adminBodyLockState = null;
+            body.style.position = previous.position;
+            body.style.top = previous.top;
+            body.style.left = previous.left;
+            body.style.right = previous.right;
+            body.style.width = previous.width;
+            body.style.overflow = previous.overflow;
+            document.documentElement.classList.remove('admin-panel-open');
+            window.scrollTo(0, previous.scrollY);
+        }
         function openAdminPanel() {
+            const panel = document.getElementById('admin-panel-view');
+            if (!panel) return;
+            lockAdminBackgroundScroll();
             sessionStorage.setItem('huwayda_admin_open','1');
-            document.getElementById('admin-panel-view').classList.remove('hidden');
+            panel.classList.remove('hidden');
+            panel.setAttribute('aria-hidden','false');
+            panel.scrollTop = Number(sessionStorage.getItem('huwayda_admin_scroll') || panel.scrollTop || 0);
             autoGenerateSKU();
             renderAdminAll();
         }
-
         function closeAdminPanel() {
             sessionStorage.removeItem('huwayda_admin_open');
             sessionStorage.removeItem('huwayda_admin_tab');
             sessionStorage.removeItem('huwayda_admin_scroll');
-            document.getElementById('admin-panel-view').classList.add('hidden');
+            const panel = document.getElementById('admin-panel-view');
+            if (panel) {
+                panel.classList.add('hidden');
+                panel.setAttribute('aria-hidden','true');
+                panel.scrollTop = 0;
+            }
+            unlockAdminBackgroundScroll();
             renderAll();
         }
 
