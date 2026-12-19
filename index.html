@@ -255,7 +255,29 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         body.cute-theme .product-view-control{background:#fff;border-color:#fbcfe8;color:#835873}
         body.cute-theme .product-view-control[aria-pressed="true"]{background:linear-gradient(45deg,#ec4899,#f9a8d4);color:#fff;border-color:#ec4899}
 
-        /* Keep the cart above the mobile navigation and make its checkout form scrollable on iOS. */
+          /* Optional interactive shelf display */
+         .product-shelf-viewport{position:relative;overflow-x:auto;overflow-y:hidden;padding:20px 4px 18px;scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+         .product-shelf-track{display:flex;align-items:flex-end;gap:9px;min-width:max-content;min-height:260px;padding:0 8px 12px;position:relative}
+         .product-shelf-track:before{content:"";position:absolute;top:7px;left:8px;right:8px;height:3px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,107,0,.75),rgba(255,42,42,.55),transparent)}
+         .product-shelf-base{height:8px;margin:0 8px;background:linear-gradient(180deg,#555b69,#20242d);border-radius:3px 3px 8px 8px;box-shadow:0 8px 15px rgba(0,0,0,.22)}
+         .shelf-item{position:relative;flex:0 0 116px;width:116px;min-height:224px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;padding:20px 8px 10px;border:1px solid var(--shelf-border,#343846);border-radius:15px;background:var(--shelf-bg,rgba(21,24,33,.88));scroll-snap-align:center;transition:flex-basis .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),border-color .25s,background .25s;outline:none}
+         .shelf-item:hover,.shelf-item:focus-visible,.shelf-item.is-expanded{flex-basis:238px;width:238px;border-color:var(--shelf-accent,#ff6b00);background:var(--shelf-active,rgba(30,34,45,.98));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+         .shelf-item:focus-visible{outline:3px solid var(--shelf-accent,#ff6b00);outline-offset:3px}
+         .shelf-item-main{width:100%;min-height:156px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;background:transparent;color:inherit;text-align:center;cursor:pointer}
+         .shelf-item-image{width:100%;height:126px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;filter:drop-shadow(0 7px 5px rgba(0,0,0,.2))}
+         .shelf-item-image img{max-width:100%;width:100%;height:100%;object-fit:contain;transition:transform .42s cubic-bezier(.22,1,.36,1)}
+         .shelf-item:hover .shelf-item-image img,.shelf-item:focus-visible .shelf-item-image img,.shelf-item.is-expanded .shelf-item-image img{transform:scale(1.06)}
+         .shelf-item-name,.shelf-item-price,.shelf-item-color{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+         .shelf-item-name{font-size:11px;font-weight:900;opacity:.75}.shelf-item-price{font-size:12px;font-weight:900;color:var(--shelf-accent,#ff6b00)}.shelf-item-color{font-size:10px;color:var(--shelf-muted,#aeb4c2)}
+         .shelf-item-actions{display:flex;align-items:center;justify-content:center;gap:6px;max-height:0;opacity:0;overflow:hidden;transition:max-height .3s,opacity .2s}
+         .shelf-item:hover .shelf-item-actions,.shelf-item:focus-visible .shelf-item-actions,.shelf-item.is-expanded .shelf-item-actions{max-height:42px;opacity:1}
+         .shelf-item-actions button{padding:7px 9px;border-radius:9px;background:#252a36;color:#fff;font-size:10px;font-weight:900;white-space:nowrap}.shelf-item-actions .shelf-add{background:linear-gradient(45deg,#ff2a2a,#ff6b00)}
+         .shelf-swatches{display:flex;justify-content:center;gap:4px;max-width:100%;overflow-x:auto;opacity:.78}.shelf-swatch{width:22px;height:22px;flex:0 0 22px;padding:2px;border:1px solid #626979;border-radius:50%;overflow:hidden;background:#fff}.shelf-swatch img{width:100%;height:100%;object-fit:cover;border-radius:50%}.shelf-swatch.is-active{border:2px solid var(--shelf-accent,#ff6b00);opacity:1}
+         body.cute-theme .shelf-item{--shelf-bg:rgba(255,255,255,.94);--shelf-active:#fff;--shelf-border:#fbcfe8;--shelf-accent:#ec4899;--shelf-muted:#835873;color:#3b1c32}body.cute-theme .product-shelf-base{background:linear-gradient(180deg,#f9a8d4,#fce7f3)}body.cute-theme .shelf-item-actions button:not(.shelf-add){background:#ffe4ef;color:#5b3450}
+         @media(max-width:640px){.product-shelf-track{min-height:226px;gap:7px}.shelf-item{flex-basis:96px;width:96px;min-height:200px;padding:17px 6px 9px}.shelf-item:hover,.shelf-item:focus-visible,.shelf-item.is-expanded{flex-basis:202px;width:202px}.shelf-item-image{height:108px}.shelf-item-main{min-height:132px}}
+         @media(prefers-reduced-motion:reduce){.shelf-item,.shelf-item-image img,.shelf-item-actions{transition:none!important}}
+ 
+       /* Keep the cart above the mobile navigation and make its checkout form scrollable on iOS. */
         #cart-drawer{height:100dvh;max-height:100dvh;overscroll-behavior:contain}
         #cart-items-container{min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
         #cart-footer{max-height:56dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
@@ -435,10 +457,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             </div>
             <div class="flex items-center justify-end gap-2 mb-5">
                 <span class="text-xs font-bold text-gray-400 ml-1">طريقة العرض</span>
-                <div id="product-view-controls" class="flex items-center gap-1.5" role="group" aria-label="طريقة عرض المنتجات">
+                <div id="product-view-controls" class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="طريقة عرض المنتجات">
                     <button type="button" class="product-view-control" data-product-view="small" onclick="setProductView('small')" aria-label="عرض صغير" title="صغير"><i class="fa-solid fa-grip"></i></button>
                     <button type="button" class="product-view-control" data-product-view="medium" onclick="setProductView('medium')" aria-label="عرض متوسط" title="وسط"><i class="fa-solid fa-table-cells-large"></i></button>
                     <button type="button" class="product-view-control" data-product-view="large" onclick="setProductView('large')" aria-label="عرض كبير" title="كبير"><i class="fa-solid fa-square"></i></button>
+                    <button type="button" class="product-view-control" data-display-mode="shelf" onclick="setProductDisplayMode('shelf')" aria-pressed="false" title="عرض الرف التفاعلي"><i class="fa-solid fa-store"></i><span class="mr-1 text-[11px]">الرف</span></button>
+                    <button type="button" class="product-view-control" data-display-mode="grid" onclick="setProductDisplayMode('grid')" aria-pressed="true" title="عرض الشبكة"><i class="fa-solid fa-table-cells"></i><span class="mr-1 text-[11px]">الشبكة</span></button>
                 </div>
             </div>
 
@@ -1259,6 +1283,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function audienceLabel(code){return code==='ME'?'رجالي':code==='CH'?'أطفال':'نسائي';}
         let selectedProductSizes = {}; // Tracks selected size per product card
         let productView = ['small','medium','large'].includes(localStorage.getItem('huwayda_product_view')) ? localStorage.getItem('huwayda_product_view') : 'medium';
+        let productDisplayMode = localStorage.getItem('huwayda_product_display_mode') === 'shelf' ? 'shelf' : 'grid';
+        const expandedShelfProducts = new Set();
 
         async function saveState() {
             localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
@@ -1732,17 +1758,15 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }).join('');
         }
 
-        function setProductView(view){
-            if(!['small','medium','large'].includes(view))return;
-            productView=view;
-            localStorage.setItem('huwayda_product_view',view);
-            renderProducts();
-        }
-        function renderProductViewControls(){
-            document.querySelectorAll('[data-product-view]').forEach(button=>{
-                button.setAttribute('aria-pressed',String(button.dataset.productView===productView));
-            });
-        }
+        function setProductView(view){if(!['small','medium','large'].includes(view))return;productView=view;productDisplayMode='grid';localStorage.setItem('huwayda_product_view',view);localStorage.setItem('huwayda_product_display_mode','grid');renderProducts();}
+        function setProductDisplayMode(mode){if(!['grid','shelf'].includes(mode))return;productDisplayMode=mode;localStorage.setItem('huwayda_product_display_mode',mode);renderProducts();}
+        function renderProductViewControls(){document.querySelectorAll('[data-product-view]').forEach(b=>b.setAttribute('aria-pressed',String(productDisplayMode==='grid'&&b.dataset.productView===productView)));document.querySelectorAll('[data-display-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.displayMode===productDisplayMode)));}
+        function shelfProductKind(p){const t=[p.category,p.title].join(' ').toLowerCase();if(/shoe|sneaker|boot|حذاء|أحذية|جزمة|بوت/.test(t))return'shoe';if(/make.?up|cosmetic|lipstick|mascara|مكياج|ميك.?أب|روج|كحل|ماسكارا|ظلال/.test(t))return'beauty';if(/perfume|fragrance|عطر|عطور|برفان/.test(t))return'perfume';if(/skin|care|cream|serum|hair|بشرة|عناية|كريم|سيروم|شعر|جسم/.test(t))return'care';if(/clothes|clothing|shirt|hoodie|jacket|ملابس|جاكيت|بنطلون|لانجري|سبور/.test(t))return'clothing';return'general';}
+        function renderShelfProduct(p){const vs=Array.isArray(p.colorVariants)?p.colorVariants.filter(v=>v&&(v.thumbnail||(v.images||[]).length)):[],v=vs[0],id=String(p.id),img=v?(v.thumbnail||(v.images||[])[0]):p.image;const sw=vs.length>1?'<div class="shelf-swatches">'+vs.map((x,i)=>'<button type="button" class="shelf-swatch '+(!i?'is-active':'')+'" title="'+escapeReviewText(x.color||'لون')+'" aria-label="اختيار لون '+escapeReviewText(x.color||'')+'" onclick="event.stopPropagation();selectShelfVariant(\''+id+'\','+i+',this)"><img src="'+escapeReviewText(x.thumbnail||(x.images||[])[0]||'')+'" alt=""></button>').join('')+'</div>':'';return '<article class="shelf-item shelf-kind-'+shelfProductKind(p)+'" data-shelf-product="'+escapeReviewText(id)+'" tabindex="0" onmouseenter="expandShelfProduct(\''+id+'\')" onfocus="expandShelfProduct(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();handleShelfProductTap(\''+id+'\')}"><button type="button" class="shelf-item-main" onclick="handleShelfProductTap(\''+id+'\')" aria-label="عرض '+escapeReviewText(p.title)+'"><span class="shelf-item-image"><img src="'+escapeReviewText(img||'')+'" alt="'+escapeReviewText(p.title)+'" loading="lazy" onerror="this.src=\'https://placehold.co/500x500/13161f/ff6b00?text=Huwaida\'"></span><span class="shelf-item-name">'+escapeReviewText(p.title)+'</span><span class="shelf-item-price">'+Number(p.price||0)+' ₪</span><span class="shelf-item-color">'+escapeReviewText(v&&v.color||'')+'</span></button>'+sw+'<div class="shelf-item-actions"><button type="button" onclick="openProductModal(\''+id+'\')">التفاصيل</button>'+(p.finished?'<span class="text-xs text-gray-400">منتهي</span>':'<button type="button" class="shelf-add" onclick="addToCart(\''+id+'\')">أضف للسلة</button>')+'</div></article>';}
+        function expandShelfProduct(id){if(productDisplayMode!=='shelf')return;expandedShelfProducts.clear();expandedShelfProducts.add(String(id));document.querySelectorAll('.shelf-item').forEach(x=>x.classList.toggle('is-expanded',x.dataset.shelfProduct===String(id)));}
+        function handleShelfProductTap(id){const k=String(id);if(!expandedShelfProducts.has(k)){expandShelfProduct(k);return;}openProductModal(id);}
+        function selectShelfVariant(id,i,button){const p=appState.products.find(x=>String(x.id)===String(id)),v=p&&p.colorVariants&&p.colorVariants[i];if(!v)return;if(typeof window.selectProductColorVariant==='function')window.selectProductColorVariant(id,v.color);const item=button.closest('.shelf-item');if(item){const img=item.querySelector('.shelf-item-image img');if(img)img.src=v.thumbnail||(v.images||[])[0]||img.src;const label=item.querySelector('.shelf-item-color');if(label)label.textContent=v.color||'';item.querySelectorAll('.shelf-swatch').forEach(x=>x.classList.toggle('is-active',x===button));expandShelfProduct(id);}}
+        function renderProductShelf(products){return '<div class="product-shelf-viewport"><div class="product-shelf-track">'+products.map(renderShelfProduct).join('')+'</div><div class="product-shelf-base" aria-hidden="true"></div></div>';}
 
         function renderProductCard(prod){
             if(!selectedProductSizes[prod.id]&&(prod.sizes||[]).length)selectedProductSizes[prod.id]=prod.sizes[0];
@@ -1774,7 +1798,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function renderProducts(){
             const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
             renderProductViewControls();
-            grid.className=activeCategory==='الكل'&&!searchQuery?'flex flex-col gap-8':'product-cards-grid product-view-'+productView;
+            grid.className=activeCategory==='الكل'&&!searchQuery?'flex flex-col gap-8':(productDisplayMode==='shelf'?'product-shelf-results':'product-cards-grid product-view-'+productView);
             const visibleCategories=appState.categories.filter(c=>categoryIsEffectivelyVisible(c)).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
             const visibleIds=visibleCategories.map(c=>c.id);
             const themeProducts=appState.products.filter(p=>(p.theme||'both')==='both'||(p.theme||'both')===activeTheme).filter(p=>productCategoryIsVisible(p));
@@ -1787,7 +1811,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                         '<div class="flex items-center justify-between gap-3 mb-4 border-r-4 pr-3" style="border-color:'+color+'">'+
                             '<h3 class="text-lg sm:text-xl font-black flex items-center gap-2" style="color:'+(depth?color:'#fff')+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'" style="color:'+color+'"></i>'+escapeReviewText(localizedCategoryName(cat.name))+'</h3>'+
                             '<button onclick="setCategory(\''+escapeReviewText(cat.id)+'\')" class="text-xs font-bold" style="color:'+color+'">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>'+
-                        (products.length?'<div class="product-cards-grid product-view-'+productView+'">'+products.map(renderProductCard).join('')+'</div>':'')+
+                        (products.length?(productDisplayMode==='shelf'?renderProductShelf(products):'<div class="product-cards-grid product-view-'+productView+'">'+products.map(renderProductCard).join('')+'</div>'):'')+
                         (children?'<div class="mt-4 mr-2 sm:mr-4 pr-3 sm:pr-4 border-r-2 space-y-4" style="border-color:'+color+'88">'+children+'</div>':'')+'</section>';
                 }).join('');
                 const rows=renderBranch(null,0);
@@ -1803,7 +1827,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             });
             if(!filtered.length){grid.innerHTML='';emptyMsg.classList.remove('hidden');return;}
             emptyMsg.classList.add('hidden');
-            grid.innerHTML=filtered.map(renderProductCard).join('');
+            grid.innerHTML=productDisplayMode==='shelf'?renderProductShelf(filtered):filtered.map(renderProductCard).join('');
         }
 
         function selectCardSize(productId, size) {
