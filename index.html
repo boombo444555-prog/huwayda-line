@@ -456,13 +456,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2 mb-5">
-                <span class="text-xs font-bold text-gray-400 ml-1">طريقة العرض</span>
-                <div id="product-view-controls" class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="طريقة عرض المنتجات">
-                    <button type="button" class="product-view-control" data-product-view="small" onclick="setProductView('small')" aria-label="عرض صغير" title="صغير"><i class="fa-solid fa-grip"></i></button>
-                    <button type="button" class="product-view-control" data-product-view="medium" onclick="setProductView('medium')" aria-label="عرض متوسط" title="وسط"><i class="fa-solid fa-table-cells-large"></i></button>
-                    <button type="button" class="product-view-control" data-product-view="large" onclick="setProductView('large')" aria-label="عرض كبير" title="كبير"><i class="fa-solid fa-square"></i></button>
-                    <button type="button" class="product-view-control" data-display-mode="shelf" onclick="setProductDisplayMode('shelf')" aria-pressed="false" title="عرض الرف التفاعلي"><i class="fa-solid fa-store"></i><span class="mr-1 text-[11px]">الرف</span></button>
-                    <button type="button" class="product-view-control" data-display-mode="grid" onclick="setProductDisplayMode('grid')" aria-pressed="true" title="عرض الشبكة"><i class="fa-solid fa-table-cells"></i><span class="mr-1 text-[11px]">الشبكة</span></button>
+                <div id="product-view-controls" class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="خيارات عرض المنتجات">
+                    <button type="button" class="product-view-control" data-product-view="small" onclick="setProductView('small')" aria-label="كثافة صغيرة" title="كثافة صغيرة"><i class="fa-solid fa-grip"></i></button>
+                    <button type="button" class="product-view-control" data-product-view="medium" onclick="setProductView('medium')" aria-label="كثافة متوسطة" title="كثافة متوسطة"><i class="fa-solid fa-table-cells-large"></i></button>
+                    <button type="button" class="product-view-control" data-product-view="large" onclick="setProductView('large')" aria-label="كثافة كبيرة" title="كثافة كبيرة"><i class="fa-solid fa-square"></i></button>
+                    <button type="button" class="product-view-control" data-display-mode="shelf" onclick="setProductDisplayMode('shelf')" aria-pressed="false" aria-label="عرض الرف" title="عرض الرف"><i class="fa-solid fa-store"></i></button>
+                    <button type="button" class="product-view-control" data-display-mode="grid" onclick="setProductDisplayMode('grid')" aria-pressed="true" aria-label="عرض البطاقات" title="عرض البطاقات"><i class="fa-solid fa-table-cells"></i></button>
                 </div>
             </div>
 
@@ -1592,7 +1591,21 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         function getCategoryById(id){return appState.categories.find(c=>c.id===id)||null;}
         function getCategoryRoot(category){let current=typeof category==='string'?getCategoryById(category):category,guard=0;while(current?.parentId&&guard++<20){const parent=getCategoryById(current.parentId);if(!parent)break;current=parent;}return current;}
-        function categoryIsEffectivelyVisible(category){let current=typeof category==='string'?getCategoryById(category):category,guard=0;while(current&&guard++<20){if(current.visible===false)return false;current=current.parentId?getCategoryById(current.parentId):null;}return !!category;}
+        function categoryOwnVisibility(category){
+            if(!category)return false;
+            const value=category.visible??category.isVisible??category.is_visible;
+            const normalized=String(value??'true').trim().toLowerCase();
+            return !(value===false||value===0||category.hidden===true||category.isHidden===true||category.is_hidden===true||['false','0','hidden','hide','مخفي'].includes(normalized));
+        }
+        function categoryIsEffectivelyVisible(category){
+            let current=typeof category==='string'?getCategoryById(category):category,guard=0;
+            if(!current)return false;
+            while(current&&guard++<20){
+                if(!categoryOwnVisibility(current))return false;
+                current=current.parentId?getCategoryById(current.parentId):null;
+            }
+            return true;
+        }
         function categoryDepth(category){let depth=0,current=category,guard=0;while(current?.parentId&&guard++<20){depth++;current=getCategoryById(current.parentId);}return depth;}
         function getCategoryAudience(category){let current=typeof category==='string'?getCategoryById(category):category,guard=0;while(current&&guard++<20){if(current.audience)return current.audience;current=current.parentId?getCategoryById(current.parentId):null;}return '';}
         function productCategoryIsVisible(product){const category=getCategoryById(product?.category);if(!categoryIsEffectivelyVisible(category))return false;const audienceChildren=appState.categories.filter(c=>c.parentId===category.id&&c.audienceFilter);if(audienceChildren.length){const matches=audienceChildren.filter(c=>getProductAudiences(product).includes(c.audience));if(matches.length&&matches.every(c=>!categoryIsEffectivelyVisible(c)))return false;}return true;}
