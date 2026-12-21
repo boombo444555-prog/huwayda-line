@@ -813,6 +813,23 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </div>
                     <button type="button" onclick="renderStaffActivityLog()" class="bg-dark-700 hover:bg-dark-600 text-white rounded-xl px-4 py-2 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i> تحديث السجل</button>
                 </div>
+                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3">
+                    <h4 class="font-black text-base">إضافة موظف جديد</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="text-xs text-gray-400">اسم الموظف<input id="staff-new-name" maxlength="80" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white" placeholder="اسم الموظف"></label>
+                        <label class="text-xs text-gray-400">رمز الدخول السري (4 أرقام)<input id="staff-new-code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" class="mt-1 w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white" placeholder="••••"></label>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-xs">
+                        <label class="flex items-center gap-2"><input type="checkbox" id="staff-perm-inventory" checked> المخزون</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="staff-perm-products"> المنتجات</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="staff-perm-orders"> الطلبات</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="staff-perm-categories"> الأقسام</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" id="staff-perm-content"> المحتوى والريلز</label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3"><label class="text-xs text-gray-400">مدة الصلاحية<select id="staff-new-expiry" class="mt-1 block bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-sm text-white"><option value="0">بدون انتهاء</option><option value="1">يوم واحد</option><option value="7">7 أيام</option><option value="30">30 يوماً</option></select></label><button type="button" onclick="createHuwaydaStaff()" class="bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-xs font-extrabold">إضافة الموظف</button></div>
+                    <p id="staff-management-status" class="text-xs text-gray-400"></p>
+                    <div id="staff-management-list" class="space-y-2"></div>
+                </div>
                 <div id="staff-activity-status" class="text-xs text-gray-400">جاري تحميل سجل الموظفين...</div>
                 <div id="staff-activity-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
                 <div id="staff-activity-detail" class="hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3">
@@ -2797,6 +2814,34 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             renderAll();
         }
 
+        async async function renderStaffManagement(){
+            const host=document.getElementById('staff-management-list'),status=document.getElementById('staff-management-status');
+            if(!host||!supabaseClient)return;
+            const {data,error}=await supabaseClient.from('huwayda_staff_users').select('id,staff_number,staff_name,permissions,active,expires_at').order('staff_number',{ascending:true});
+            if(error){if(status)status.textContent='تعذر تحميل الموظفين: '+error.message;return;}
+            window.__huwaydaStaffCache=data||[];
+            if(status)status.textContent='عدد الموظفين: '+(data||[]).length;
+            if(!data?.length){host.innerHTML='<p class="text-xs text-gray-500">لم تتم إضافة موظفين بعد.</p>';return;}
+            host.innerHTML=data.map(staff=>'<div class="rounded-xl border border-dark-600 bg-dark-900 p-3 flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs text-sky-300" dir="ltr">ID '+Number(staff.staff_number)+'</p><p class="font-bold text-sm">'+escapeReviewText(staff.staff_name)+'</p><p class="text-[10px] text-gray-500">'+(staff.expires_at?'ينتهي: '+new Date(staff.expires_at).toLocaleString('ar-PS'):'بدون انتهاء')+'</p><p class="text-[10px] text-gray-400">الصلاحيات: '+escapeReviewText(Object.keys(staff.permissions||{}).filter(k=>staff.permissions[k]).join('، ')||'لا توجد')+'</p></div><button type="button" onclick="toggleHuwaydaStaffActive(\''+staff.id+'\','+(!staff.active)+')" class="px-3 py-2 rounded-lg text-xs font-bold '+(staff.active?'bg-red-500/15 text-red-300':'bg-green-500/15 text-green-300')+'">'+(staff.active?'إيقاف الموظف':'تفعيل الموظف')+'</button></div>').join('');
+        }
+        async function createHuwaydaStaff(){
+            const name=document.getElementById('staff-new-name')?.value.trim()||'',code=document.getElementById('staff-new-code')?.value||'';
+            if(!name)return showToast('اكتب اسم الموظف.','warning');
+            if(!/^\d{4}$/.test(code))return showToast('رمز الموظف يجب أن يكون 4 أرقام.','error');
+            const days=Number(document.getElementById('staff-new-expiry')?.value||0),expiresAt=days?new Date(Date.now()+days*86400000).toISOString():null;
+            const permissions={inventory:!!document.getElementById('staff-perm-inventory')?.checked,products:!!document.getElementById('staff-perm-products')?.checked,orders:!!document.getElementById('staff-perm-orders')?.checked,categories:!!document.getElementById('staff-perm-categories')?.checked,content:!!document.getElementById('staff-perm-content')?.checked};
+            const {data,error}=await supabaseClient.rpc('admin_create_staff',{p_staff_name:name,p_code:code,p_permissions:permissions,p_expires_at:expiresAt});
+            if(error)return showToast('تعذرت إضافة الموظف: '+error.message,'error');
+            document.getElementById('staff-new-name').value='';document.getElementById('staff-new-code').value='';
+            showToast('تمت إضافة الموظف برقم ID '+(data?.[0]?.staff_number||'جديد')+'.');
+            await renderStaffManagement();await renderStaffActivityLog();
+        }
+        async function toggleHuwaydaStaffActive(staffId,active){
+            const staff=(window.__huwaydaStaffCache||[]).find(x=>x.id===staffId);if(!staff)return;
+            const {data,error}=await supabaseClient.rpc('admin_update_staff',{p_staff_id:staff.id,p_staff_name:staff.staff_name,p_code:null,p_permissions:staff.permissions||{},p_active:active,p_expires_at:staff.expires_at||null});
+            if(error)return showToast('تعذر تحديث الموظف: '+error.message,'error');
+            showToast(active?'تم تفعيل الموظف.':'تم إيقاف الموظف.');await renderStaffManagement();await renderStaffActivityLog();
+        }
         async function renderStaffActivityLog() {
             const status=document.getElementById('staff-activity-status');
             const list=document.getElementById('staff-activity-list');
@@ -2806,6 +2851,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const {data:sessionData}=await supabaseClient.auth.getSession();
             if(!sessionData?.session){status.textContent='سجّل الدخول بحساب مدير المتجر لعرض سجل الموظفين.';list.innerHTML='';return;}
             status.textContent='جاري تحميل بيانات الموظفين...';
+            await renderStaffManagement();
             list.innerHTML='<div class="text-sm text-gray-400">جاري التحميل...</div>';
             const {data,error}=await supabaseClient.from('huwayda_staff_activity_summary').select('*').order('staff_number',{ascending:true});
             if(error){status.textContent='تعذر تحميل السجل: '+escapeReviewText(error.message);list.innerHTML='';return;}
