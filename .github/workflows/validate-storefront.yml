@@ -1,0 +1,62 @@
+name: Huwayda storefront safety check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse storefront inline JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const files = ['index.html', 'admin.html'];
+          let failures = 0;
+          let checked = 0;
+
+          for (const file of files) {
+            if (!fs.existsSync(file)) continue;
+            const html = fs.readFileSync(file, 'utf8');
+            const pattern = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi;
+            let match;
+            let scriptNumber = 0;
+
+            while ((match = pattern.exec(html)) !== null) {
+              const attrs = match[1] || '';
+              const source = match[2] || '';
+              scriptNumber += 1;
+
+              if (/\\bsrc\\s*=/.test(attrs)) continue;
+              if (/application\\/(?:ld\\+json|json)/i.test(attrs)) continue;
+              if (!source.trim()) continue;
+
+              checked += 1;
+              try {
+                new Function(source);
+              } catch (error) {
+                failures += 1;
+                console.error(file + ' inline script #' + scriptNumber + ': ' + error.message);
+              }
+            }
+          }
+
+          console.log('Checked ' + checked + ' inline script(s).');
+          if (failures) {
+            console.error(failures + ' syntax error(s) found. Deployment must not proceed.');
+            process.exit(1);
+          }
+          NODE
