@@ -782,6 +782,28 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     <i class="fa-solid fa-comments"></i> مراجعة التعليقات
                     <span id="pending-reviews-badge" class="bg-fire-red text-white text-xs px-2 py-0.5 rounded-full">0</span>
                 </button>
+                <button onclick="switchAdminTab('staff-activity')" id="admin-tab-btn-staff-activity" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-clipboard-list text-sky-300"></i> سجل حركات الموظفين
+                </button>
+            </div>
+
+            <div id="admin-tab-staff-activity" class="admin-tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-black"><i class="fa-solid fa-clipboard-list text-sky-300 ml-2"></i>سجل حركات الموظفين</h3>
+                        <p class="text-xs text-gray-400 mt-1">اسم كل موظف ورقمه الداخلي وإجمالي عملياته، مع إمكانية فتح سجله بالتفصيل.</p>
+                    </div>
+                    <button type="button" onclick="renderStaffActivityLog()" class="bg-dark-700 hover:bg-dark-600 text-white rounded-xl px-4 py-2 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i> تحديث السجل</button>
+                </div>
+                <div id="staff-activity-status" class="text-xs text-gray-400">جاري تحميل سجل الموظفين...</div>
+                <div id="staff-activity-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                <div id="staff-activity-detail" class="hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div><h4 id="staff-activity-detail-title" class="font-black"></h4><p id="staff-activity-detail-count" class="text-xs text-gray-400 mt-1"></p></div>
+                        <button type="button" onclick="closeStaffActivityDetails()" class="text-xs bg-dark-700 hover:bg-dark-600 rounded-lg px-3 py-2">إغلاق التفاصيل</button>
+                    </div>
+                    <div id="staff-activity-detail-list" class="space-y-2"></div>
+                </div>
             </div>
 
             <div id="admin-tab-analytics" class="admin-tab-content hidden space-y-6">
@@ -2747,6 +2769,60 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             renderAll();
         }
 
+        async function renderStaffActivityLog() {
+            const status=document.getElementById('staff-activity-status');
+            const list=document.getElementById('staff-activity-list');
+            const detail=document.getElementById('staff-activity-detail');
+            if(!status||!list)return;
+            if(!supabaseClient){status.textContent='تعذر الاتصال بقاعدة البيانات.';return;}
+            const {data:sessionData}=await supabaseClient.auth.getSession();
+            if(!sessionData?.session){status.textContent='سجّل الدخول بحساب مدير المتجر لعرض سجل الموظفين.';list.innerHTML='';return;}
+            status.textContent='جاري تحميل بيانات الموظفين...';
+            list.innerHTML='<div class="text-sm text-gray-400">جاري التحميل...</div>';
+            const {data,error}=await supabaseClient.from('huwayda_staff_activity_summary').select('*').order('staff_number',{ascending:true});
+            if(error){status.textContent='تعذر تحميل السجل: '+escapeReviewText(error.message);list.innerHTML='';return;}
+            const rows=Array.isArray(data)?data:[];
+            const total=rows.reduce((sum,row)=>sum+Number(row.total_actions||0),0);
+            status.textContent='عدد الموظفين: '+rows.length.toLocaleString('ar')+' — إجمالي الحركات المسجلة: '+total.toLocaleString('ar');
+            if(!rows.length){list.innerHTML='<div class="md:col-span-2 xl:col-span-3 bg-dark-800 border border-dark-600 rounded-xl p-5 text-sm text-gray-400">لا يوجد موظفون مسجلون حالياً. عند إضافة الموظفين وتسجيل عملياتهم ستظهر أسماؤهم وأرقامهم وإجمالي حركاتهم هنا.</div>';if(detail)detail.classList.add('hidden');return;}
+            list.innerHTML=rows.map(row=>{
+                const number=Number(row.staff_number||0),count=Number(row.total_actions||0);
+                const last=row.last_action_at?new Date(row.last_action_at).toLocaleString('ar-PS'):'لا توجد حركات بعد';
+                return '<article class="bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3">'+
+                    '<div class="flex items-start justify-between gap-2"><div><p class="text-xs text-gray-400">ID '+number.toLocaleString('en-US')+'</p><h4 class="font-black text-base mt-1">'+escapeReviewText(row.staff_name||'موظف بدون اسم')+'</h4></div>'+
+                    '<span class="text-[11px] rounded-lg px-2 py-1 '+(row.active?'bg-emerald-500/15 text-emerald-300':'bg-gray-600/30 text-gray-400')+'">'+(row.active?'نشط':'موقوف')+'</span></div>'+
+                    '<div class="bg-dark-900 rounded-xl p-3"><p class="text-xs text-gray-400">إجمالي الحركات</p><strong class="text-2xl font-black text-fire-orange">'+count.toLocaleString('ar')+'</strong></div>'+
+                    '<p class="text-[11px] text-gray-500">آخر حركة: '+escapeReviewText(last)+'</p>'+
+                    '<button type="button" onclick="loadStaffActivityDetails(\''+String(row.staff_id)+'\',\''+String(number)+'\',\''+escapeReviewText(row.staff_name||'').replace(/'/g,'&#39;')+'\')" class="w-full bg-dark-700 hover:bg-dark-600 rounded-xl px-3 py-2 text-xs font-bold">عرض سجل الموظف</button>'+
+                    '</article>';
+            }).join('');
+        }
+
+        async function loadStaffActivityDetails(staffId,staffNumber,staffName) {
+            const panel=document.getElementById('staff-activity-detail');
+            const title=document.getElementById('staff-activity-detail-title');
+            const count=document.getElementById('staff-activity-detail-count');
+            const list=document.getElementById('staff-activity-detail-list');
+            if(!panel||!supabaseClient)return;
+            panel.classList.remove('hidden');
+            title.textContent='ID '+staffNumber+' — '+staffName;
+            count.textContent='جاري تحميل سجل الحركات...';
+            list.innerHTML='';
+            const {data,error}=await supabaseClient.from('huwayda_staff_activity_details').select('*').eq('staff_id',staffId).order('created_at',{ascending:false}).limit(200);
+            if(error){count.textContent='تعذر تحميل السجل: '+error.message;return;}
+            const rows=Array.isArray(data)?data:[];
+            count.textContent='عدد الحركات المعروضة: '+rows.length.toLocaleString('ar')+(rows.length===200?' — آخر 200 حركة':'');
+            if(!rows.length){list.innerHTML='<p class="text-sm text-gray-400 py-3">لا توجد حركات مسجلة لهذا الموظف حتى الآن.</p>';return;}
+            list.innerHTML=rows.map(row=>{
+                const date=row.created_at?new Date(row.created_at).toLocaleString('ar-PS'):'';
+                const details=row.details&&typeof row.details==='object'?JSON.stringify(row.details):String(row.details||'');
+                return '<div class="bg-dark-900 border border-dark-700 rounded-xl p-3"><div class="flex flex-wrap justify-between gap-2"><strong class="text-sm">'+escapeReviewText(row.action||'عملية')+'</strong><span class="text-[10px] text-gray-500">'+escapeReviewText(date)+'</span></div>'+
+                    '<p class="text-xs text-gray-400 mt-1">'+escapeReviewText([row.target_type,row.target_id].filter(Boolean).join(' — ')||'بدون عنصر مرتبط')+'</p>'+
+                    (details?'<p class="text-[11px] text-gray-500 mt-2 break-words">'+escapeReviewText(details)+'</p>':'')+'</div>';
+            }).join('');
+        }
+        function closeStaffActivityDetails(){document.getElementById('staff-activity-detail')?.classList.add('hidden');}
+
         function switchAdminTab(tabName) {
             sessionStorage.setItem('huwayda_admin_tab',tabName);
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
@@ -2759,6 +2835,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if (tabName === 'reviews') renderAdminReviews();
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
             if (tabName === 'analytics') loadSiteAnalytics();
+            if (tabName === 'staff-activity') renderStaffActivityLog();
         }
 
         const SOCIAL_LINK_FIELDS = [
@@ -3957,6 +4034,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 if (tabName === 'reviews' && typeof window.renderAdminReviews === 'function') window.renderAdminReviews();
                 if (tabName === 'orders' && typeof window.renderAdminOrders === 'function') window.renderAdminOrders(true);
                 if (tabName === 'vip' && typeof window.renderVip === 'function') window.renderVip();
+                if (tabName === 'staff-activity' && typeof window.renderStaffActivityLog === 'function') window.renderStaffActivityLog();
             } catch (error) {
                 console.error('[Admin tabs] Tab content refresh failed:', tabName, error);
             }
