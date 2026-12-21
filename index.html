@@ -541,6 +541,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             <div id="products-grid" class="flex flex-col gap-8">
                 <!-- Populated dynamically via JS -->
             </div>
+            <section id="recommendations-section" class="hidden mt-12">
+                <div class="flex items-end justify-between gap-3 mb-4"><div><p class="text-xs text-fire-orange font-extrabold">اختيارات Huwayda Line</p><h2 class="text-2xl font-black">منتجات قد تعجبك</h2></div></div>
+                <div id="recommendations-grid" class="product-cards-grid product-view-medium"></div>
+            </section>
 
             <!-- Empty Search State -->
             <div id="empty-products-msg" class="hidden text-center py-16 bg-dark-800 rounded-2xl border border-dark-600">
@@ -978,6 +982,13 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <button type="button" onclick="bulkSetProductPrice()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-black"><i class="fa-solid fa-tag ml-1"></i> تثبيت سعر للمحدد</button>
                             <button type="button" onclick="clearAdminProductSelection()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">إلغاء التحديد</button>
                         </div>
+                    </div>
+                    <div class="bg-dark-900 border border-dark-600 rounded-xl p-4 mb-4 space-y-3">
+                        <h4 class="font-black text-sm">توصيات المنتجات</h4>
+                        <div class="flex flex-wrap gap-3 items-center"><label class="text-xs flex items-center gap-2"><input type="checkbox" id="recommendations-enabled"> إظهار التوصيات في المتجر</label>
+                        <label class="text-xs text-gray-400">طريقة الاختيار<select id="recommendations-mode" class="mr-2 bg-dark-800 border border-dark-600 rounded-lg px-2 py-2 text-white"><option value="general">3 من نفس القسم + 3 متنوعة</option><option value="random">عشوائية</option><option value="manual">اختيار يدوي</option></select></label></div>
+                        <label class="block text-xs text-gray-400">للخيار اليدوي: اكتب أكواد المنتجات مفصولة بفواصل<input id="recommendations-manual-codes" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white" placeholder="SH-001, SD-002"></label>
+                        <button type="button" onclick="saveRecommendationSettings()" class="bg-fire-gradient text-white rounded-lg px-4 py-2 text-xs font-extrabold">حفظ إعدادات التوصيات</button>
                     </div>
                     <div id="admin-products-table-wrap" class="overflow-x-auto">
                         <table class="w-full text-right text-sm"><thead class="bg-dark-900 text-gray-400 text-xs uppercase"><tr>
@@ -1961,6 +1972,36 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </div>
                 </div>`;
         }
+        function saveRecommendationSettings(){
+            const enabled=!!document.getElementById('recommendations-enabled')?.checked,mode=document.getElementById('recommendations-mode')?.value||'general';
+            const codes=String(document.getElementById('recommendations-manual-codes')?.value||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+            appState.recommendationSettings={enabled,mode,manualCodes:codes};saveState();showToast('تم حفظ إعدادات توصيات المنتجات.');
+        }
+        function renderRecommendationSettings(){
+            const cfg=appState.recommendationSettings||{enabled:false,mode:'general',manualCodes:[]};
+            const enabled=document.getElementById('recommendations-enabled'),mode=document.getElementById('recommendations-mode'),codes=document.getElementById('recommendations-manual-codes');
+            if(enabled)enabled.checked=!!cfg.enabled;if(mode)mode.value=cfg.mode||'general';if(codes)codes.value=(cfg.manualCodes||[]).join(', ');
+        }
+        function renderRecommendations(){
+            const section=document.getElementById('recommendations-section'),host=document.getElementById('recommendations-grid');if(!section||!host)return;
+            const cfg=appState.recommendationSettings||{enabled:false,mode:'general',manualCodes:[]};
+            if(!cfg.enabled||searchQuery){section.classList.add('hidden');host.innerHTML='';return;}
+            const pool=appState.products.filter(p=>!p.finished&&productCategoryIsVisible(p)&&((p.theme||'both')==='both'||p.theme===activeTheme));
+            let chosen=[];
+            if(cfg.mode==='manual'){
+                const keys=new Set((cfg.manualCodes||[]).map(x=>String(x).toUpperCase()));
+                chosen=pool.filter(p=>keys.has(String(p.sku||'').toUpperCase())||keys.has(String(p.id).toUpperCase())).slice(0,12);
+            }else if(cfg.mode==='random'){
+                chosen=pool.slice().sort(()=>Math.random()-.5).slice(0,6);
+            }else{
+                const current=activeCategory!=='الكل'?activeCategory:(pool[0]?.category||'');
+                const same=pool.filter(p=>String(p.category)===String(current)).slice(0,3);
+                const other=pool.filter(p=>!same.some(x=>x.id===p.id)).sort(()=>Math.random()-.5).slice(0,3);
+                chosen=[...same,...other];
+            }
+            if(!chosen.length){section.classList.add('hidden');host.innerHTML='';return;}
+            section.classList.remove('hidden');host.innerHTML=chosen.map(renderProductCard).join('');
+        }
         function renderProducts(){
             const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
             renderProductViewControls();
@@ -1983,6 +2024,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 const rows=renderBranch(null,0);
                 grid.innerHTML=rows;
                 emptyMsg.classList.toggle('hidden',!!rows);
+                renderRecommendations();
                 return;
             }
             const filtered=themeProducts.filter(p=>{
@@ -1991,9 +2033,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 if(searchQuery){const q=searchQuery;return String(p.title||'').toLowerCase().includes(q)||String(p.sku||'').toLowerCase().includes(q)||String(p.category||'').toLowerCase().includes(q);}
                 return true;
             });
-            if(!filtered.length){grid.innerHTML='';emptyMsg.classList.remove('hidden');return;}
+            if(!filtered.length){grid.innerHTML='';emptyMsg.classList.remove('hidden');renderRecommendations();return;}
             emptyMsg.classList.add('hidden');
             grid.innerHTML=productDisplayMode==='shelf'?renderProductShelf(filtered):filtered.map(renderProductCard).join('');
+            renderRecommendations();
         }
 
         function selectCardSize(productId, size) {
@@ -3003,6 +3046,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         function renderAdminAll() {
             window.ensureFlashDealManager?.();
+            renderRecommendationSettings();
             renderAdminProductsTable();
             renderAdminCategories();
             renderAdminHeroAndReels();
