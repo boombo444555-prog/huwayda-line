@@ -2798,14 +2798,14 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }).join('');
         }
 
-        async function loadStaffActivityDetails(staffId,staffNumber,staffName) {
+        async function loadStaffActivityDetails(staffId,staffNumber) {
             const panel=document.getElementById('staff-activity-detail');
             const title=document.getElementById('staff-activity-detail-title');
             const count=document.getElementById('staff-activity-detail-count');
             const list=document.getElementById('staff-activity-detail-list');
             if(!panel||!supabaseClient)return;
             panel.classList.remove('hidden');
-            title.textContent='ID '+staffNumber+' — '+staffName;
+            title.textContent='ID '+staffNumber+' — سجل الموظف';
             count.textContent='جاري تحميل سجل الحركات...';
             list.innerHTML='';
             const {data,error}=await supabaseClient.from('huwayda_staff_activity_details').select('*').eq('staff_id',staffId).order('created_at',{ascending:false}).limit(200);
@@ -2813,6 +2813,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const rows=Array.isArray(data)?data:[];
             count.textContent='عدد الحركات المعروضة: '+rows.length.toLocaleString('ar')+(rows.length===200?' — آخر 200 حركة':'');
             if(!rows.length){list.innerHTML='<p class="text-sm text-gray-400 py-3">لا توجد حركات مسجلة لهذا الموظف حتى الآن.</p>';return;}
+            title.textContent='ID '+staffNumber+' — '+(rows[0].staff_name||'سجل الموظف');
             list.innerHTML=rows.map(row=>{
                 const date=row.created_at?new Date(row.created_at).toLocaleString('ar-PS'):'';
                 const details=row.details&&typeof row.details==='object'?JSON.stringify(row.details):String(row.details||'');
