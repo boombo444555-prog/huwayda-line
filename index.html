@@ -3131,11 +3131,15 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const auth=document.getElementById('orders-auth-panel'),content=document.getElementById('orders-content'),list=document.getElementById('admin-orders-list');
             if(!auth||!content||!list)return;
             if(!supabaseClient){auth.classList.remove('hidden');auth.innerHTML='<p class="text-sm text-red-400">تعذر الاتصال بقاعدة بيانات الطلبات.</p>';content.classList.add('hidden');return;}
-            const {data:sessionData}=await supabaseClient.auth.getSession(),signed=!!sessionData?.session?.user;
+            const {data:sessionData}=await supabaseClient.auth.getSession(),staffMode=isHuwaydaStaffMode()&&!!getHuwaydaStaffSession()?.permissions?.orders,signed=!!sessionData?.session?.user||staffMode;
             auth.classList.toggle('hidden',signed);content.classList.toggle('hidden',!signed);if(!signed)return;
             if(forceRefresh||!adminOrdersCache){
                 list.innerHTML='<p class="text-center text-gray-400 py-6">جاري تحميل الطلبات...</p>';
-                const {data:orders,error}=await supabaseClient.from('orders').select('id,order_number,created_at,status,customer_name,phone,alternate_phone,address,order_kind,order_data,total').order('order_number',{ascending:false}).limit(250);
+                const staffSession=getHuwaydaStaffSession();
+                const result=staffMode
+                    ? await supabaseClient.rpc('staff_list_orders',{p_session_token:staffSession.session_token,p_limit:250})
+                    : await supabaseClient.from('orders').select('id,order_number,created_at,status,customer_name,phone,alternate_phone,address,order_kind,order_data,total').order('order_number',{ascending:false}).limit(250);
+                const {data:orders,error}=result;
                 if(error){list.innerHTML='<p class="text-red-400 text-sm">تعذر تحميل الطلبات: '+escapeReviewText(error.message)+'</p>';return;}
                 adminOrdersCache=orders||[];
             }
@@ -3255,13 +3259,19 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         function toggleAdminOrderEdit(id){document.getElementById('admin-order-edit-'+id)?.classList.toggle('hidden');}
         async function updateAdminOrderStatus(id,status){
+            if(isHuwaydaStaffMode()){
+                const staff=getHuwaydaStaffSession();if(!staff?.permissions?.orders)return showToast('لا تملك صلاحية تعديل الطلبات.','error');
+                const {error}=await supabaseClient.rpc('staff_update_order_status',{p_session_token:staff.session_token,p_order_id:id,p_status:status});
+                if(error)return showToast('تعذر تحديث حالة الطلب: '+error.message,'error');
+                showToast('تم تحديث حالة الطلب.');adminOrdersCache=null;adminOrdersPage=1;await renderAdminOrders(true);return;
+            }
             const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
             const {error}=await supabaseClient.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
             if(error)return showToast('تعذر تحديث الحالة: '+error.message,'error');
             showToast('تم تحديث حالة الطلب.');adminOrdersCache=null;adminOrdersPage=1;await renderAdminOrders(true);
         }
         async function saveAdminOrderEdit(event,id){
-            event.preventDefault();const form=document.getElementById('admin-order-edit-'+id);if(!form)return;
+            event.preventDefault();if(isHuwaydaStaffMode())return showToast('حساب الموظف يستطيع تحديث حالة الطلب فقط، ولا يستطيع تعديل بيانات العميل.','warning');const form=document.getElementById('admin-order-edit-'+id);if(!form)return;
             const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','error');
             const {data:old,error:readError}=await supabaseClient.from('orders').select('*').eq('id',id).single();if(readError||!old)return showToast('تعذر قراءة الطلب.','error');
             const get=n=>form.querySelector('[data-order-field="'+n+'"]')?.value.trim()||'';
