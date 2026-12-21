@@ -2793,7 +2793,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     '<span class="text-[11px] rounded-lg px-2 py-1 '+(row.active?'bg-emerald-500/15 text-emerald-300':'bg-gray-600/30 text-gray-400')+'">'+(row.active?'نشط':'موقوف')+'</span></div>'+
                     '<div class="bg-dark-900 rounded-xl p-3"><p class="text-xs text-gray-400">إجمالي الحركات</p><strong class="text-2xl font-black text-fire-orange">'+count.toLocaleString('ar')+'</strong></div>'+
                     '<p class="text-[11px] text-gray-500">آخر حركة: '+escapeReviewText(last)+'</p>'+
-                    '<button type="button" onclick="loadStaffActivityDetails(\''+String(row.staff_id)+'\',\''+String(number)+'\',\''+escapeReviewText(row.staff_name||'').replace(/'/g,'&#39;')+'\')" class="w-full bg-dark-700 hover:bg-dark-600 rounded-xl px-3 py-2 text-xs font-bold">عرض سجل الموظف</button>'+
+                    '<button type="button" onclick="loadStaffActivityDetails(\''+String(row.staff_id)+'\',\''+String(number)+'\')" class="w-full bg-dark-700 hover:bg-dark-600 rounded-xl px-3 py-2 text-xs font-bold">عرض سجل الموظف</button>'+
                     '</article>';
             }).join('');
         }
