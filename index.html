@@ -2869,12 +2869,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function applyHuwaydaStaffPermissions(){
             const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button');
             if(logout)logout.classList.toggle('hidden',!staff);
-            if(!staff)return;
             const recommendationSettings=document.getElementById('recommendations-admin-settings');
-            if(recommendationSettings)recommendationSettings.classList.add('hidden');
+            if(recommendationSettings)recommendationSettings.classList.toggle('hidden',!!staff);
+            const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security'];
+            if(!staff){allTabs.forEach(k=>document.getElementById('admin-tab-btn-'+k)?.classList.remove('hidden'));return;}
             const allowed={inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders};
-            ['analytics','flash-deals','whatsapp','reviews','staff-activity','price-history','security'].forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.add('hidden');});
-            Object.entries(allowed).forEach(([k,v])=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!v);});
+            allTabs.forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!allowed[k]);});
         }
         function openStaffLogin(){closeAdminAuth();const modal=document.getElementById('staff-login-modal');modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('staff-login-number')?.focus();}
         function closeStaffLogin(){const modal=document.getElementById('staff-login-modal');modal.classList.add('hidden');modal.classList.remove('flex');}
