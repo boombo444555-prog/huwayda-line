@@ -3349,7 +3349,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(!supabaseClient)return showToast('تعذر الاتصال بقاعدة البيانات.','error');
             const {data}=await supabaseClient.auth.getSession();if(!data?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','warning');
             const pin=prompt('أدخل رمز الحذف الجديد (4 أرقام):','');if(pin===null)return;
-            if(!/^\\d{4}$/.test(pin))return showToast('الرمز يجب أن يتكون من 4 أرقام بالضبط.','error');
+            if(!/^\d{4}$/.test(pin))return showToast('الرمز يجب أن يتكون من 4 أرقام بالضبط.','error');
             const confirmPin=prompt('أعد إدخال رمز الحذف للتأكيد:','');if(confirmPin===null)return;
             if(pin!==confirmPin)return showToast('الرمزان غير متطابقين.','error');
             const {error}=await supabaseClient.rpc('set_product_delete_pin',{p_pin:pin});
@@ -3361,7 +3361,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(!supabaseClient)return showToast('تعذر التحقق من رمز الحذف.','error');
             const {data:sessionData}=await supabaseClient.auth.getSession();if(!sessionData?.session)return showToast('سجّل الدخول بحساب الإدارة أولاً.','warning');
             const pin=prompt('أدخل رمز الحذف الإضافي المكوّن من 4 أرقام:','');if(pin===null)return;
-            if(!/^\\d{4}$/.test(pin))return showToast('الرمز غير صحيح.','error');
+            if(!/^\d{4}$/.test(pin))return showToast('الرمز غير صحيح.','error');
             const {data:valid,error}=await supabaseClient.rpc('verify_product_delete_pin',{p_pin:pin});
             if(error)return showToast('تعذر التحقق من الرمز: '+error.message,'error');
             if(valid!==true)return showToast('رمز الحذف غير صحيح.','error');
