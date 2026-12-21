@@ -191,6 +191,49 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         body.cute-theme #reel-modal-body [class*="bg-dark-900/"]{background:rgba(35,15,29,.92)!important}
         body.cute-theme #reel-modal-body [class*="border-dark-"]{border-color:rgba(249,168,212,.45)!important}
         body.cute-theme #reel-modal-body button.bg-dark-800{background:rgba(35,15,29,.94)!important;color:#fff!important;border-color:#f9a8d4!important}
+        /* Admin product cards: replace muddy charcoal panels and low-contrast pink text */
+        body.cute-theme #admin-products-grid article[data-admin-product-card]{
+            background:#fff!important;border-color:#f1c6dc!important;color:#42263a!important;
+            box-shadow:0 3px 12px rgba(115,45,82,.08)
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card]:hover{
+            border-color:#e879b1!important;box-shadow:0 7px 20px rgba(190,70,135,.14)
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] .p-2\.5{
+            background:#fff!important;color:#42263a!important
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] .text-fire-orange{
+            color:#b83279!important
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] .text-gray-400{
+            color:#806477!important
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] .border-t{
+            background:#fff8fb!important;border-color:#f1c6dc!important
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] [class*="bg-dark-"]{
+            color:#42263a!important
+        }
+        body.cute-theme #admin-products-grid article[data-admin-product-card] label.bg-black\/70{
+            background:rgba(54,29,46,.82)!important
+        }
+        body.cute-theme #admin-products-table-wrap table{color:#42263a!important}
+        body.cute-theme #admin-products-table-wrap thead{background:#fff0f6!important;color:#6b3154!important}
+        body.cute-theme #admin-products-table-wrap tbody tr:hover{background:#fff5f9!important}
+        body.cute-theme #admin-products-table-wrap tbody td{border-color:#f1c6dc!important}
+        body.cute-theme #admin-products-bulk-bar{background:#fff8fb!important;color:#59334b!important}
+        body.cute-theme #admin-products-count{color:#b83279!important}
+        /* Ensure all reel text and product details stay legible in the pink theme */
+        body.cute-theme #reel-modal-body .bg-dark-900\/95,
+        body.cute-theme #reel-modal-body .bg-dark-900\/90{
+            background:rgba(42,23,36,.94)!important;color:#fff!important
+        }
+        body.cute-theme #reel-modal-body .text-fire-orange{color:#f9a8d4!important}
+        body.cute-theme #reel-modal-body h3,
+        body.cute-theme #reel-modal-body h4,
+        body.cute-theme #reel-modal-body p,
+        body.cute-theme #reel-modal-body span{ text-shadow:0 1px 2px rgba(0,0,0,.25) }
+
 
         /* High-contrast controls on the light storefront theme */
         body.cute-theme a[href="#reels-section"]{
