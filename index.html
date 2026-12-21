@@ -740,6 +740,18 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <button type="button" onclick="verifyAdminPin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl transition">دخول</button>
                 <button type="button" onclick="closeAdminAuth()" class="px-4 bg-dark-700 hover:bg-dark-600 text-gray-300 font-bold py-2.5 rounded-xl transition">إلغاء</button>
             </div>
+            <button type="button" onclick="openStaffLogin()" class="mt-4 w-full text-xs font-bold text-sky-300 hover:text-sky-200">دخول الموظفين برقم ID والرمز الخاص</button>
+        </div>
+    </div>
+
+    <div id="staff-login-modal" class="fixed inset-0 z-[92] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl">
+            <h3 class="text-lg font-black">دخول الموظف</h3>
+            <p class="text-xs text-gray-400">أدخل رقم الموظف والرمز المكوّن من 4 أرقام.</p>
+            <input id="staff-login-number" type="number" min="9300" inputmode="numeric" placeholder="رقم ID مثل 9300" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-white text-sm" dir="ltr">
+            <input id="staff-login-code" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-white text-center text-xl tracking-widest" dir="ltr">
+            <p id="staff-login-status" class="text-xs text-gray-400"></p>
+            <div class="flex gap-2"><button type="button" onclick="loginHuwaydaStaff()" class="flex-1 bg-fire-gradient text-white py-2.5 rounded-xl text-sm font-bold">دخول</button><button type="button" onclick="closeStaffLogin()" class="bg-dark-700 text-white px-4 rounded-xl text-sm">إلغاء</button></div>
         </div>
     </div>
 
@@ -757,6 +769,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 </div>
             </div>
             <div class="flex items-center gap-3">
+                <button id="staff-logout-button" onclick="logoutHuwaydaStaff()" class="hidden bg-dark-700 border border-dark-600 text-sky-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الموظف</button>
                 <button onclick="closeAdminPanel()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-fire-red/25">
                     <i class="fa-solid fa-store"></i>
                     <span>العودة للمتجر</span>
@@ -1461,6 +1474,12 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
             renderAll();
             if (!supabaseClient) return;
+            const staffSession=getHuwaydaStaffSession();
+            if(staffSession?.session_token){
+                const {error}=await supabaseClient.rpc('staff_save_storefront_state',{p_session_token:staffSession.session_token,p_state:appState});
+                if(error)showToast('لم يتم حفظ التعديل: '+error.message,'error');
+                return;
+            }
             const {data: sessionData} = await supabaseClient.auth.getSession();
             if (!sessionData.session) return;
             const {error} = await supabaseClient.from('storefront_state').upsert({
@@ -2841,10 +2860,39 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             document.documentElement.classList.remove('admin-panel-open');
             window.scrollTo(0, previous.scrollY);
         }
+        function getHuwaydaStaffSession(){try{return JSON.parse(sessionStorage.getItem('huwayda_staff_session')||'null');}catch{return null;}}
+        function isHuwaydaStaffMode(){return !!getHuwaydaStaffSession()?.session_token;}
+        function applyHuwaydaStaffPermissions(){
+            const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button');
+            if(logout)logout.classList.toggle('hidden',!staff);
+            if(!staff)return;
+            const allowed={inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders};
+            ['analytics','flash-deals','whatsapp','reviews','staff-activity','price-history','security'].forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.add('hidden');});
+            Object.entries(allowed).forEach(([k,v])=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!v);});
+        }
+        function openStaffLogin(){closeAdminAuth();const modal=document.getElementById('staff-login-modal');modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('staff-login-number')?.focus();}
+        function closeStaffLogin(){const modal=document.getElementById('staff-login-modal');modal.classList.add('hidden');modal.classList.remove('flex');}
+        async function loginHuwaydaStaff(){
+            const number=Number(document.getElementById('staff-login-number')?.value),code=document.getElementById('staff-login-code')?.value||'',status=document.getElementById('staff-login-status');
+            if(!Number.isInteger(number)||number<9300||!/^\d{4}$/.test(code)){if(status)status.textContent='تحقق من رقم الموظف والرمز المكوّن من 4 أرقام.';return;}
+            if(status)status.textContent='جاري التحقق...';
+            const {data,error}=await supabaseClient.rpc('staff_login',{p_staff_number:number,p_code:code});
+            if(error||!data?.length){if(status)status.textContent='بيانات الدخول غير صحيحة أو انتهت صلاحية الموظف. بعد محاولات متكررة يتم إيقاف المحاولة مؤقتاً.';return;}
+            const staff=data[0];sessionStorage.setItem('huwayda_staff_session',JSON.stringify(staff));
+            document.getElementById('staff-login-code').value='';closeStaffLogin();openAdminPanel();applyHuwaydaStaffPermissions();
+            const first=staff.permissions?.inventory?'inventory':staff.permissions?.products?'products':staff.permissions?.categories?'categories':staff.permissions?.content?'hero-reels':staff.permissions?.orders?'orders':null;
+            if(first)switchAdminTab(first);else showToast('لا توجد صلاحيات مفعّلة لهذا الموظف.','warning');
+            showToast('أهلاً '+staff.staff_name+' — ID '+staff.staff_number);
+        }
+        async function logoutHuwaydaStaff(){
+            const staff=getHuwaydaStaffSession();if(staff?.session_token)await supabaseClient.rpc('staff_logout',{p_session_token:staff.session_token});
+            sessionStorage.removeItem('huwayda_staff_session');closeAdminPanel();showToast('تم تسجيل خروج الموظف.');
+        }
         function openAdminPanel() {
             const panel = document.getElementById('admin-panel-view');
             if (!panel) return;
             lockAdminBackgroundScroll();
+            applyHuwaydaStaffPermissions();
             sessionStorage.setItem('huwayda_admin_open','1');
             panel.classList.remove('hidden');
             panel.setAttribute('aria-hidden','false');
@@ -2951,6 +2999,11 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function closeStaffActivityDetails(){document.getElementById('staff-activity-detail')?.classList.add('hidden');}
 
         function switchAdminTab(tabName) {
+            if(isHuwaydaStaffMode()){
+                const p=getHuwaydaStaffSession()?.permissions||{};
+                const allowed={inventory:!!p.inventory,products:!!p.products,categories:!!p.categories,'hero-reels':!!p.content,orders:!!p.orders};
+                if(!allowed[tabName])return showToast('هذه الصفحة غير ضمن صلاحيات حساب الموظف.','warning');
+            }
             sessionStorage.setItem('huwayda_admin_tab',tabName);
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
@@ -3057,13 +3110,10 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function renderAdminAll() {
             window.ensureFlashDealManager?.();
             renderRecommendationSettings();
-            renderAdminProductsTable();
-            renderAdminCategories();
-            renderAdminHeroAndReels();
-            renderAdminWhatsAppSettings();
-            renderAdminReviews();
-            renderAdminOrders();
-            updatePendingBadge();
+            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.products)renderAdminProductsTable();
+            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.categories)renderAdminCategories();
+            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.content)renderAdminHeroAndReels();
+            if(!isHuwaydaStaffMode()){renderAdminWhatsAppSettings();renderAdminReviews();renderAdminOrders();updatePendingBadge();}
         }
 
 
