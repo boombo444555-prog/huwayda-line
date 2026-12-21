@@ -1,4 +1,4 @@
-name: Huwayda storefront safety check
+name: Huwayda storefront safety check and deploy
 
 on:
   pull_request:
@@ -39,7 +39,6 @@ jobs:
               const attrs = match[1] || '';
               const source = match[2] || '';
               scriptNumber += 1;
-
               if (/\\bsrc\\s*=/.test(attrs)) continue;
               if (/application\\/(?:ld\\+json|json)/i.test(attrs)) continue;
               if (!source.trim()) continue;
@@ -56,7 +55,21 @@ jobs:
 
           console.log('Checked ' + checked + ' inline script(s).');
           if (failures) {
-            console.error(failures + ' syntax error(s) found. Deployment must not proceed.');
+            console.error(failures + ' syntax error(s) found. Deployment blocked.');
             process.exit(1);
           }
           NODE
+
+  deploy:
+    needs: check-inline-javascript
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Deploy verified static assets to Cloudflare Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
