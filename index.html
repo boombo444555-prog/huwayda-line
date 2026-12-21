@@ -1066,9 +1066,11 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <input type="hidden" id="reel-cover">
                             <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه الريل</label>
                             <select id="reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
-                            <select id="reel-product-select" required class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
-                                <!-- Populated with products -->
+                            <label class="block text-xs text-gray-400">ربط الريل بمنتج (اختياري)</label>
+                            <select id="reel-product-select" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white">
+                                <option value="">ريل بدون منتج</option>
                             </select>
+                            <label class="flex items-center gap-2 text-xs text-gray-300"><input type="checkbox" id="reel-open-product-on-tap" class="accent-orange-500"> عند الضغط على الريل افتح صفحة المنتج مباشرة</label>
                             <button type="submit" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">إضافة إلى ريلز المتجر</button>
                         </form>
                         <div id="admin-shoppable-reels-list" class="mt-4 space-y-2 max-h-60 overflow-y-auto"></div>
@@ -1082,6 +1084,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <input type="file" accept="video/mp4,.mp4" multiple onchange="uploadReelBatch(this,'feedback')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <div id="feedback-reel-upload-queue" class="space-y-2"></div>
                             <input type="hidden" id="fb-reel-video-url">
+                            <label class="block text-xs text-gray-400">ربط فيديو التقييم بمنتج (اختياري)</label>
+                            <select id="fb-reel-product-select" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="">بدون ربط بمنتج</option></select>
                             <label class="block text-xs text-gray-400">غلاف موحد اختياري لكل الفيديوهات (اتركه فارغاً لإنشاء غلاف تلقائي لكل فيديو)</label>
                             <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-cover">
@@ -1850,7 +1854,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             container.innerHTML = validReels.map(reel => {
                 const prod = appState.products.find(p => p.id === reel.productId);
                 return `
-                    <div onclick="openShoppableReelModal('${reel.id}')" 
+                    <div onclick="handleShoppableReelClick('${reel.id}')" 
                          class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
                         <img src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=VIDEO+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda+Line+REEL'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"><div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/65 border border-white/40 text-white flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
@@ -1883,6 +1887,16 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </div>
                 `;
             }).join('');
+        }
+
+        function handleShoppableReelClick(reelId) {
+            const reel = appState.shoppableReels.find(item => item.id === reelId);
+            const product = reel?.productId ? appState.products.find(item => item.id === reel.productId) : null;
+            if (reel?.openProductOnTap && product) {
+                openProductModal(product.id);
+                return;
+            }
+            openShoppableReelModal(reelId);
         }
 
         function setProductView(view){if(!['small','medium','large'].includes(view))return;productView=view;productDisplayMode='grid';localStorage.setItem('huwayda_product_view',view);localStorage.setItem('huwayda_product_display_mode','grid');renderProducts();}
@@ -2393,7 +2407,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const safeIndex = Math.max(0, Math.min(index, items.length - 1));
             reelViewerState.index = safeIndex;
             const item = items[safeIndex];
-            const product = (type === 'shoppable' || type === 'customer-review') ? appState.products.find(p => p.id === item.productId) : null;
+            const product = (type === 'shoppable' || type === 'feedback' || type === 'customer-review') ? appState.products.find(p => p.id === item.productId) : null;
             const body = document.getElementById('reel-modal-body');
             const oldPlayer = body.querySelector('video');
             if (oldPlayer) {
@@ -2402,29 +2416,36 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 oldPlayer.load();
             }
 
+            const linkedProductCard = product ? `<div class="bg-dark-900/95 backdrop-blur-md border border-fire-red/50 p-3.5 rounded-2xl space-y-3">
+                    <div class="flex items-center gap-3">
+                        <img src="${product.image}" class="w-14 h-14 rounded-xl object-cover" alt="">
+                        <div class="flex-1 min-w-0">
+                            <span class="text-[10px] font-black text-fire-orange" dir="ltr">${product.sku}</span>
+                            <h4 class="font-bold text-sm truncate">${product.title}</h4>
+                            <p class="text-base font-black text-white">${product.price} ₪</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        ${product.finished ? '<span class="flex-1 text-center text-xs font-bold text-gray-400 py-2.5">الصنف منتهي</span>' : '<button onclick="addToCart(\''+product.id+'\'); closeReelModal();" class="flex-1 bg-fire-gradient text-white font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5"><i class="fa-solid fa-cart-plus"></i> أضف للسلة</button>'}
+                        <button onclick="closeReelModal(); openProductModal('${product.id}');" class="flex-1 px-3 bg-dark-800 border border-dark-600 text-white rounded-xl text-xs font-bold">عرض المنتج</button>
+                    </div>
+                </div>` : '';
             const info = type === 'shoppable'
-                ? `<div class="relative z-10 p-5 space-y-3 mt-auto">
-                    <h3 class="text-lg font-black text-white">${item.title || 'فيديو المتجر'}</h3>
-                    ${product ? `<div class="bg-dark-900/95 backdrop-blur-md border border-fire-red/50 p-3.5 rounded-2xl space-y-3">
-                        <div class="flex items-center gap-3">
-                            <img src="${product.image}" class="w-14 h-14 rounded-xl object-cover" alt="">
-                            <div class="flex-1 min-w-0">
-                                <span class="text-[10px] font-black text-fire-orange" dir="ltr">${product.sku}</span>
-                                <h4 class="font-bold text-sm truncate">${product.title}</h4>
-                                <p class="text-base font-black text-white">${product.price} ₪</p>
-                            </div>
+                ? `<div id="reel-product-promo" class="relative z-10 p-5 space-y-3 mt-auto">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-lg font-black text-white">${item.title || 'فيديو المتجر'}</h3>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="reel-promo-countdown" class="w-7 h-7 rounded-full border-2 border-fire-orange text-white text-xs font-black flex items-center justify-center bg-black/70">5</span>
+                            <button id="reel-promo-dismiss" type="button" onclick="dismissReelProductPromo()" aria-label="إخفاء بطاقة المنتج" class="hidden w-7 h-7 rounded-full bg-black/75 border border-white/50 text-white items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                         </div>
-                        <div class="flex gap-2">
-                            ${product.finished?'<span class="flex-1 text-center text-xs font-bold text-gray-400 py-2.5">الصنف منتهي</span>':'<button onclick="addToCart(\''+product.id+'\'); closeReelModal();" class="flex-1 bg-fire-gradient text-white font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5"><i class="fa-solid fa-cart-plus"></i> أضف للسلة</button>'}
-                            <button onclick="closeReelModal(); openProductModal('${product.id}');" class="px-3 bg-dark-800 border border-dark-600 text-white rounded-xl text-xs font-bold">التفاصيل</button>
-                        </div>
-                    </div>` : ''}
+                    </div>
+                    ${linkedProductCard}
                 </div>`
-                : `<div class="relative z-10 p-6 bg-dark-900/90 backdrop-blur-md border-t border-dark-600 mt-auto">
+                : `<div class="relative z-10 p-6 bg-dark-900/90 backdrop-blur-md border-t border-dark-600 mt-auto space-y-3">
                     <div class="text-yellow-400 text-sm mb-2">${'★'.repeat(Math.max(0, Math.min(5, Number(item.rating) || 5)))}</div>
                     <p class="text-base font-bold text-white mb-3">${escapeReviewText(item.quote || '')}</p>
                     <div class="flex items-center gap-2 text-xs text-gray-300 font-bold"><i class="fa-solid fa-circle-check text-green-400"></i><span>${escapeReviewText(item.customer || '')}</span></div>
-                    ${type === 'customer-review' && product ? `<button onclick="closeReelModal();openProductModal('${product.id}')" class="mt-3 w-full bg-fire-gradient text-white rounded-xl py-2.5 text-xs font-extrabold">عرض المنتج والتقييم</button>` : ''}
+                    ${linkedProductCard}
                 </div>`;
 
             body.innerHTML = `
@@ -2445,6 +2466,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const modal = document.getElementById('reel-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (type === 'shoppable') startReelProductPromoCountdown();
             const player = body.querySelector('video');
             if (player) {
                 player.addEventListener('error', () => {
@@ -2463,6 +2485,36 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }
         }
 
+        let reelProductPromoTimer = null;
+        function startReelProductPromoCountdown() {
+            if (reelProductPromoTimer) clearInterval(reelProductPromoTimer);
+            const counter = document.getElementById('reel-promo-countdown');
+            const dismiss = document.getElementById('reel-promo-dismiss');
+            if (!counter || !dismiss) return;
+            let seconds = 5;
+            counter.textContent = String(seconds);
+            counter.classList.remove('hidden');
+            dismiss.classList.add('hidden');
+            reelProductPromoTimer = setInterval(() => {
+                seconds -= 1;
+                if (seconds <= 0) {
+                    clearInterval(reelProductPromoTimer);
+                    reelProductPromoTimer = null;
+                    counter.classList.add('hidden');
+                    dismiss.classList.remove('hidden');
+                    dismiss.classList.add('flex');
+                    return;
+                }
+                counter.textContent = String(seconds);
+            }, 1000);
+        }
+
+        function dismissReelProductPromo() {
+            if (reelProductPromoTimer) clearInterval(reelProductPromoTimer);
+            reelProductPromoTimer = null;
+            document.getElementById('reel-product-promo')?.classList.add('hidden');
+        }
+
         function moveReel(direction) {
             if (!reelViewerState) return;
             const items = getReelViewerItems(reelViewerState.type);
@@ -2476,6 +2528,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
 
         function closeReelModal() {
+            if (reelProductPromoTimer) clearInterval(reelProductPromoTimer);
+            reelProductPromoTimer = null;
             const modal = document.getElementById('reel-modal');
             const player = document.querySelector('#reel-modal-body video');
             if (player) {
@@ -3586,8 +3640,11 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }
 
             // Populate Product Dropdown for Shoppable Reels
+            const productOptions = '<option value="">بدون ربط بمنتج</option>' + appState.products.map(p => `<option value="${p.id}">[${p.sku}] ${p.title} - ${p.price} ₪</option>`).join('');
             const prodSelect = document.getElementById('reel-product-select');
-            prodSelect.innerHTML = appState.products.map(p => `<option value="${p.id}">[${p.sku}] ${p.title} - ${p.price} ₪</option>`).join('');
+            if (prodSelect) prodSelect.innerHTML = productOptions;
+            const feedbackProductSelect = document.getElementById('fb-reel-product-select');
+            if (feedbackProductSelect) feedbackProductSelect.innerHTML = productOptions;
 
             // Shoppable Reels List
             document.getElementById('admin-shoppable-reels-list').innerHTML = appState.shoppableReels.map(r => `
@@ -3727,12 +3784,13 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             e.preventDefault();
             const drafts = pendingReelUploads.shoppable;
             if (!drafts.length) return showToast('ارفع فيديو واحداً على الأقل أولاً.', 'error');
-            const productId = document.getElementById('reel-product-select').value;
+            const productId = document.getElementById('reel-product-select').value || '';
+            const openProductOnTap = !!document.getElementById('reel-open-product-on-tap')?.checked && !!productId;
             const theme = document.getElementById('reel-theme-target').value || 'both';
             const records = drafts.map((draft, index) => ({
                 id: 'sr_' + Date.now() + '_' + index, theme,
                 title: draft.title.trim(), cover: draft.cover, videoUrl: draft.videoUrl,
-                productId, views: 'ريل'
+                productId, openProductOnTap, views: 'ريل'
             }));
             appState.shoppableReels.unshift(...records);
             pendingReelUploads.shoppable = [];
@@ -3753,8 +3811,9 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const drafts = pendingReelUploads.feedback;
             if (!drafts.length) return showToast('ارفع فيديو واحداً على الأقل أولاً.', 'error');
             const theme = document.getElementById('fb-reel-theme-target').value || 'both';
+            const productId = document.getElementById('fb-reel-product-select')?.value || '';
             const records = drafts.map((draft, index) => ({
-                id: 'fr_' + Date.now() + '_' + index, theme,
+                id: 'fr_' + Date.now() + '_' + index, theme, productId,
                 customer: draft.customer.trim(), quote: draft.quote.trim(),
                 title: draft.title.trim(), cover: draft.cover, videoUrl: draft.videoUrl, rating: 5
             }));
