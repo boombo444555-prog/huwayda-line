@@ -1471,6 +1471,16 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         const expandedShelfProducts = new Set();
 
         async function saveState() {
+            try{
+                const previous=JSON.parse(localStorage.getItem('huwayda_line_state')||'null');
+                if(previous&&Array.isArray(previous.products)&&Array.isArray(appState.products)){
+                    const before=new Map(previous.products.map(p=>[String(p.id),p]));
+                    if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];
+                    const source=window.__huwaydaPriceChangeSource||'تعديل سعر';
+                    appState.products.forEach((p,index)=>{const old=before.get(String(p.id));if(old&&Number(old.price)!==Number(p.price)){appState.priceHistory.unshift({id:'ph_'+Date.now()+'_'+index,productId:p.id,sku:p.sku||old.sku||'',title:p.title||old.title||'',oldPrice:Number(old.price)||0,newPrice:Number(p.price)||0,source,createdAt:new Date().toISOString()});}});
+                }
+            }catch(e){}
+            window.__huwaydaPriceChangeSource=null;
             localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
             renderAll();
             if (!supabaseClient) return;
@@ -3399,7 +3409,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
             if(existingProduct){
                 const idx=appState.products.findIndex(p=>p.id===editId);
-                if(idx>-1){const oldPrice=Number(appState.products[idx].price)||0;if(oldPrice!==price){if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];appState.priceHistory.unshift({id:'ph_'+Date.now()+'_'+idx,productId:editId,sku:appState.products[idx].sku||sku,title:appState.products[idx].title||title,oldPrice,newPrice:price,source:'تعديل منتج',createdAt:new Date().toISOString()});}appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications,visibleSpecifications,flashDeal};showToast('تم تحديث بيانات المنتج بنجاح!');}
+                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications,visibleSpecifications,flashDeal};showToast('تم تحديث بيانات المنتج بنجاح!');}
             }else{
                 appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme,visibleSpecifications,flashDeal});
                 showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
@@ -3615,9 +3625,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const preview=changes.slice(0,12).map(p=>(p.title||p.sku)+': '+(Number(p.price)||0)+' ← '+price+' ₪').join('\\n');
             const suffix=changes.length>12?'\\n... و'+(changes.length-12)+' منتجات أخرى':'';
             if(!confirm('مراجعة التعديل قبل الاعتماد\\nعدد المنتجات التي سيتغير سعرها: '+changes.length+'\\n\\n'+preview+suffix+'\\n\\nهل تعتمد التغييرات؟'))return;
-            if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];
-            const now=new Date().toISOString();
-            changes.forEach((p,i)=>{appState.priceHistory.unshift({id:'ph_bulk_'+Date.now()+'_'+i,productId:p.id,sku:p.sku||'',title:p.title||'',oldPrice:Number(p.price)||0,newPrice:price,source:'تعديل جماعي مع مراجعة',createdAt:now});p.price=price;});
+            changes.forEach(p=>{p.price=price;});
+            window.__huwaydaPriceChangeSource='تعديل جماعي مع مراجعة';
             saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم اعتماد السعر الموحد وتسجيل '+changes.length+' تغيير في سجل الأسعار.');
         }
         function renderPriceHistory(){
