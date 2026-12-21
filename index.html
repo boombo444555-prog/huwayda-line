@@ -782,9 +782,17 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     <i class="fa-solid fa-comments"></i> مراجعة التعليقات
                     <span id="pending-reviews-badge" class="bg-fire-red text-white text-xs px-2 py-0.5 rounded-full">0</span>
                 </button>
+                <button onclick="switchAdminTab('price-history')" id="admin-tab-btn-price-history" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-clock-rotate-left text-amber-300"></i> سجل تغييرات الأسعار</button>
                 <button onclick="switchAdminTab('staff-activity')" id="admin-tab-btn-staff-activity" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-clipboard-list text-sky-300"></i> سجل حركات الموظفين
                 </button>
+            </div>
+
+            <div id="admin-tab-price-history" class="admin-tab-content hidden space-y-6">
+                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between gap-3"><div><h3 class="text-xl font-black">سجل تغييرات الأسعار</h3><p class="text-xs text-gray-400 mt-1">كل تعديل سعر فردي أو جماعي مسجل مع السعر السابق والجديد.</p></div><button type="button" onclick="renderPriceHistory()" class="bg-dark-700 px-3 py-2 rounded-lg text-xs font-bold">تحديث</button></div>
+                    <div id="price-history-list" class="space-y-2"><p class="text-sm text-gray-400">لا توجد تغييرات مسجلة.</p></div>
+                </div>
             </div>
 
             <div id="admin-tab-staff-activity" class="admin-tab-content hidden space-y-6">
@@ -940,6 +948,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <button type="button" onclick="toggleSelectAllAdminProducts()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">تحديد الكل الظاهر</button>
                             <div id="admin-products-move-target" class="relative min-w-[220px] flex-1"></div>
                             <button type="button" onclick="moveSelectedAdminProducts()" class="px-4 py-2 rounded-lg bg-fire-gradient text-white text-xs font-black"><i class="fa-solid fa-arrow-right-arrow-left ml-1"></i> نقل المحدد</button>
+                            <button type="button" onclick="bulkSetProductPrice()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-black"><i class="fa-solid fa-tag ml-1"></i> تثبيت سعر للمحدد</button>
                             <button type="button" onclick="clearAdminProductSelection()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">إلغاء التحديد</button>
                         </div>
                     </div>
@@ -2846,6 +2855,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
             if (tabName === 'analytics') loadSiteAnalytics();
             if (tabName === 'staff-activity') renderStaffActivityLog();
+            if (tabName === 'price-history') renderPriceHistory();
         }
 
         const SOCIAL_LINK_FIELDS = [
@@ -3212,7 +3222,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(!image){showToast('ارفع صورة المنتج الرئيسية أولاً.','error');return;}
             if(existingProduct){
                 const idx=appState.products.findIndex(p=>p.id===editId);
-                if(idx>-1){appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications,visibleSpecifications,flashDeal};showToast('تم تحديث بيانات المنتج بنجاح!');}
+                if(idx>-1){const oldPrice=Number(appState.products[idx].price)||0;if(oldPrice!==price){if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];appState.priceHistory.unshift({id:'ph_'+Date.now()+'_'+idx,productId:editId,sku:appState.products[idx].sku||sku,title:appState.products[idx].title||title,oldPrice,newPrice:price,source:'تعديل منتج',createdAt:new Date().toISOString()});}appState.products[idx]={...appState.products[idx],category,audience,sku,title,price,sizes,stockQuantity,badge,image,image2,description,theme,specifications,visibleSpecifications,flashDeal};showToast('تم تحديث بيانات المنتج بنجاح!');}
             }else{
                 appState.products.unshift({id:'prod_'+Date.now(),sku,audience,specifications,title,category,price,sizes,stockQuantity,badge,image,image2,description,theme,visibleSpecifications,flashDeal});
                 showToast('تمت إضافة المنتج بكود ('+sku+') بنجاح!');
@@ -3380,6 +3390,29 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         function clearAdminProductSelection(){selectedAdminProductIds.clear();renderAdminProductsTable();}
         function renderAdminProductBulkBar(){const bar=document.getElementById('admin-products-bulk-bar'),count=document.getElementById('admin-products-selected-count');if(bar)bar.classList.toggle('hidden',selectedAdminProductIds.size===0);if(count)count.textContent=selectedAdminProductIds.size+' محدد';}
         function moveSelectedAdminProducts(){const target=adminProductsMoveTarget;if(!target)return showToast('اختر القسم الذي تريد نقل المنتجات إليه.','error');const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));if(!products.length)return clearAdminProductSelection();if(!confirm('سيتم نقل '+products.length+' منتج إلى قسم "'+adminProductCategoryName(target)+'". هل تريد المتابعة؟'))return;products.forEach(p=>p.category=target);saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم نقل '+products.length+' منتج بنجاح.');}
+        function bulkSetProductPrice(){
+            const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));
+            if(!products.length)return showToast('حدد المنتجات أولاً.','warning');
+            const raw=prompt('أدخل السعر الموحد الجديد بالشيكل للمنتجات المحددة ('+products.length+' منتج):','');
+            if(raw===null)return;
+            const price=Number(String(raw).trim().replace(',','.'));
+            if(!Number.isFinite(price)||price<0)return showToast('أدخل سعراً صحيحاً أكبر من أو يساوي صفر.','error');
+            const changes=products.filter(p=>(Number(p.price)||0)!==price);
+            if(!changes.length)return showToast('كل المنتجات المحددة تحمل هذا السعر بالفعل.','warning');
+            const preview=changes.slice(0,12).map(p=>(p.title||p.sku)+': '+(Number(p.price)||0)+' ← '+price+' ₪').join('\\n');
+            const suffix=changes.length>12?'\\n... و'+(changes.length-12)+' منتجات أخرى':'';
+            if(!confirm('مراجعة التعديل قبل الاعتماد\\nعدد المنتجات التي سيتغير سعرها: '+changes.length+'\\n\\n'+preview+suffix+'\\n\\nهل تعتمد التغييرات؟'))return;
+            if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];
+            const now=new Date().toISOString();
+            changes.forEach((p,i)=>{appState.priceHistory.unshift({id:'ph_bulk_'+Date.now()+'_'+i,productId:p.id,sku:p.sku||'',title:p.title||'',oldPrice:Number(p.price)||0,newPrice:price,source:'تعديل جماعي مع مراجعة',createdAt:now});p.price=price;});
+            saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم اعتماد السعر الموحد وتسجيل '+changes.length+' تغيير في سجل الأسعار.');
+        }
+        function renderPriceHistory(){
+            const host=document.getElementById('price-history-list');if(!host)return;
+            const rows=Array.isArray(appState.priceHistory)?appState.priceHistory:[];
+            if(!rows.length){host.innerHTML='<p class="text-sm text-gray-400">لا توجد تغييرات أسعار مسجلة حتى الآن.</p>';return;}
+            host.innerHTML=rows.slice(0,250).map(row=>'<article class="rounded-xl border border-dark-600 bg-dark-900 p-3 flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><p class="text-sm font-bold">'+escapeReviewText(row.title||row.sku||'منتج')+'</p><p class="text-[10px] text-gray-500">'+escapeReviewText(row.sku||'')+' • '+escapeReviewText(row.source||'تعديل')+'</p><p class="text-[10px] text-gray-500">'+(row.createdAt?new Date(row.createdAt).toLocaleString('ar-PS'):'')+'</p></div><div class="flex items-center gap-2 text-xs font-black" dir="ltr"><span class="text-gray-400 line-through">'+Number(row.oldPrice||0)+' ₪</span><i class="fa-solid fa-arrow-left text-gray-500"></i><span class="text-fire-orange">'+Number(row.newPrice||0)+' ₪</span></div></article>').join('');
+        }
         function renderAdminProductsTable(){
             const products=appState.products||[],query=(document.getElementById('admin-products-search')?.value||'').trim().toLowerCase(),filter=adminProductsCategoryFilter;
             document.getElementById('admin-products-count').textContent=products.length;
