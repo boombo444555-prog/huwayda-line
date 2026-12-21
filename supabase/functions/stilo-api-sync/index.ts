@@ -54,7 +54,6 @@ Deno.serve(async (req: Request) => {
     const token = String(loginData.auth_token);
     const headers = { Accept: "application/json" };
 
-    const pagesResponse = await fetch("https://stilo.ps/api/v1/products?per_page=100", { headers });
     // The documented products endpoint expects auth_token as a query parameter.
     const pageUrl = new URL("https://stilo.ps/api/v1/products");
     pageUrl.searchParams.set("auth_token", token);
