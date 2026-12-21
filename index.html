@@ -768,6 +768,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             <!-- Admin Navigation Tabs -->
             <div id="admin-navigation-tabs" class="w-full min-w-0 flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
                 <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-chart-line text-emerald-400"></i> الإحصائيات</button>
+                <button onclick="switchAdminTab('inventory')" id="admin-tab-btn-inventory" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-boxes-stacked text-emerald-300"></i> المخزون السريع</button>
                 <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-shirt"></i> إدارة المنتجات والموديلات
                 </button>
@@ -869,6 +870,14 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     <p class="text-sm text-gray-400">اختر الصنف، حدّد سعر العرض، ثم فعّل الصفقة حسب الكمية أو حسب تاريخ ووقت البداية والنهاية.</p>
                 </div>
                 <div id="flash-deal-manager-host" class="w-full"></div>
+            </div>
+
+            <div id="admin-tab-inventory" class="admin-tab-content hidden space-y-4">
+                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2"><div><h3 class="text-lg font-black">المخزون السريع</h3><p class="text-xs text-gray-400">واجهة مبسطة للهاتف لتعديل الكميات بدون فتح نموذج المنتج الكامل.</p></div><button type="button" onclick="renderQuickInventory()" class="bg-dark-700 px-3 py-2 rounded-lg text-xs font-bold">تحديث</button></div>
+                    <input id="quick-inventory-search" oninput="renderQuickInventory()" placeholder="ابحث باسم المنتج أو الكود..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white">
+                    <div id="quick-inventory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
             </div>
 
             <!-- TAB 1: PRODUCTS MANAGEMENT -->
@@ -2954,6 +2963,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
             if (tabName === 'analytics') loadSiteAnalytics();
             if (tabName === 'staff-activity') renderStaffActivityLog();
+            if (tabName === 'inventory') renderQuickInventory();
             if (tabName === 'price-history') renderPriceHistory();
             if (tabName === 'security') renderDeletePinStatus();
         }
@@ -3465,6 +3475,18 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         let adminProductsView=localStorage.getItem('huwayda_admin_products_view')||'large';
         let selectedAdminProductIds=new Set();
         function setAdminProductsView(view){if(!['table','large','small','tree'].includes(view))return;adminProductsView=view;localStorage.setItem('huwayda_admin_products_view',view);renderAdminProductsTable();}
+        function renderQuickInventory(){
+            const host=document.getElementById('quick-inventory-list');if(!host)return;
+            const q=(document.getElementById('quick-inventory-search')?.value||'').trim().toLowerCase();
+            const rows=(appState.products||[]).filter(p=>!q||String(p.title||'').toLowerCase().includes(q)||String(p.sku||'').toLowerCase().includes(q));
+            if(!rows.length){host.innerHTML='<p class="text-xs text-gray-500">لا توجد منتجات مطابقة.</p>';return;}
+            host.innerHTML=rows.map(p=>'<article class="rounded-xl border border-dark-600 bg-dark-900 p-3 flex items-center gap-3"><img src="'+escapeReviewText(p.image||'')+'" alt="" class="w-14 h-14 rounded-lg object-cover bg-dark-800"><div class="min-w-0 flex-1"><p class="text-sm font-bold line-clamp-2">'+escapeReviewText(p.title||'منتج')+'</p><p class="text-[10px] text-gray-500" dir="ltr">'+escapeReviewText(p.sku||'')+'</p><p class="text-xs mt-1 '+(Number(p.stockQuantity)>0?'text-emerald-300':'text-amber-300')+'">المتوفر: <strong>'+Math.max(0,Number(p.stockQuantity)||0)+'</strong></p></div><div class="flex flex-col gap-1"><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',1)" class="w-10 h-10 rounded-lg bg-emerald-600 text-white font-black">+</button><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',-1)" class="w-10 h-10 rounded-lg bg-dark-700 text-white font-black">−</button></div></article>').join('');
+        }
+        function adjustQuickInventory(productId,delta){
+            const product=appState.products.find(p=>String(p.id)===String(productId));if(!product)return;
+            product.stockQuantity=Math.max(0,Math.floor(Number(product.stockQuantity)||0)+Number(delta||0));
+            saveState();renderQuickInventory();showToast('تم تحديث مخزون '+(product.title||'المنتج')+'.');
+        }
         function adminProductCategoryName(id){return appState.categories.find(c=>String(c.id)===String(id))?.name||String(id||'بدون قسم');}
         function adminProductCategoryOptions(){const walk=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).flatMap(c=>[{id:c.id,name:c.name,depth},...walk(c.id,depth+1)]);return walk();}
         let adminProductsCategoryFilter='';
