@@ -1085,6 +1085,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                             <label class="block text-xs text-gray-400">غلاف موحد اختياري لكل الفيديوهات (اتركه فارغاً لإنشاء غلاف تلقائي لكل فيديو)</label>
                             <input type="file" accept="image/*" onchange="uploadSelectedMedia(this,'fb-reel-cover','image')" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2 text-xs text-white">
                             <input type="hidden" id="fb-reel-cover">
+                            <label class="block text-xs text-gray-400">ربط فيديو التقييم بمنتج (اختياري)</label>
+                            <select id="fb-reel-product-select" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="">بدون ربط بمنتج</option></select>
                             <label class="block text-xs text-gray-400">الثيم الذي يظهر فيه رأي العميل</label>
                             <select id="fb-reel-theme-target" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3.5 py-2 text-sm text-white"><option value="both">كلا الثيمين</option><option value="fire">الرياضي الناري</option><option value="cute">البناتي الزهري</option></select>
                             <button type="submit" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-xs font-extrabold">إضافة إلى تجارب العملاء</button>
@@ -1965,14 +1967,18 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         function renderFeedbackReels() {
             const container = document.getElementById('feedback-reels-grid');
-            const adminCards = appState.feedbackReels.filter(fb => !!fb.videoUrl && (!fb.theme || fb.theme === 'both' || fb.theme === activeTheme)).map(fb => `
+            const adminCards = appState.feedbackReels.filter(fb => !!fb.videoUrl && (!fb.theme || fb.theme === 'both' || fb.theme === activeTheme)).map(fb => {
+                const linkedProduct = appState.products.find(p => p.id === fb.productId);
+                return `
                 <div onclick="openFeedbackReelModal('${fb.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
                     <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
                     <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">${'<i class="fa-solid fa-star"></i>'.repeat(Math.max(0,Math.min(5,Number(fb.rating)||5)))}</div>
                     <div class="absolute inset-0 flex items-center justify-center opacity-80"><div class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></div></div>
-                    <div class="absolute bottom-3 inset-x-3"><p class="text-xs text-gray-200 italic mb-1.5 line-clamp-2">"${escapeReviewText(fb.quote)}"</p><span class="text-xs font-extrabold text-white">${escapeReviewText(fb.customer)}</span></div>
-                </div>`).join('');
+                    <div class="absolute bottom-3 inset-x-3"><p class="text-xs text-gray-200 italic mb-1.5 line-clamp-2">"${escapeReviewText(fb.quote)}"</p><span class="text-xs font-extrabold text-white">${escapeReviewText(fb.customer)}</span>
+                    ${linkedProduct ? '<span class="block mt-1 text-[10px] text-fire-orange font-bold">المنتج: '+escapeReviewText(linkedProduct.title)+'</span>' : ''}
+                    </div>
+                </div>`}).join('');
             const selectedReviewCards = appState.reviews.filter(review =>
                 review.status === 'approved' && review.featuredHome &&
                 (review.media || []).some(file => file.type === 'video' && file.url)
@@ -2393,7 +2399,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const safeIndex = Math.max(0, Math.min(index, items.length - 1));
             reelViewerState.index = safeIndex;
             const item = items[safeIndex];
-            const product = (type === 'shoppable' || type === 'customer-review') ? appState.products.find(p => p.id === item.productId) : null;
+            const product = appState.products.find(p => p.id === item.productId) || null;
             const body = document.getElementById('reel-modal-body');
             const oldPlayer = body.querySelector('video');
             if (oldPlayer) {
@@ -2405,7 +2411,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const info = type === 'shoppable'
                 ? `<div class="relative z-10 p-5 space-y-3 mt-auto">
                     <h3 class="text-lg font-black text-white">${item.title || 'فيديو المتجر'}</h3>
-                    ${product ? `<div class="bg-dark-900/95 backdrop-blur-md border border-fire-red/50 p-3.5 rounded-2xl space-y-3">
+                    ${product ? `<div id="reel-product-promo" class="relative bg-dark-900/95 backdrop-blur-md border border-fire-red/50 p-3.5 rounded-2xl space-y-3">
+                        <button type="button" onclick="document.getElementById('reel-product-promo')?.classList.add('hidden')" aria-label="إخفاء عرض المنتج" class="absolute top-2 left-2 z-20 w-8 h-8 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                         <div class="flex items-center gap-3">
                             <img src="${product.image}" class="w-14 h-14 rounded-xl object-cover" alt="">
                             <div class="flex-1 min-w-0">
@@ -2424,7 +2431,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     <div class="text-yellow-400 text-sm mb-2">${'★'.repeat(Math.max(0, Math.min(5, Number(item.rating) || 5)))}</div>
                     <p class="text-base font-bold text-white mb-3">${escapeReviewText(item.quote || '')}</p>
                     <div class="flex items-center gap-2 text-xs text-gray-300 font-bold"><i class="fa-solid fa-circle-check text-green-400"></i><span>${escapeReviewText(item.customer || '')}</span></div>
-                    ${type === 'customer-review' && product ? `<button onclick="closeReelModal();openProductModal('${product.id}')" class="mt-3 w-full bg-fire-gradient text-white rounded-xl py-2.5 text-xs font-extrabold">عرض المنتج والتقييم</button>` : ''}
+                    ${product ? `<button onclick="closeReelModal();openProductModal('${product.id}')" class="mt-3 w-full bg-fire-gradient text-white rounded-xl py-2.5 text-xs font-extrabold">عرض المنتج المرتبط</button>` : ''}
                 </div>`;
 
             body.innerHTML = `
@@ -2442,6 +2449,8 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 ${info}
             `;
 
+            const promo = document.getElementById('reel-product-promo');
+            if (promo) setTimeout(() => { if (promo.isConnected) promo.classList.add('hidden'); }, 5000);
             const modal = document.getElementById('reel-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3405,7 +3414,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         const CATEGORY_TREE_PALETTE=['#ff6b35','#3b9cff','#a78bfa','#22c55e','#ec4899','#eab308','#14b8a6','#f97316'];
         let adminCategoryTreeOpen=false;
-        function getCategoryTreeColor(cat){const root=getCategoryRoot(cat)||cat;const roots=appState.categories.filter(c=>!c.parentId).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));return CATEGORY_TREE_PALETTE[Math.max(0,roots.findIndex(c=>c.id===root.id))%CATEGORY_TREE_PALETTE.length];}
+        function getCategoryTreeColor(cat){const root=getCategoryRoot(cat)||cat;const roots=appState.categories.filter(c=>!c.parentId).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));const fallback=CATEGORY_TREE_PALETTE[Math.max(0,roots.findIndex(c=>c.id===root.id))%CATEGORY_TREE_PALETTE.length];const chosen=String(cat?.treeColor||root?.treeColor||fallback);return /^#[0-9a-f]{6}$/i.test(chosen)?chosen:fallback;}
         function getOrderedCategoryTree(parentId=null){const children=appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));return children.flatMap(c=>[c,...getOrderedCategoryTree(c.id)]);}
         function renderAdminCategoryTreeNodes(parentId=null,depth=0){return appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{const color=getCategoryTreeColor(cat);return '<div style="margin-right:'+(depth*18)+'px"><button type="button" onclick="focusAdminCategory(\''+escapeReviewText(cat.id)+'\')" class="w-full flex items-center gap-2 text-right rounded-lg px-3 py-2 mb-1 border" style="border-color:'+color+'88;background:'+color+(depth?'18':'25')+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'" style="color:'+color+'"></i><span class="text-xs font-bold text-white">'+escapeReviewText(cat.name)+'</span></button>'+renderAdminCategoryTreeNodes(cat.id,depth+1)+'</div>';}).join('');}
         function toggleAdminCategoryTree(){adminCategoryTreeOpen=!adminCategoryTreeOpen;const panel=document.getElementById('admin-category-tree'),button=document.getElementById('admin-category-tree-toggle');if(panel){panel.classList.toggle('hidden',!adminCategoryTreeOpen);panel.innerHTML=adminCategoryTreeOpen?renderAdminCategoryTreeNodes():'';}if(button)button.innerHTML='<i class="fa-solid fa-sitemap ml-1"></i> '+(adminCategoryTreeOpen?'إخفاء شجرة الأصناف':'عرض شجرة الأصناف');}
@@ -3429,6 +3438,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label class="text-[11px] text-gray-400">اسم القسم<input id="cat-edit-name-${idx}" value="${escapeReviewText(cat.name)}" ${locked?'disabled':''} class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50"></label>
+                        <label class="text-[11px] text-gray-400">لون القسم في شجرة المنتجات<input type="color" id="cat-edit-color-${idx}" value="${/^#[0-9a-f]{6}$/i.test(cat.treeColor||'')?cat.treeColor:'#f97316'}" ${locked?'disabled':''} class="mt-1 w-full h-10 bg-dark-800 border border-dark-600 rounded-lg px-2 py-1 disabled:opacity-50"></label>
                         <label class="text-[11px] text-gray-400">نقله إلى قسم رئيسي / تحويله لرئيسي<select id="cat-edit-parent-${idx}" ${locked?'disabled':''} class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white disabled:opacity-50">${parentOptions}</select></label>
                         ${!parent?`<label class="text-[11px] text-gray-400">بادئة كود المنتجات للقسم الرئيسي<input id="cat-edit-prefix-${idx}" value="${escapeReviewText(cat.prefix||'PR')}" maxlength="6" ${locked?'disabled':''} dir="ltr" class="mt-1 w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white uppercase disabled:opacity-50"></label>`:''}
                     </div>
@@ -3476,6 +3486,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const name=document.getElementById('cat-edit-name-'+index)?.value.trim();
             const parentId=document.getElementById('cat-edit-parent-'+index)?.value||null;
             const icon=document.getElementById('cat-edit-icon-'+index)?.value||'fa-folder';
+            const treeColor=document.getElementById('cat-edit-color-'+index)?.value||cat.treeColor||'#f97316';
             const whatsappTarget=document.getElementById('cat-edit-whatsapp-'+index)?.value||'';
             const prefixInput=document.getElementById('cat-edit-prefix-'+index);
             const newPrefix=prefixInput?String(prefixInput.value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''):String(cat.prefix||'PR').toUpperCase();
@@ -3489,7 +3500,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(!parentId&&(!newPrefix||newPrefix.length>6))return showToast('أدخل بادئة كود صحيحة من حرف إلى 6 أحرف/أرقام.','warning');
             const oldRoot=getCategoryRoot(cat);
             if(!parentId&&oldRoot?.id===cat.id&&newPrefix!==cat.prefix&&appState.categories.some(x=>x.locked&&isCategoryDescendant(x.id,cat.id)))return showToast('لا يمكن تغيير البادئة لأن أحد الأقسام الفرعية مثبّت.','warning');
-            cat.name=name;cat.parentId=parentId;cat.icon=icon;cat.whatsappTarget=whatsappTarget;
+            cat.name=name;cat.parentId=parentId;cat.icon=icon;cat.treeColor=treeColor;cat.whatsappTarget=whatsappTarget;
             if(parentId){const root=getCategoryRoot(parentId);cat.prefix=root?.prefix||cat.prefix||'PR';}
             else {cat.prefix=newPrefix;}
             if(parentId!==cat.id)appState.categories.filter(x=>isCategoryDescendant(x.id,cat.id)&&!x.locked).forEach(x=>x.prefix=cat.prefix);
@@ -3587,7 +3598,9 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
             // Populate Product Dropdown for Shoppable Reels
             const prodSelect = document.getElementById('reel-product-select');
-            prodSelect.innerHTML = appState.products.map(p => `<option value="${p.id}">[${p.sku}] ${p.title} - ${p.price} ₪</option>`).join('');
+            prodSelect.innerHTML = '<option value="">بدون ربط بمنتج (ريل عام)</option>' + appState.products.map(p => `<option value="${p.id}">[${p.sku}] ${p.title} - ${p.price} ₪</option>`).join('');
+            const feedbackProductSelect = document.getElementById('fb-reel-product-select');
+            if (feedbackProductSelect) feedbackProductSelect.innerHTML = '<option value="">بدون ربط بمنتج</option>' + appState.products.map(p => `<option value="${p.id}">[${p.sku}] ${p.title} - ${p.price} ₪</option>`).join('');
 
             // Shoppable Reels List
             document.getElementById('admin-shoppable-reels-list').innerHTML = appState.shoppableReels.map(r => `
@@ -3753,8 +3766,9 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const drafts = pendingReelUploads.feedback;
             if (!drafts.length) return showToast('ارفع فيديو واحداً على الأقل أولاً.', 'error');
             const theme = document.getElementById('fb-reel-theme-target').value || 'both';
+            const productId = document.getElementById('fb-reel-product-select')?.value || '';
             const records = drafts.map((draft, index) => ({
-                id: 'fr_' + Date.now() + '_' + index, theme,
+                id: 'fr_' + Date.now() + '_' + index, theme, productId,
                 customer: draft.customer.trim(), quote: draft.quote.trim(),
                 title: draft.title.trim(), cover: draft.cover, videoUrl: draft.videoUrl, rating: 5
             }));
