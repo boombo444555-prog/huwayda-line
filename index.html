@@ -3001,7 +3001,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const active=sessionStorage.getItem('huwayda_admin_tab')||'products';if(p.hiddenTabs[active]){const next=HUWAYDA_ADMIN_SECTIONS.find(x=>!p.hiddenTabs[x.id]);if(next)switchAdminTab(next.id)}
             renderAdminVisibilityControls();
         }
-        function showAllAdminSections(){const p=getHuwaydaAdminPrefs();p.hiddenTabs={};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);renderAdminVisibilityControls()}
+        function showAllAdminSections(){const p=getHuwaydaAdminPrefs();p.hiddenTabs=Object.fromEntries(HUWAYDA_ADMIN_SECTIONS.map(x=>[x.id,false]));localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);renderAdminVisibilityControls()}
         function saveHuwaydaAdminVisibility(){const p=getHuwaydaAdminPrefs();p.hidden={imageArchive:!!document.getElementById('hl-hide-image-archive')?.checked,staffActivity:!!document.getElementById('hl-hide-staff-activity')?.checked,priceHistory:!!document.getElementById('hl-hide-price-history')?.checked,oldSupplierTools:!!document.getElementById('hl-hide-old-supplier-tools')?.checked};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p)}
         function applyHuwaydaAdminVisibility(p=getHuwaydaAdminPrefs()){
             HUWAYDA_ADMIN_SECTIONS.forEach(item=>{const hide=!!p.hiddenTabs[item.id],b=document.getElementById('admin-tab-btn-'+item.id),v=document.getElementById('admin-tab-'+item.id);if(b)b.classList.toggle('hidden',hide);if(v)v.classList.toggle('hidden',hide)});
