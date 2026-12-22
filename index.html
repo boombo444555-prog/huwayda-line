@@ -710,6 +710,32 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         .admin-pin-key{min-height:44px;border:1px solid #3f3f46;border-radius:12px;background:#171717;color:#fff;font-size:1.15rem;font-weight:800;transition:background .15s,border-color .15s,transform .15s}
         .admin-pin-key:active{background:#292524;border-color:#f97316;transform:scale(.97)}
         .admin-pin-key:focus-visible{outline:2px solid #f97316;outline-offset:2px}
+
+/* Admin readability system — centralized, adjustable, isolated from storefront themes */
+:root{--hl-admin-bg:#0b0c10;--hl-admin-card:#13161f;--hl-admin-border:#3b4252;--hl-admin-text:#f8fafc;--hl-admin-muted:#c0c7d2;--hl-admin-accent:#ec4899;--hl-admin-font:14px}
+#admin-panel-view{background:var(--hl-admin-bg)!important;color:var(--hl-admin-text);font-size:var(--hl-admin-font)}
+#admin-panel-view [class*="bg-dark-"]{background-color:var(--hl-admin-card)!important}
+#admin-panel-view [class*="border-dark-"]{border-color:var(--hl-admin-border)!important}
+#admin-panel-view [class~="text-white"]{color:var(--hl-admin-text)!important}
+#admin-panel-view [class~="text-gray-300"],#admin-panel-view [class~="text-gray-400"],#admin-panel-view [class~="text-gray-500"]{color:var(--hl-admin-muted)!important}
+#admin-panel-view .admin-tab-btn{border:1px solid var(--hl-admin-border);line-height:1.45;min-height:42px}
+#admin-panel-view .admin-tab-btn.bg-fire-gradient{background:var(--hl-admin-accent)!important;color:#fff!important;border-color:var(--hl-admin-accent)!important}
+#admin-panel-view .text-yellow-400,#admin-panel-view .text-amber-300,#admin-panel-view .text-orange-300{color:#713f12!important;text-shadow:0 0 1px rgba(0,0,0,.25);-webkit-text-stroke:.15px currentColor}
+#admin-panel-view .bg-yellow-400,#admin-panel-view .bg-amber-400{border:1px solid #713f12!important}
+#admin-panel-view button,#admin-panel-view a{touch-action:manipulation}
+#admin-panel-view input,#admin-panel-view select,#admin-panel-view textarea{font-size:16px}
+#admin-panel-view .hl-admin-settings-card{background:var(--hl-admin-card)!important;border:1px solid var(--hl-admin-border)!important;border-radius:16px;padding:16px}
+#admin-panel-view .hl-admin-settings-card label{color:var(--hl-admin-text);font-weight:700}
+#admin-panel-view .hl-admin-settings-card input[type=range]{width:100%;accent-color:var(--hl-admin-accent)}
+#admin-panel-view .hl-admin-settings-card input[type=checkbox]{width:18px;height:18px;accent-color:var(--hl-admin-accent)}
+#admin-panel-view .hl-admin-settings-card .hl-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hl-admin-border)}
+#admin-panel-view .hl-admin-settings-card .hl-setting-row:last-child{border-bottom:0}
+#admin-pin-modal .admin-pin-key{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-height:54px}
+#admin-pin-modal input{font-size:20px!important;touch-action:manipulation}
+body.cute-theme #admin-panel-view{background:var(--hl-admin-bg)!important;color:var(--hl-admin-text)!important}
+body.cute-theme #admin-panel-view [class*="bg-dark-"]{background-color:var(--hl-admin-card)!important}
+body.cute-theme #admin-panel-view [class~="text-white"]{color:var(--hl-admin-text)!important}
+body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admin-panel-view [class~="text-gray-400"],body.cute-theme #admin-panel-view [class~="text-gray-500"]{color:var(--hl-admin-muted)!important}
     </style>
     <!-- ==================== ADMIN PIN MODAL ==================== -->
     <div id="admin-pin-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
@@ -805,6 +831,26 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 <button onclick="switchAdminTab('staff-activity')" id="admin-tab-btn-staff-activity" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-clipboard-list text-sky-300"></i> سجل حركات الموظفين
                 </button>
+                <button onclick="switchAdminTab('admin-settings')" id="admin-tab-btn-admin-settings" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-sliders"></i> إعدادات لوحة التحكم</button>
+            </div>
+
+            <div id="admin-tab-admin-settings" class="admin-tab-content hidden space-y-6">
+                <div class="hl-admin-settings-card space-y-3">
+                    <div><h3 class="text-xl font-black">المظهر العام للوحة التحكم</h3><p class="text-sm mt-1">تحكم مبسط بالتباين والخلفية واللون والخط، دون التأثير على واجهة الزبائن.</p></div>
+                    <label>درجة غمق الخلفية <span id="hl-admin-bg-value">50%</span><input id="hl-admin-bg-range" type="range" min="0" max="100" value="85" oninput="previewHuwaydaAdminSettings()"></label>
+                    <label>قوة اللون الزهري <span id="hl-admin-accent-value">65%</span><input id="hl-admin-accent-range" type="range" min="0" max="100" value="65" oninput="previewHuwaydaAdminSettings()"></label>
+                    <label>حجم الخط العام <span id="hl-admin-font-value">14px</span><input id="hl-admin-font-range" type="range" min="13" max="17" value="14" oninput="previewHuwaydaAdminSettings()"></label>
+                    <div class="flex flex-wrap gap-2 pt-2"><button type="button" onclick="saveHuwaydaAdminSettings()" class="bg-fire-gradient text-white rounded-xl px-5 py-2.5 text-sm font-black">حفظ المظهر</button><button type="button" onclick="resetHuwaydaAdminSettings()" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2.5 text-sm font-bold">إعادة الافتراضي</button></div>
+                    <p id="hl-admin-settings-status" class="text-xs" aria-live="polite"></p>
+                </div>
+                <div class="hl-admin-settings-card">
+                    <h3 class="text-lg font-black mb-2">إظهار وإخفاء أقسام لوحة التحكم</h3>
+                    <div class="hl-setting-row"><label for="hl-hide-image-archive">أرشيف الصور</label><input id="hl-hide-image-archive" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
+                    <div class="hl-setting-row"><label for="hl-hide-staff-activity">سجل حركة الموظفين</label><input id="hl-hide-staff-activity" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
+                    <div class="hl-setting-row"><label for="hl-hide-price-history">سجل التغييرات والأسعار</label><input id="hl-hide-price-history" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
+                    <div class="hl-setting-row"><label for="hl-hide-old-supplier-tools">أدوات الاسترداد القديمة من Stilo وNancy</label><input id="hl-hide-old-supplier-tools" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
+                    <p class="text-xs mt-3">الإخفاء لا يحذف أي بيانات أو ملفات؛ يمكنك إعادة إظهار القسم من هنا في أي وقت.</p>
+                </div>
             </div>
 
             <div id="admin-tab-security" class="admin-tab-content hidden space-y-6">
@@ -2810,6 +2856,34 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             window.open(`https://wa.me/${number}`, '_blank', 'noopener');
         }
 
+        // Central admin appearance and visibility preferences (device-local; no business data is changed).
+        const HUWAYDA_ADMIN_PREFS_KEY='huwayda_admin_ui_preferences_v1';
+        const HUWAYDA_ADMIN_DEFAULTS={background:85,accent:65,font:14,hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
+        function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}}}}
+        function applyHuwaydaAdminAppearance(p=getHuwaydaAdminPrefs()){
+            const bg=Math.max(0,Math.min(100,Number(p.background)||0)),accent=Math.max(0,Math.min(100,Number(p.accent)||0)),font=Math.max(13,Math.min(17,Number(p.font)||14));
+            const light=245-Math.round(bg*1.75),pink=110-Math.round(accent*.55),pinkBlue=160-Math.round(accent*.3);
+            document.documentElement.style.setProperty('--hl-admin-bg',`rgb(${light},${light},${Math.max(0,light-5)})`);
+            document.documentElement.style.setProperty('--hl-admin-card',`rgb(${Math.min(255,light+10)},${Math.min(255,light+10)},${Math.min(255,light+8)})`);
+            document.documentElement.style.setProperty('--hl-admin-border',`rgb(${Math.max(70,light-35)},${Math.max(65,light-35)},${Math.max(75,light-28)})`);
+            document.documentElement.style.setProperty('--hl-admin-text',bg>72?'#f8fafc':'#241b22');document.documentElement.style.setProperty('--hl-admin-muted',bg>72?'#c0c7d2':'#5c5360');
+            document.documentElement.style.setProperty('--hl-admin-accent',`rgb(225,${pink},${pinkBlue})`);document.documentElement.style.setProperty('--hl-admin-font',font+'px');
+            [['hl-admin-bg-range',bg],['hl-admin-accent-range',accent],['hl-admin-font-range',font]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
+            [['hl-admin-bg-value',bg+'%'],['hl-admin-accent-value',accent+'%'],['hl-admin-font-value',font+'px']].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.textContent=v});
+        }
+        function previewHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=document.getElementById('hl-admin-bg-range')?.value??p.background;p.accent=document.getElementById('hl-admin-accent-range')?.value??p.accent;p.font=document.getElementById('hl-admin-font-range')?.value??p.font;applyHuwaydaAdminAppearance(p)}
+        function saveHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=Number(document.getElementById('hl-admin-bg-range')?.value??p.background);p.accent=Number(document.getElementById('hl-admin-accent-range')?.value??p.accent);p.font=Number(document.getElementById('hl-admin-font-range')?.value??p.font);localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ المظهر على هذا الجهاز.'}
+        function resetHuwaydaAdminSettings(){const p={...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة الإعدادات الافتراضية.'}
+        function saveHuwaydaAdminVisibility(){const p=getHuwaydaAdminPrefs();p.hidden={imageArchive:!!document.getElementById('hl-hide-image-archive')?.checked,staffActivity:!!document.getElementById('hl-hide-staff-activity')?.checked,priceHistory:!!document.getElementById('hl-hide-price-history')?.checked,oldSupplierTools:!!document.getElementById('hl-hide-old-supplier-tools')?.checked};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p)}
+        function applyHuwaydaAdminVisibility(p=getHuwaydaAdminPrefs()){
+            const hideTab=(name,hide)=>{const b=document.getElementById('admin-tab-btn-'+name),v=document.getElementById('admin-tab-'+name);if(b)b.classList.toggle('hidden',!!hide);if(v)v.classList.toggle('hidden',!!hide)};
+            hideTab('staff-activity',p.hidden.staffActivity);hideTab('price-history',p.hidden.priceHistory);
+            document.querySelectorAll('#admin-panel-view button,[role=tab]').forEach(el=>{const t=(el.innerText||el.textContent||'').trim(),click=el.getAttribute('onclick')||'';if(p.hidden.imageArchive&&(/أرشيف الصور/.test(t)||/image-archive/.test(click)))el.classList.add('hidden');if(p.hidden.oldSupplierTools&&(/استرداد/.test(t)&&/(ستيلو|stilo|نانسي|nancy)/i.test(t)))el.classList.add('hidden')});
+            ['hl-hide-image-archive','hl-hide-staff-activity','hl-hide-price-history','hl-hide-old-supplier-tools'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.checked=[p.hidden.imageArchive,p.hidden.staffActivity,p.hidden.priceHistory,p.hidden.oldSupplierTools][i]});
+        }
+        function initHuwaydaAdminPreferences(){const p=getHuwaydaAdminPrefs();applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p)}
+        document.addEventListener('DOMContentLoaded',initHuwaydaAdminPreferences);
+
         // --- 8. INTEGRATED ADMIN CONTROL PANEL ---
         function adminPinPress(digit) {
             if (!/^[0-9]$/.test(String(digit))) return;
@@ -2884,7 +2958,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if(logout)logout.classList.toggle('hidden',!staff);
             const recommendationSettings=document.getElementById('recommendations-admin-settings');
             if(recommendationSettings)recommendationSettings.classList.toggle('hidden',!!staff);
-            const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security'];
+            const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security','admin-settings'];
             if(!staff){allTabs.forEach(k=>document.getElementById('admin-tab-btn-'+k)?.classList.remove('hidden'));return;}
             const allowed={inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders};
             allTabs.forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!allowed[k]);});
@@ -3038,6 +3112,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             if (tabName === 'inventory') renderQuickInventory();
             if (tabName === 'price-history') renderPriceHistory();
             if (tabName === 'security') renderDeletePinStatus();
+            if (tabName === 'admin-settings') initHuwaydaAdminPreferences();
         }
 
         const SOCIAL_LINK_FIELDS = [
