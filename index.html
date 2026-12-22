@@ -2930,7 +2930,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             renderAll();
         }
 
-        async async function renderStaffManagement(){
+        async function renderStaffManagement(){
             const host=document.getElementById('staff-management-list'),status=document.getElementById('staff-management-status');
             if(!host||!supabaseClient)return;
             const {data,error}=await supabaseClient.from('huwayda_staff_users').select('id,staff_number,staff_name,permissions,active,expires_at').order('staff_number',{ascending:true});
