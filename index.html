@@ -2958,7 +2958,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             if(logout)logout.classList.toggle('hidden',!staff);
             const recommendationSettings=document.getElementById('recommendations-admin-settings');
             if(recommendationSettings)recommendationSettings.classList.toggle('hidden',!!staff);
-            const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security'];
+            const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security','admin-settings'];
             if(!staff){allTabs.forEach(k=>document.getElementById('admin-tab-btn-'+k)?.classList.remove('hidden'));return;}
             const allowed={inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders};
             allTabs.forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!allowed[k]);});
