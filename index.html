@@ -837,7 +837,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             <div id="admin-tab-admin-settings" class="admin-tab-content hidden space-y-6">
                 <div class="hl-admin-settings-card space-y-3">
                     <div><h3 class="text-xl font-black">المظهر العام للوحة التحكم</h3><p class="text-sm mt-1">تحكم مبسط بالتباين والخلفية واللون والخط، دون التأثير على واجهة الزبائن.</p></div>
-                    <label>درجة غمق الخلفية <span id="hl-admin-bg-value">50%</span><input id="hl-admin-bg-range" type="range" min="0" max="100" value="50" oninput="previewHuwaydaAdminSettings()"></label>
+                    <label>درجة غمق الخلفية <span id="hl-admin-bg-value">50%</span><input id="hl-admin-bg-range" type="range" min="0" max="100" value="85" oninput="previewHuwaydaAdminSettings()"></label>
                     <label>قوة اللون الزهري <span id="hl-admin-accent-value">65%</span><input id="hl-admin-accent-range" type="range" min="0" max="100" value="65" oninput="previewHuwaydaAdminSettings()"></label>
                     <label>حجم الخط العام <span id="hl-admin-font-value">14px</span><input id="hl-admin-font-range" type="range" min="13" max="17" value="14" oninput="previewHuwaydaAdminSettings()"></label>
                     <div class="flex flex-wrap gap-2 pt-2"><button type="button" onclick="saveHuwaydaAdminSettings()" class="bg-fire-gradient text-white rounded-xl px-5 py-2.5 text-sm font-black">حفظ المظهر</button><button type="button" onclick="resetHuwaydaAdminSettings()" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2.5 text-sm font-bold">إعادة الافتراضي</button></div>
@@ -2858,15 +2858,15 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
 
         // Central admin appearance and visibility preferences (device-local; no business data is changed).
         const HUWAYDA_ADMIN_PREFS_KEY='huwayda_admin_ui_preferences_v1';
-        const HUWAYDA_ADMIN_DEFAULTS={background:50,accent:65,font:14,hidden:{imageArchive:false,staffActivity:false,priceHistory:false,oldSupplierTools:false}};
+        const HUWAYDA_ADMIN_DEFAULTS={background:85,accent:65,font:14,hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
         function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}}}}
         function applyHuwaydaAdminAppearance(p=getHuwaydaAdminPrefs()){
             const bg=Math.max(0,Math.min(100,Number(p.background)||0)),accent=Math.max(0,Math.min(100,Number(p.accent)||0)),font=Math.max(13,Math.min(17,Number(p.font)||14));
-            const light=245-Math.round(bg*1.75),pink=190-Math.round(accent*.75),pinkBlue=220-Math.round(accent*.25);
+            const light=245-Math.round(bg*1.75),pink=110-Math.round(accent*.55),pinkBlue=160-Math.round(accent*.3);
             document.documentElement.style.setProperty('--hl-admin-bg',`rgb(${light},${light},${Math.max(0,light-5)})`);
             document.documentElement.style.setProperty('--hl-admin-card',`rgb(${Math.min(255,light+10)},${Math.min(255,light+10)},${Math.min(255,light+8)})`);
             document.documentElement.style.setProperty('--hl-admin-border',`rgb(${Math.max(70,light-35)},${Math.max(65,light-35)},${Math.max(75,light-28)})`);
-            document.documentElement.style.setProperty('--hl-admin-text',bg>68?'#f8fafc':'#241b22');document.documentElement.style.setProperty('--hl-admin-muted',bg>68?'#c0c7d2':'#5c5360');
+            document.documentElement.style.setProperty('--hl-admin-text',bg>72?'#f8fafc':'#241b22');document.documentElement.style.setProperty('--hl-admin-muted',bg>72?'#c0c7d2':'#5c5360');
             document.documentElement.style.setProperty('--hl-admin-accent',`rgb(225,${pink},${pinkBlue})`);document.documentElement.style.setProperty('--hl-admin-font',font+'px');
             [['hl-admin-bg-range',bg],['hl-admin-accent-range',accent],['hl-admin-font-range',font]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
             [['hl-admin-bg-value',bg+'%'],['hl-admin-accent-value',accent+'%'],['hl-admin-font-value',font+'px']].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.textContent=v});
