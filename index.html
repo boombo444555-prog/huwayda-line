@@ -389,7 +389,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-2.5 sm:gap-3"><button type="button" onclick="toggleStoreMenu()" aria-label="القائمة" class="store-menu-trigger bg-dark-800 hover:bg-dark-700 border border-dark-600 text-white px-3 py-2.5 rounded-xl font-bold"><i class="fa-solid fa-bars text-lg"></i></button>
+            <div class="flex items-center gap-2.5 sm:gap-3"><button id="theme-toggle-top-btn" type="button" onclick="toggleStoreTheme()" class="theme-switch-btn inline-flex items-center gap-2 rounded-xl px-2.5 sm:px-3 py-2.5 text-xs font-black"><i class="fa-solid fa-palette"></i><span id="theme-toggle-top-label" class="hidden sm:inline">الثيم الرياضي</span></button><button type="button" onclick="toggleStoreMenu()" aria-label="القائمة" class="store-menu-trigger bg-dark-800 hover:bg-dark-700 border border-dark-600 text-white px-3 py-2.5 rounded-xl font-bold"><i class="fa-solid fa-bars text-lg"></i></button>
 
                 <!-- Cart Button -->
                 <button onclick="toggleCart()" 
@@ -602,6 +602,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
                 <p>© 2026 Huwayda Line. جميع الحقوق محفوظة.</p>
                 <div id="store-social-links" class="flex items-center gap-4 text-xl" aria-label="روابط التواصل الاجتماعي"></div>
+                <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="toggleStoreTheme()" class="theme-switch-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black"><i class="fa-solid fa-palette"></i><span class="theme-toggle-footer-label">تبديل الثيم</span></button><button type="button" onclick="openAdminAuth()" class="theme-switch-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black"><i class="fa-solid fa-sliders"></i> لوحة التحكم</button></div>
             </div>
         </div>
     </footer>
@@ -736,6 +737,35 @@ body.cute-theme #admin-panel-view{background:var(--hl-admin-bg)!important;color:
 body.cute-theme #admin-panel-view [class*="bg-dark-"]{background-color:var(--hl-admin-card)!important}
 body.cute-theme #admin-panel-view [class~="text-white"]{color:var(--hl-admin-text)!important}
 body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admin-panel-view [class~="text-gray-400"],body.cute-theme #admin-panel-view [class~="text-gray-500"]{color:var(--hl-admin-muted)!important}
+        .theme-switch-btn{border:1px solid #64748b;background:#111827;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+        .theme-switch-btn:hover{border-color:#ec4899;color:#fbcfe8}
+        body.cute-theme .theme-switch-btn{background:#fff;border-color:#db2777;color:#831843}
+        body.cute-theme .theme-switch-btn:hover{background:#fce7f3;color:#500724}
+        body.cute-theme #category-tabs button:not([style*="background"]){background:#fff!important;color:#4c1d3d!important;border-color:#db2777!important}
+        body.cute-theme #audience-filter-tabs button{background:#fff!important;color:#4c1d3d!important;border-color:#db2777!important}
+        body.cute-theme #audience-filter-tabs button.bg-fire-gradient{background:linear-gradient(45deg,#be185d,#ec4899)!important;color:#fff!important}
+        body.cute-theme #reels-section{background:linear-gradient(180deg,#fff1f7 0%,#fce7f3 100%)!important;color:#3b1c32!important}
+        body.cute-theme #reels-section h2,body.cute-theme #reels-section .text-fire-red{color:#9d174d!important}
+        body.cute-theme #reels-section .text-fire-gradient{-webkit-text-fill-color:#be185d!important;background:none!important}
+        body.cute-theme #feedback-reels-section{background:#fff7fb!important;color:#3b1c32!important}
+        body.cute-theme #feedback-reels-section h2{color:#831843!important}
+        body.cute-theme #reels-section .text-gray-400,body.cute-theme #feedback-reels-section .text-gray-400{color:#6b3452!important}
+        #admin-pin-modal .admin-pin-key{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+        #admin-pin-modal .admin-pin-key:active{transform:none}
+        #admin-pin-modal input,#owner-admin-auth-modal input{font-size:16px!important;touch-action:manipulation}
+        #admin-reviews-list [class~="bg-yellow-500/20"]{background:#fef3c7!important;color:#713f12!important;border:1px solid #d97706!important}
+        #admin-reviews-list [class~="bg-green-500/20"]{background:#dcfce7!important;color:#14532d!important;border:1px solid #16a34a!important}
+        #admin-reviews-list [class~="bg-red-500/20"]{background:#fee2e2!important;color:#7f1d1d!important;border:1px solid #dc2626!important}
+        #admin-reviews-list button[onclick^="rejectReview"],#admin-reviews-list button[onclick^="deleteReview"]{background:#7f1d1d!important;color:#fff!important;border:1px solid #ef4444!important}
+        #admin-panel-view .order-status-pill{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid;border-radius:999px;font-weight:900;white-space:nowrap}
+        #admin-panel-view .order-status-pending{background:#dbeafe!important;color:#1e3a8a!important;border-color:#60a5fa!important}
+        #admin-panel-view .order-status-ready{background:#dcfce7!important;color:#14532d!important;border-color:#22c55e!important}
+        #admin-panel-view .order-status-shipped{background:#d1fae5!important;color:#064e3b!important;border-color:#10b981!important}
+        #admin-panel-view .order-status-deferred{background:#fef3c7!important;color:#78350f!important;border-color:#d97706!important}
+        #admin-panel-view .order-status-cancelled{background:#fee2e2!important;color:#7f1d1d!important;border-color:#ef4444!important}
+        #admin-panel-view #orders-status-filters button{border:1px solid #64748b;min-height:40px;font-weight:800}
+        #admin-panel-view .text-yellow-400,#admin-panel-view .text-amber-300,#admin-panel-view .text-orange-300{color:#713f12!important;-webkit-text-stroke:.25px currentColor}
+        #admin-panel-view .bg-yellow-500\/20{background:#fef3c7!important;border:1px solid #d97706!important}
     </style>
     <!-- ==================== ADMIN PIN MODAL ==================== -->
     <div id="admin-pin-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
@@ -769,6 +799,8 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             <button type="button" onclick="openStaffLogin()" class="mt-4 w-full text-xs font-bold text-sky-300 hover:text-sky-200">دخول الموظفين برقم ID والرمز الخاص</button>
         </div>
     </div>
+
+    <div id="owner-admin-auth-modal" class="fixed inset-0 z-[93] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true"><div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl"><div class="w-12 h-12 rounded-xl bg-fire-gradient flex items-center justify-center text-white text-xl mx-auto"><i class="fa-solid fa-user-shield"></i></div><h3 class="text-lg font-black text-center">تأكيد حساب الإدارة</h3><p class="text-xs text-gray-400 text-center">سجّل الدخول ببريد الإدارة وكلمة مرور حساب Supabase. الموظفون يدخلون برقم ID والرمز الخاص دون مشاركة بريد الإدارة.</p><input id="owner-admin-email" type="email" autocomplete="username" placeholder="بريد الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr"><input id="owner-admin-password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr" onkeydown="if(event.key==='Enter')signInOwnerAdmin()"><p id="owner-admin-auth-status" class="text-xs text-gray-400" aria-live="polite"></p><div class="flex gap-2"><button type="button" onclick="signInOwnerAdmin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl">دخول لوحة التحكم</button><button type="button" onclick="closeOwnerAdminAuth()" class="px-4 bg-dark-700 text-gray-200 rounded-xl">إلغاء</button></div></div></div>
 
     <div id="staff-login-modal" class="fixed inset-0 z-[92] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl">
@@ -1761,6 +1793,8 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             document.body.classList.toggle('cute-theme', activeTheme === 'cute');
             const label = document.getElementById('theme-toggle-label');
             if (label) label.textContent = activeTheme === 'fire' ? 'الثيم الزهري 🌸' : 'الثيم الرياضي 🔥';
+            const topLabel=document.getElementById('theme-toggle-top-label');if(topLabel)topLabel.textContent=activeTheme==='fire'?'الثيم الرياضي 🔥':'الثيم البناتي 🌸';
+            document.querySelectorAll('.theme-toggle-footer-label').forEach(el=>el.textContent=activeTheme==='fire'?'الانتقال للثيم البناتي':'الانتقال للثيم الرياضي');
             renderAll();
         }
 
@@ -1791,6 +1825,8 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             refreshProductCategoryOptions();
             const toggleLabel = document.getElementById('theme-toggle-label');
             if (toggleLabel) toggleLabel.textContent = activeTheme === 'fire' ? 'الثيم الزهري 🌸' : 'الثيم الرياضي 🔥';
+            const topThemeLabel=document.getElementById('theme-toggle-top-label');if(topThemeLabel)topThemeLabel.textContent=activeTheme==='fire'?'الثيم الرياضي 🔥':'الثيم البناتي 🌸';
+            document.querySelectorAll('.theme-toggle-footer-label').forEach(el=>el.textContent=activeTheme==='fire'?'الانتقال للثيم الزهري':'الانتقال للثيم الرياضي');
             renderHero();
             renderNavigationAndTabs();
             renderStoreMenuCategories();
@@ -2914,14 +2950,29 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             modal.classList.remove('flex');
         }
 
-        function verifyAdminPin() {
-            const pin = document.getElementById('admin-pin-input').value;
-            if (pin === '2009') {
-                closeAdminAuth();
-                openAdminPanel();
-            } else {
-                showToast('رمز المرور غير صحيح.', 'error');
-            }
+        async function verifyAdminPin() {
+            const pin=document.getElementById('admin-pin-input')?.value||'';
+            if(pin!=='2009'){showToast('رمز المرور غير صحيح.','error');return;}
+            closeAdminAuth();
+            if(isHuwaydaStaffMode()){openAdminPanel();return;}
+            if(!supabaseClient){showToast('تعذر الاتصال بخدمة تسجيل الدخول.','error');return;}
+            const {data,error}=await supabaseClient.auth.getSession();
+            if(error){showToast('تعذر التحقق من جلسة الإدارة.','error');return;}
+            if(data?.session?.user){openAdminPanel();return;}
+            const modal=document.getElementById('owner-admin-auth-modal');modal?.classList.remove('hidden');modal?.classList.add('flex');
+            setTimeout(()=>document.getElementById('owner-admin-email')?.focus(),80);
+        }
+        function closeOwnerAdminAuth(){const modal=document.getElementById('owner-admin-auth-modal');modal?.classList.add('hidden');modal?.classList.remove('flex');}
+        async function signInOwnerAdmin(){
+            if(!supabaseClient){const el=document.getElementById('owner-admin-auth-status');if(el)el.textContent='خدمة تسجيل الدخول غير متاحة.';return;}
+            const email=document.getElementById('owner-admin-email')?.value.trim()||'';
+            const password=document.getElementById('owner-admin-password')?.value||'';
+            const status=document.getElementById('owner-admin-auth-status');
+            if(!email||!password){if(status)status.textContent='أدخل البريد وكلمة المرور.';return;}
+            if(status)status.textContent='جاري التحقق من حساب الإدارة...';
+            const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+            if(error){if(status)status.textContent='تعذر تسجيل الدخول. تحقق من بيانات حساب الإدارة.';return;}
+            document.getElementById('owner-admin-password').value='';closeOwnerAdminAuth();openAdminPanel();showToast('تم التحقق من حساب الإدارة.');
         }
 
         let adminBodyLockState = null;
@@ -3251,7 +3302,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                 const items=Array.isArray(o.order_data)?o.order_data:[];const orderMeta=items[0]?.orderMeta||{};const exchange=orderMeta.exchangeDetails;
                 const statusClass=o.status==='shipped'?'text-green-400':o.status==='ready'?'text-emerald-300':o.status==='deferred'?'text-amber-300':o.status==='cancelled'?'text-red-400':'text-sky-300';
                 const itemRows=items.map((it,itemIndex)=>{const included=it.invoiceIncluded!==false;const selectionControl=orderPreparationEnabled&&!staffMode?'<button type="button" data-order-prep-order="'+o.id+'" data-order-prep-index="'+itemIndex+'" data-prepared="'+included+'" onclick="toggleOrderItemPrepared(\''+o.id+'\','+itemIndex+','+(!included)+')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border '+(included?'bg-emerald-700 border-emerald-500 text-white':'bg-dark-900 border-dark-600 text-gray-400')+'" aria-label="'+(included?'استبعاد الصنف من الفاتورة':'إضافة الصنف للفاتورة')+'">'+(included?'<i class="fa-solid fa-check"></i>':'<i class="fa-regular fa-square"></i>')+'</button>':'';const product=productById.get(String(it.productId));const title=escapeReviewText(it.title||'منتج');const titleHtml=product?'<button type="button" onclick="openProductModal(\''+escapeReviewText(product.id)+'\')" class="text-right font-bold text-fire-orange underline decoration-dotted underline-offset-4 hover:text-white">'+title+'</button>':'<span>'+title+'</span>';return '<div class="flex flex-wrap items-center justify-between gap-2 text-xs border-t border-dark-700 py-2"><div class="flex items-center gap-2 min-w-0">'+selectionControl+'<span class="min-w-0">'+titleHtml+' <b class="text-fire-orange mr-1" dir="ltr">'+escapeReviewText(it.sku||'')+'</b></span></div><span dir="ltr">'+escapeReviewText(it.size||'')+' × '+Number(it.qty||1)+'</span><strong class="'+(included?'text-emerald-400':'text-gray-500 line-through')+'">'+Number(it.price||0)*Number(it.qty||1)+' ₪</strong></div>';}).join('');const editRows=items.map((it,n)=>'<div class="grid grid-cols-[minmax(0,1fr)_72px_86px] gap-2 items-center py-2 border-t border-dark-700"><span class="text-xs">'+escapeReviewText(it.title||'منتج')+'</span><input type="number" min="1" max="100" data-order-item-qty="'+n+'" value="'+Math.max(1,Number(it.qty)||1)+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"><input type="text" data-order-item-size="'+n+'" value="'+escapeReviewText(it.size||'')+'" class="bg-dark-900 border border-dark-600 rounded-lg px-2 py-2 text-xs text-white"></div>').join('');
-                return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="'+statusClass+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
+                return '<article class="bg-dark-900 border border-dark-600 rounded-2xl p-4 space-y-3"><div class="flex justify-between gap-2"><div><b class="text-fire-orange text-lg" dir="ltr">'+formatOrderNumber(o.order_number)+'</b><p class="text-[10px] text-gray-500">'+escapeReviewText(o.created_at?new Date(o.created_at).toLocaleString('ar-PS'):'')+'</p></div><b class="order-status-pill order-status-'+escapeReviewText(o.status)+' text-sm">'+getOrderStatusLabel(o.status)+'</b></div>'+
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><p>الاسم: '+escapeReviewText(o.customer_name)+'</p><p>الهاتف: <b dir="ltr">'+escapeReviewText(o.phone)+'</b></p><p>هاتف إضافي: '+escapeReviewText(o.alternate_phone||'—')+'</p><p>العنوان: '+escapeReviewText(o.address)+'</p><p>نوع الطلب: '+escapeReviewText(o.order_kind||'شراء')+'</p>'+(orderMeta.isVip?'<p class="text-amber-300 font-black">👑 زبون VIP</p>':'')+'</div>'+(exchange?'<div class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs space-y-1"><b class="text-amber-300">🔄 تفاصيل التبديل</b><p>القطعة القديمة: '+escapeReviewText(exchange.oldProductTitle)+' — '+escapeReviewText(exchange.oldSize)+'</p><p>القطعة البديلة: '+escapeReviewText(exchange.newProductTitle)+' — '+escapeReviewText(exchange.newSize)+'</p>'+(exchange.previousOrderNumber?'<p>رقم الطلب السابق: '+escapeReviewText(exchange.previousOrderNumber)+'</p>':'')+(Number(exchange.priceDifference)>0?'<p>فرق مطلوب: '+Number(exchange.priceDifference)+' ₪</p>':Number(exchange.creditAmount)>0?'<p>رصيد للزبونة: '+Number(exchange.creditAmount)+' ₪</p>':'')+'</div>':'')+
                 '<div class="bg-dark-800 rounded-xl px-3 py-1">'+(itemRows||'<p class="text-xs py-2">لا توجد تفاصيل منتجات.</p>')+'</div>'+renderOrderDepartmentActions(o,items)+renderOrderInvoiceSummary(o,items)+'<div class="flex flex-wrap gap-2"><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'ready\')" class="bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-bold">جاهزة</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'shipped\')" class="bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تم شحن</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'deferred\')" class="bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-bold">مؤجلة</button><button type="button" onclick="updateAdminOrderStatus(\''+o.id+'\',\'cancelled\')" class="bg-red-700 text-white px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 text-white px-3 py-2 rounded-lg text-xs font-bold">تعديل</button></div>'+
                 '<form id="admin-order-edit-'+o.id+'" class="hidden bg-dark-800 rounded-xl p-3 space-y-3" onsubmit="saveAdminOrderEdit(event,\''+o.id+'\')"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input data-order-field="customer_name" required value="'+escapeReviewText(o.customer_name)+'" placeholder="اسم الزبونة" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="phone" required value="'+escapeReviewText(o.phone)+'" placeholder="الهاتف" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="alternate_phone" value="'+escapeReviewText(o.alternate_phone||'')+'" placeholder="هاتف إضافي" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><input data-order-field="address" required value="'+escapeReviewText(o.address)+'" placeholder="العنوان" class="bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"></div><select data-order-field="order_kind" class="w-full bg-dark-900 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"><option value="شراء" '+(o.order_kind==='شراء'?'selected':'')+'>شراء</option><option value="تبديل" '+(o.order_kind==='تبديل'?'selected':'')+'>تبديل</option></select><p class="text-xs text-fire-orange">تعديل المقاس أو الكمية</p>'+(editRows||'')+'<div class="flex gap-2"><button type="submit" class="bg-fire-gradient text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ التعديل</button><button type="button" onclick="toggleAdminOrderEdit(\''+o.id+'\')" class="bg-dark-700 px-4 py-2 rounded-lg text-xs">إلغاء</button></div></form></article>';
@@ -4173,7 +4224,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-extrabold text-sm text-white">${escapeReviewText(rev.author)}</span>
                                     <span class="text-yellow-400 text-xs">${'★'.repeat(rev.rating)}</span>
-                                    <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${isPending ? 'bg-yellow-500/20 text-yellow-400' : rev.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}">${statusLabel}</span>
+                                    <span class="review-status-pill review-status-${escapeReviewText(rev.status)} text-[11px] px-2.5 py-1 rounded-full font-bold">${statusLabel}</span>
                                 </div>
                                 ${rev.comment ? `<p class="text-xs text-gray-300 whitespace-pre-wrap">"${escapeReviewText(rev.comment)}"</p>` : '<p class="text-xs text-gray-500">بدون تعليق نصي</p>'}
                                 <p class="text-[11px] text-gray-500">المنتج: ${prod ? `${escapeReviewText(prod.title)} (${escapeReviewText(prod.sku)})` : 'منتج محذوف'} • ${rev.date || ''}</p>
