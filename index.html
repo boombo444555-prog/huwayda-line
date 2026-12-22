@@ -15,7 +15,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Font: Cairo -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -355,6 +355,81 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         #cart-footer{max-height:56dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
         #cart-drawer input,#cart-drawer button{touch-action:manipulation}
         #cart-drawer input{font-size:16px}
+</style>
+<style>
+:root{--hl-cute-bg:#fff5f8;--hl-cute-surface:#fff;--hl-cute-accent:#d9468f;--hl-cute-text:#3b1c32;--hl-cute-border:#f3c4dc;--hl-cute-stroke:#fff;--hl-cute-stroke-width:.25px;--hl-cute-font:"Cairo";--hl-cute-font-size:14px}
+body.cute-theme{background:var(--hl-cute-bg)!important;color:var(--hl-cute-text)!important;font-family:var(--hl-cute-font),sans-serif!important;font-size:var(--hl-cute-font-size)}
+body.cute-theme [class~="bg-dark-950"],body.cute-theme [class~="bg-dark-900"]{background-color:var(--hl-cute-bg)!important}
+body.cute-theme [class~="bg-dark-800"],body.cute-theme [class~="bg-dark-700"],body.cute-theme .store-menu-panel,body.cute-theme .desktop-category-submenu{background-color:var(--hl-cute-surface)!important}
+body.cute-theme [class~="border-dark-600"],body.cute-theme .store-menu-panel,body.cute-theme .desktop-category-submenu{border-color:var(--hl-cute-border)!important}
+body.cute-theme [class~="text-white"]{color:var(--hl-cute-text)!important}
+body.cute-theme [class~="text-gray-300"],body.cute-theme [class~="text-gray-400"],body.cute-theme [class~="text-gray-500"]{color:color-mix(in srgb,var(--hl-cute-text) 68%,var(--hl-cute-bg))!important}
+body.cute-theme .text-fire-gradient,body.cute-theme .bg-fire-gradient{background-image:linear-gradient(135deg,var(--hl-cute-accent),color-mix(in srgb,var(--hl-cute-accent) 58%,white))!important}
+body.cute-theme [class*="text-fire-red"],body.cute-theme [class*="text-fire-orange"]{color:var(--hl-cute-accent)!important}
+body.cute-theme [class*="border-fire-red"],body.cute-theme [class*="border-fire-orange"]{border-color:var(--hl-cute-accent)!important}
+body.cute-theme header,body.cute-theme #reels-section,body.cute-theme #reel-modal,body.cute-theme #admin-panel-view{background-color:var(--hl-cute-bg)!important;color:var(--hl-cute-text)!important}
+body.cute-theme #hero-section>.absolute:nth-child(2){background:linear-gradient(to left,color-mix(in srgb,var(--hl-cute-bg) 96%,transparent),color-mix(in srgb,var(--hl-cute-bg) 58%,transparent),color-mix(in srgb,var(--hl-cute-bg) 12%,transparent))!important}
+body.cute-theme .mobile-store-nav{background:color-mix(in srgb,var(--hl-cute-bg) 97%,transparent)!important;border-color:var(--hl-cute-border)!important}
+body.cute-theme .mobile-store-nav button{color:var(--hl-cute-text)!important}
+body.cute-theme .store-category-section{color:var(--hl-cute-text)!important}
+body.cute-theme #admin-panel-view [class*="bg-dark-"],body.cute-theme #admin-panel-view .hl-admin-settings-card{background-color:var(--hl-cute-surface)!important}
+body.cute-theme #admin-panel-view [class*="border-dark-"],body.cute-theme #admin-panel-view .hl-admin-settings-card{border-color:var(--hl-cute-border)!important}
+body.cute-theme #admin-panel-view [class~="text-white"],body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admin-panel-view [class~="text-gray-400"],body.cute-theme #admin-panel-view [class~="text-gray-500"]{color:var(--hl-cute-text)!important}
+body.cute-theme #admin-panel-view input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),body.cute-theme #admin-panel-view select,body.cute-theme #admin-panel-view textarea{background:var(--hl-cute-surface)!important;color:var(--hl-cute-text)!important;border-color:var(--hl-cute-border)!important}
+body.cute-theme h1,body.cute-theme h2,body.cute-theme h3,body.cute-theme .font-black,body.cute-theme .font-extrabold{ -webkit-text-stroke:var(--hl-cute-stroke-width) var(--hl-cute-stroke);paint-order:stroke fill}
+body.cute-theme .bg-fire-gradient,body.cute-theme button.bg-fire-gradient{color:#fff!important}
+.hl-color-control,.hl-admin-field{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:800}
+.hl-color-control{padding:10px;border:1px solid #e5d0dc;border-radius:14px;background:#fff8fb;color:#54233f}
+.hl-color-control input[type=color]{width:100%;height:42px;border:0;padding:2px;border-radius:9px;background:transparent;cursor:pointer}
+.hl-admin-field select{width:100%;margin-top:5px;padding:10px;border:1px solid #e5d0dc;border-radius:10px;background:#fff;color:#34202d}
+.hl-palette-preset{padding:8px 13px;border:1px solid #e7c6d7;border-radius:999px;background:#fff;color:#59334b;font-size:11px;font-weight:900}
+.hl-palette-preset:active{transform:scale(.97)}
+.hl-cute-live-preview{border-radius:16px;padding:16px;transition:background .15s,color .15s}
+.hl-cute-live-preview button{min-height:40px}
+
+        /* Four responsive admin workspace modes */
+        #admin-panel-view.admin-mode-easy .admin-workspace-container{max-width:1100px}
+        #admin-panel-view.admin-mode-easy #admin-navigation-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;margin-bottom:18px}
+        #admin-panel-view.admin-mode-easy #admin-navigation-tabs .admin-tab-btn{justify-content:flex-start;white-space:normal;min-height:58px;padding:12px;border:1px solid rgba(148,163,184,.25);border-radius:15px;font-size:12px}
+        #admin-panel-view.admin-mode-classic #admin-navigation-tabs{display:flex;flex-wrap:wrap;gap:8px}
+        #admin-panel-view.admin-mode-classic #admin-navigation-tabs .admin-tab-btn{padding:10px 14px}
+        #admin-panel-view.admin-mode-advanced .admin-workspace-container,
+        #admin-panel-view.admin-mode-workspace .admin-workspace-container{max-width:100%;display:grid;grid-template-columns:245px minmax(0,1fr);column-gap:24px;align-items:start}
+        #admin-panel-view.admin-mode-advanced #admin-navigation-tabs,
+        #admin-panel-view.admin-mode-workspace #admin-navigation-tabs{grid-column:1;grid-row:1 / span 40;position:sticky;top:88px;display:flex;flex-direction:column;align-items:stretch;max-height:calc(100dvh - 110px);overflow:auto;padding:10px;border:1px solid rgba(148,163,184,.22);border-radius:18px;background:rgba(15,23,42,.55)}
+        #admin-panel-view.admin-mode-advanced #admin-navigation-tabs .admin-tab-btn,
+        #admin-panel-view.admin-mode-workspace #admin-navigation-tabs .admin-tab-btn{width:100%;justify-content:flex-start;white-space:normal;padding:10px 12px}
+        #admin-panel-view.admin-mode-advanced .admin-workspace-tools,
+        #admin-panel-view.admin-mode-advanced .admin-tab-content,
+        #admin-panel-view.admin-mode-workspace .admin-workspace-tools,
+        #admin-panel-view.admin-mode-workspace .admin-tab-content{grid-column:2;min-width:0}
+        #admin-panel-view.admin-mode-advanced .admin-tab-content{font-size:13px}
+        #admin-panel-view.admin-mode-advanced .admin-tab-content .rounded-2xl{border-radius:12px}
+        #admin-panel-view.admin-mode-workspace .admin-tab-content{max-width:1500px}
+        #admin-panel-view.admin-mode-workspace .admin-tab-content .grid{gap:18px}
+        .admin-mode-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:14px;border:1px solid rgba(148,163,184,.22);border-radius:18px;background:rgba(15,23,42,.55)}
+        .admin-mode-toolbar button{border:1px solid rgba(148,163,184,.3);border-radius:11px;padding:8px 11px;font-size:11px;font-weight:900}
+        .admin-mode-toolbar button.is-active{background:linear-gradient(110deg,#ff2a2a,#ff6b00);border-color:transparent;color:#fff}
+        body.cute-theme .admin-mode-toolbar{background:var(--hl-cute-surface);border-color:var(--hl-cute-border)}
+        body.cute-theme .admin-mode-toolbar button{color:var(--hl-cute-text);border-color:var(--hl-cute-border)}
+        body.cute-theme .admin-mode-toolbar button.is-active{color:#fff;background:var(--hl-cute-accent)}
+        @media(max-width:767px){
+          #admin-panel-view.admin-mode-advanced .admin-workspace-container,
+          #admin-panel-view.admin-mode-workspace .admin-workspace-container{display:block}
+          #admin-panel-view.admin-mode-advanced #admin-navigation-tabs,
+          #admin-panel-view.admin-mode-workspace #admin-navigation-tabs{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;margin-bottom:18px}
+          #admin-panel-view.admin-mode-advanced .admin-workspace-tools,
+          #admin-panel-view.admin-mode-advanced .admin-tab-content,
+          #admin-panel-view.admin-mode-workspace .admin-workspace-tools,
+          #admin-panel-view.admin-mode-workspace .admin-tab-content{grid-column:auto}
+          #admin-panel-view.admin-mode-easy #admin-navigation-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+          .admin-mode-toolbar{padding:10px}
+          .admin-mode-toolbar .admin-mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+        }
+        @media(min-width:768px){
+          #admin-panel-view.admin-mode-easy #admin-navigation-tabs{display:flex;flex-wrap:wrap}
+        }
+
 </style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
@@ -800,7 +875,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         </div>
     </div>
 
-    <div id="owner-admin-auth-modal" class="fixed inset-0 z-[93] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true"><div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl"><div class="w-12 h-12 rounded-xl bg-fire-gradient flex items-center justify-center text-white text-xl mx-auto"><i class="fa-solid fa-user-shield"></i></div><h3 class="text-lg font-black text-center">تأكيد حساب الإدارة</h3><p class="text-xs text-gray-400 text-center">سجّل الدخول ببريد الإدارة وكلمة مرور حساب Supabase. الموظفون يدخلون برقم ID والرمز الخاص دون مشاركة بريد الإدارة.</p><input id="owner-admin-email" type="email" autocomplete="username" placeholder="بريد الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr"><input id="owner-admin-password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr" onkeydown="if(event.key==='Enter')signInOwnerAdmin()"><p id="owner-admin-auth-status" class="text-xs text-gray-400" aria-live="polite"></p><div class="flex gap-2"><button type="button" onclick="signInOwnerAdmin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl">دخول لوحة التحكم</button><button type="button" onclick="closeOwnerAdminAuth()" class="px-4 bg-dark-700 text-gray-200 rounded-xl">إلغاء</button></div></div></div>
+    <div id="owner-admin-auth-modal" class="fixed inset-0 z-[93] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm" role="dialog" aria-modal="true"><div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl"><div class="w-12 h-12 rounded-xl bg-fire-gradient flex items-center justify-center text-white text-xl mx-auto"><i class="fa-solid fa-user-shield"></i></div><h3 class="text-lg font-black text-center">تأكيد حساب الإدارة</h3><p class="text-xs text-gray-400 text-center">سجّل الدخول ببريد الإدارة وكلمة مرور حساب Supabase. الموظفون يدخلون برقم ID والرمز الخاص دون مشاركة بريد الإدارة.</p><input id="owner-admin-email" type="email" autocomplete="username" value="" placeholder="بريد الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr"><input id="owner-admin-password" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب الإدارة" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-sm text-white" dir="ltr" onkeydown="if(event.key==='Enter')signInOwnerAdmin()"><p id="owner-admin-auth-status" class="text-xs text-gray-400" aria-live="polite"></p><div class="flex gap-2"><button type="button" onclick="signInOwnerAdmin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl">دخول لوحة التحكم</button><button type="button" onclick="closeOwnerAdminAuth()" class="px-4 bg-dark-700 text-gray-200 rounded-xl">إلغاء</button></div></div></div>
 
     <div id="staff-login-modal" class="fixed inset-0 z-[92] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl">
@@ -828,6 +903,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             </div>
             <div class="flex items-center gap-3">
                 <button id="staff-logout-button" onclick="logoutHuwaydaStaff()" class="hidden bg-dark-700 border border-dark-600 text-sky-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الموظف</button>
+                <button id="owner-logout-button" onclick="logoutHuwaydaOwnerAdmin()" class="hidden bg-dark-700 border border-dark-600 text-amber-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الإدارة</button>
                 <button onclick="closeAdminPanel()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-fire-red/25">
                     <i class="fa-solid fa-store"></i>
                     <span>العودة للمتجر</span>
@@ -835,7 +911,21 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6 admin-workspace-container">
+            <div class="admin-mode-toolbar admin-workspace-tools">
+                <div class="min-w-0"><strong class="text-sm block">طريقة عرض لوحة التحكم</strong><span class="text-xs text-gray-400">احفظ نمطاً مختلفاً للهاتف والكمبيوتر.</span></div>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <span class="text-xs font-bold text-gray-400">تخصيص:</span>
+                    <button type="button" id="admin-mode-target-mobile" onclick="setAdminLayoutTarget('mobile')">الهاتف</button>
+                    <button type="button" id="admin-mode-target-desktop" onclick="setAdminLayoutTarget('desktop')">اللابتوب</button>
+                </div>
+                <div class="admin-mode-options flex flex-wrap gap-2">
+                    <button type="button" data-admin-mode="easy" onclick="setAdminLayoutMode('easy')">مبسطة</button>
+                    <button type="button" data-admin-mode="classic" onclick="setAdminLayoutMode('classic')">كلاسيكية</button>
+                    <button type="button" data-admin-mode="advanced" onclick="setAdminLayoutMode('advanced')">متقدمة</button>
+                    <button type="button" data-admin-mode="workspace" onclick="setAdminLayoutMode('workspace')">مساحة عمل</button>
+                </div>
+            </div>
             <!-- Admin Navigation Tabs -->
             <div id="admin-navigation-tabs" class="w-full min-w-0 flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
                 <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-chart-line text-emerald-400"></i> الإحصائيات</button>
@@ -865,24 +955,45 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                 </button>
                 <button onclick="switchAdminTab('admin-settings')" id="admin-tab-btn-admin-settings" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-sliders"></i> إعدادات لوحة التحكم</button>
             </div>
+            <div class="admin-workspace-tools">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div><h3 class="font-black text-sm">تنظيم لوحة التحكم</h3><p class="text-xs text-gray-400">اخفِ الأقسام التي لا تحتاجها، وأعد إظهارها من هنا متى شئت.</p></div>
+                <button type="button" onclick="toggleAdminVisibilityManager()" class="rounded-xl border border-dark-600 bg-dark-800 px-4 py-2.5 text-sm font-black flex items-center gap-2"><i class="fa-solid fa-eye"></i><span>إدارة ظهور الأقسام</span></button>
+            </div>
+            <div id="admin-visibility-manager" class="hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 mb-6">
+                <div class="flex items-center justify-between gap-2 mb-3"><strong class="text-sm">الأقسام المتاحة في لوحة التحكم</strong><button type="button" onclick="showAllAdminSections()" class="text-xs font-bold text-emerald-300">إظهار الكل</button></div>
+                <div id="admin-visibility-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                <p class="text-xs text-gray-400 mt-3">العين المفتوحة تعني أن القسم ظاهر، والعين المغلقة تعني أنه مخفي. الإخفاء لا يحذف البيانات ولا يغيّر صلاحيات الموظفين.</p>
+            </div>
+            </div>
 
             <div id="admin-tab-admin-settings" class="admin-tab-content hidden space-y-6">
-                <div class="hl-admin-settings-card space-y-3">
-                    <div><h3 class="text-xl font-black">المظهر العام للوحة التحكم</h3><p class="text-sm mt-1">تحكم مبسط بالتباين والخلفية واللون والخط، دون التأثير على واجهة الزبائن.</p></div>
-                    <label>درجة غمق الخلفية <span id="hl-admin-bg-value">50%</span><input id="hl-admin-bg-range" type="range" min="0" max="100" value="85" oninput="previewHuwaydaAdminSettings()"></label>
-                    <label>قوة اللون الزهري <span id="hl-admin-accent-value">65%</span><input id="hl-admin-accent-range" type="range" min="0" max="100" value="65" oninput="previewHuwaydaAdminSettings()"></label>
-                    <label>حجم الخط العام <span id="hl-admin-font-value">14px</span><input id="hl-admin-font-range" type="range" min="13" max="17" value="14" oninput="previewHuwaydaAdminSettings()"></label>
-                    <label>قوة تظليل خلفيات أقسام المتجر <span id="hl-store-shade-value">55%</span><input id="hl-store-shade-range" type="range" min="0" max="100" value="55" oninput="previewHuwaydaAdminSettings()"></label>
+                <div class="hl-admin-settings-card space-y-4">
+                    <div><h3 class="text-xl font-black">تنسيق الثيم البناتي</h3><p class="text-sm mt-1">اختاري لون الخلفية والبطاقات واللون الأساسي والخط وحدود الحروف. التغيير يظهر مباشرة على واجهة المتجر ولوحة التحكم.</p></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <label class="hl-color-control">لون الخلفية<input id="hl-cute-bg-color" type="color" value="#fff5f8" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-color-control">لون البطاقات<input id="hl-cute-surface-color" type="color" value="#ffffff" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-color-control">اللون الأساسي / الأزرار<input id="hl-cute-accent-color" type="color" value="#d9468f" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-color-control">لون النص<input id="hl-cute-text-color" type="color" value="#3b1c32" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-color-control">لون حدود الخط<input id="hl-cute-stroke-color" type="color" value="#ffffff" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-color-control">لون الحدود والفواصل<input id="hl-cute-border-color" type="color" value="#f3c4dc" oninput="previewHuwaydaAdminSettings()"></label>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="hl-palette-preset" onclick="setHuwaydaCutePreset('rose')">وردي ناعم</button>
+                        <button type="button" class="hl-palette-preset" onclick="setHuwaydaCutePreset('pink')">زهري قوي</button>
+                        <button type="button" class="hl-palette-preset" onclick="setHuwaydaCutePreset('red')">أحمر</button>
+                        <button type="button" class="hl-palette-preset" onclick="setHuwaydaCutePreset('lavender')">لافندر</button>
+                        <button type="button" class="hl-palette-preset" onclick="setHuwaydaCutePreset('wine')">عنابي</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="hl-admin-field">نوع الخط<select id="hl-cute-font-family" oninput="previewHuwaydaAdminSettings()"><option value="Cairo">Cairo</option><option value="Tajawal">Tajawal</option><option value="Almarai">Almarai</option><option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option></select></label>
+                        <label class="hl-admin-field">حجم الخط <span id="hl-admin-font-value">14px</span><input id="hl-admin-font-range" type="range" min="12" max="19" value="14" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-admin-field">سماكة حدود الحروف <span id="hl-cute-stroke-value">0.25px</span><input id="hl-cute-stroke-range" type="range" min="0" max="1.5" step="0.05" value="0.25" oninput="previewHuwaydaAdminSettings()"></label>
+                        <label class="hl-admin-field">قوة تظليل أقسام المتجر <span id="hl-store-shade-value">55%</span><input id="hl-store-shade-range" type="range" min="0" max="100" value="55" oninput="previewHuwaydaAdminSettings()"></label>
+                    </div>
+                    <div class="rounded-2xl p-4 hl-cute-live-preview" id="hl-cute-live-preview"><strong>معاينة مباشرة — Huwayda Line</strong><p class="mt-2">هذا مثال للنص والعنوان والبطاقة والزر حسب الألوان والخط المختار.</p><button type="button" class="mt-3 rounded-xl px-4 py-2 font-black">زر تجريبي</button></div>
                     <div class="flex flex-wrap gap-2 pt-2"><button type="button" onclick="saveHuwaydaAdminSettings()" class="bg-fire-gradient text-white rounded-xl px-5 py-2.5 text-sm font-black">حفظ المظهر</button><button type="button" onclick="resetHuwaydaAdminSettings()" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2.5 text-sm font-bold">إعادة الافتراضي</button></div>
                     <p id="hl-admin-settings-status" class="text-xs" aria-live="polite"></p>
-                </div>
-                <div class="hl-admin-settings-card">
-                    <h3 class="text-lg font-black mb-2">إظهار وإخفاء أقسام لوحة التحكم</h3>
-                    <div class="hl-setting-row"><label for="hl-hide-image-archive">أرشيف الصور</label><input id="hl-hide-image-archive" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-staff-activity">سجل حركة الموظفين</label><input id="hl-hide-staff-activity" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-price-history">سجل التغييرات والأسعار</label><input id="hl-hide-price-history" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-old-supplier-tools">أدوات الاسترداد القديمة من Stilo وNancy</label><input id="hl-hide-old-supplier-tools" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <p class="text-xs mt-3">الإخفاء لا يحذف أي بيانات أو ملفات؛ يمكنك إعادة إظهار القسم من هنا في أي وقت.</p>
                 </div>
             </div>
 
@@ -1497,7 +1608,9 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         const SUPABASE_URL = 'https://gncspfvtskehsofsoity.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Yl0lZQeNjUDNK7e7uyZJhg_8wJVgvsZ';
         const supabaseClient = window.supabase?.createClient
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storage: window.localStorage }
+            })
             : null;
 
         let appState = JSON.parse(localStorage.getItem('huwayda_line_state')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2121,7 +2234,8 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const overlay=(.16+shade*.004).toFixed(2);
             const cute=activeTheme==='cute';
             const direction=cute?'250deg':'110deg';
-            const base=cute?'rgba(255,245,248,'+overlay+')':'rgba(11,12,16,'+overlay+')';
+            const cuteBg=(getHuwaydaAdminPrefs().cutePalette||{}).background||'#fff5f8';
+            const base=cute?'color-mix(in srgb,'+cuteBg+' '+Math.round(Number(overlay)*100)+'%,transparent)':'rgba(11,12,16,'+overlay+')';
             return 'border:1px solid '+color+'bb;background:linear-gradient('+direction+','+color+tint+','+base+' 70%)';
         }
 
@@ -2907,32 +3021,72 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
 
         // Central admin appearance and visibility preferences (device-local; no business data is changed).
         const HUWAYDA_ADMIN_PREFS_KEY='huwayda_admin_ui_preferences_v1';
-        const HUWAYDA_ADMIN_DEFAULTS={background:85,accent:65,font:14,storeShade:55,hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
-        function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}}}}
+        const HUWAYDA_ADMIN_SECTIONS=[{id:'analytics',label:'الإحصائيات',icon:'fa-chart-line'},{id:'inventory',label:'المخزون السريع',icon:'fa-boxes-stacked'},{id:'products',label:'إدارة المنتجات والموديلات',icon:'fa-shirt'},{id:'flash-deals',label:'الصفقات السريعة',icon:'fa-bolt'},{id:'orders',label:'الطلبات',icon:'fa-receipt'},{id:'categories',label:'الأقسام والتصنيفات',icon:'fa-layer-group'},{id:'hero-reels',label:'الواجهة والريلز',icon:'fa-film'},{id:'whatsapp',label:'إعدادات واتساب',icon:'fa-whatsapp'},{id:'reviews',label:'مراجعة التعليقات',icon:'fa-comments'},{id:'security',label:'حماية الحذف',icon:'fa-shield-halved'},{id:'price-history',label:'سجل تغييرات الأسعار',icon:'fa-clock-rotate-left'},{id:'staff-activity',label:'سجل حركات الموظفين',icon:'fa-clipboard-list'},{id:'admin-settings',label:'إعدادات لوحة التحكم',icon:'fa-sliders'}];
+        const HUWAYDA_ADMIN_DEFAULTS={font:14,fontFamily:'Cairo',strokeColor:'#ffffff',strokeWidth:.25,storeShade:55,cutePalette:{background:'#fff5f8',surface:'#ffffff',accent:'#d9468f',text:'#3b1c32',border:'#f3c4dc'},hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true},hiddenTabs:{'staff-activity':true,'price-history':true},adminModes:{mobile:'easy',desktop:'classic'}};
+        function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette,...(x.cutePalette||{})},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})},hiddenTabs:{...HUWAYDA_ADMIN_DEFAULTS.hiddenTabs,...(x.hiddenTabs||{})},adminModes:{...HUWAYDA_ADMIN_DEFAULTS.adminModes,...(x.adminModes||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden},hiddenTabs:{...HUWAYDA_ADMIN_DEFAULTS.hiddenTabs},adminModes:{...HUWAYDA_ADMIN_DEFAULTS.adminModes}}}}
+        const HUWAYDA_ADMIN_MODES={easy:'مبسطة',classic:'كلاسيكية',advanced:'متقدمة',workspace:'مساحة عمل'};
+        let huwaydaAdminModeTarget=(window.matchMedia&&window.matchMedia('(max-width: 767px)').matches)?'mobile':'desktop';
+        function getCurrentAdminDevice(){return window.matchMedia&&window.matchMedia('(max-width: 767px)').matches?'mobile':'desktop'}
+        function applyAdminLayoutMode(){
+            const p=getHuwaydaAdminPrefs(),device=getCurrentAdminDevice(),mode=p.adminModes?.[device]||HUWAYDA_ADMIN_DEFAULTS.adminModes[device],panel=document.getElementById('admin-panel-view');
+            if(panel){panel.classList.remove('admin-mode-easy','admin-mode-classic','admin-mode-advanced','admin-mode-workspace');panel.classList.add('admin-mode-'+(HUWAYDA_ADMIN_MODES[mode]?mode:'classic'));}
+            ['mobile','desktop'].forEach(key=>{const b=document.getElementById('admin-mode-target-'+key);if(b)b.classList.toggle('is-active',huwaydaAdminModeTarget===key)});
+            document.querySelectorAll('[data-admin-mode]').forEach(b=>b.classList.toggle('is-active',b.dataset.adminMode===(p.adminModes?.[huwaydaAdminModeTarget]||HUWAYDA_ADMIN_DEFAULTS.adminModes[huwaydaAdminModeTarget])));
+        }
+        function setAdminLayoutTarget(device){if(!['mobile','desktop'].includes(device))return;huwaydaAdminModeTarget=device;renderAdminModeControls();applyAdminLayoutMode()}
+        function renderAdminModeControls(){const p=getHuwaydaAdminPrefs();document.querySelectorAll('[data-admin-mode]').forEach(b=>b.classList.toggle('is-active',b.dataset.adminMode===(p.adminModes?.[huwaydaAdminModeTarget]||HUWAYDA_ADMIN_DEFAULTS.adminModes[huwaydaAdminModeTarget])));['mobile','desktop'].forEach(key=>document.getElementById('admin-mode-target-'+key)?.classList.toggle('is-active',huwaydaAdminModeTarget===key))}
+        function setAdminLayoutMode(mode){if(!HUWAYDA_ADMIN_MODES[mode])return;const p=getHuwaydaAdminPrefs();p.adminModes={...p.adminModes,[huwaydaAdminModeTarget]:mode};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyAdminLayoutMode();renderAdminModeControls();showToast('تم حفظ نمط '+HUWAYDA_ADMIN_MODES[mode]+' لجهاز '+(huwaydaAdminModeTarget==='mobile'?'الهاتف':'اللابتوب')+'.')}
+        window.addEventListener('resize',()=>{applyAdminLayoutMode()},{passive:true});
+        function setHuwaydaCutePreset(name){
+            const palettes={rose:{background:'#fff3f7',surface:'#ffffff',accent:'#d9468f',text:'#54233f',border:'#f4bfd7'},pink:{background:'#fff0f7',surface:'#fffafd',accent:'#e6007e',text:'#4a1234',border:'#f2a8ce'},red:{background:'#fff3f2',surface:'#ffffff',accent:'#dc2626',text:'#4b1717',border:'#f4b4b4'},lavender:{background:'#f7f4ff',surface:'#ffffff',accent:'#8b5cf6',text:'#30234f',border:'#d8c9ff'},wine:{background:'#fbf1f4',surface:'#ffffff',accent:'#9f1239',text:'#401322',border:'#e8b8c6'}};
+            const p=getHuwaydaAdminPrefs();p.cutePalette={...p.cutePalette,...(palettes[name]||palettes.rose)};
+            Object.entries({'hl-cute-bg-color':'background','hl-cute-surface-color':'surface','hl-cute-accent-color':'accent','hl-cute-text-color':'text','hl-cute-border-color':'border'}).forEach(([id,key])=>{const e=document.getElementById(id);if(e)e.value=p.cutePalette[key]});
+            previewHuwaydaAdminSettings();
+        }
         function applyHuwaydaAdminAppearance(p=getHuwaydaAdminPrefs()){
-            const bg=Math.max(0,Math.min(100,Number(p.background)||0)),accent=Math.max(0,Math.min(100,Number(p.accent)||0)),font=Math.max(13,Math.min(17,Number(p.font)||14));
-            const light=245-Math.round(bg*1.75),pink=110-Math.round(accent*.55),pinkBlue=160-Math.round(accent*.3);
-            document.documentElement.style.setProperty('--hl-admin-bg',`rgb(${light},${light},${Math.max(0,light-5)})`);
-            document.documentElement.style.setProperty('--hl-admin-card',`rgb(${Math.min(255,light+10)},${Math.min(255,light+10)},${Math.min(255,light+8)})`);
-            document.documentElement.style.setProperty('--hl-admin-border',`rgb(${Math.max(70,light-35)},${Math.max(65,light-35)},${Math.max(75,light-28)})`);
-            document.documentElement.style.setProperty('--hl-admin-text',bg>72?'#f8fafc':'#241b22');document.documentElement.style.setProperty('--hl-admin-muted',bg>72?'#c0c7d2':'#5c5360');
-            document.documentElement.style.setProperty('--hl-admin-accent',`rgb(225,${pink},${pinkBlue})`);document.documentElement.style.setProperty('--hl-admin-font',font+'px');
-            [['hl-admin-bg-range',bg],['hl-admin-accent-range',accent],['hl-admin-font-range',font]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
-            [['hl-admin-bg-value',bg+'%'],['hl-admin-accent-value',accent+'%'],['hl-admin-font-value',font+'px']].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.textContent=v});
+            const palette=p.cutePalette||HUWAYDA_ADMIN_DEFAULTS.cutePalette,font=Math.max(12,Math.min(19,Number(p.font)||14)),stroke=Math.max(0,Math.min(1.5,Number(p.strokeWidth)||0));
+            const root=document.documentElement;
+            Object.entries({'--hl-cute-bg':palette.background,'--hl-cute-surface':palette.surface,'--hl-cute-accent':palette.accent,'--hl-cute-text':palette.text,'--hl-cute-border':palette.border,'--hl-cute-stroke':p.strokeColor||'#ffffff','--hl-cute-stroke-width':stroke+'px','--hl-cute-font':JSON.stringify(p.fontFamily||'Cairo'),'--hl-cute-font-size':font+'px'}).forEach(([key,value])=>root.style.setProperty(key,value));
+            [['hl-cute-bg-color','background'],['hl-cute-surface-color','surface'],['hl-cute-accent-color','accent'],['hl-cute-text-color','text'],['hl-cute-border-color','border']].forEach(([id,key])=>{const e=document.getElementById(id);if(e)e.value=palette[key]});
+            const fontSelect=document.getElementById('hl-cute-font-family');if(fontSelect)fontSelect.value=p.fontFamily||'Cairo';
+            const strokeColor=document.getElementById('hl-cute-stroke-color');if(strokeColor)strokeColor.value=p.strokeColor||'#ffffff';
+            const strokeRange=document.getElementById('hl-cute-stroke-range');if(strokeRange)strokeRange.value=stroke;
+            const fontRange=document.getElementById('hl-admin-font-range');if(fontRange)fontRange.value=font;
+            const fontLabel=document.getElementById('hl-admin-font-value');if(fontLabel)fontLabel.textContent=font+'px';
+            const strokeLabel=document.getElementById('hl-cute-stroke-value');if(strokeLabel)strokeLabel.textContent=stroke+'px';
             const storeShade=huwaydaAdminDraftStoreShade===null?Number(p.storeShade??55):huwaydaAdminDraftStoreShade;const shadeInput=document.getElementById('hl-store-shade-range');if(shadeInput)shadeInput.value=storeShade;const shadeValue=document.getElementById('hl-store-shade-value');if(shadeValue)shadeValue.textContent=storeShade+'%';
+            const preview=document.getElementById('hl-cute-live-preview');if(preview){preview.style.background=palette.surface;preview.style.color=palette.text;preview.style.border='1px solid '+palette.border;preview.style.fontFamily='"'+(p.fontFamily||'Cairo')+'",sans-serif';preview.querySelector('button').style.cssText='background:'+palette.accent+';color:#fff;border:1px solid '+palette.accent}
         }
         let huwaydaAdminDraftStoreShade=null;
-        function previewHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();huwaydaAdminDraftStoreShade=Number(document.getElementById('hl-store-shade-range')?.value??p.storeShade??55);const shadeLabel=document.getElementById('hl-store-shade-value');if(shadeLabel)shadeLabel.textContent=huwaydaAdminDraftStoreShade+'%';p.background=document.getElementById('hl-admin-bg-range')?.value??p.background;p.accent=document.getElementById('hl-admin-accent-range')?.value??p.accent;p.font=document.getElementById('hl-admin-font-range')?.value??p.font;applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts()}
-        function saveHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=Number(document.getElementById('hl-admin-bg-range')?.value??p.background);p.accent=Number(document.getElementById('hl-admin-accent-range')?.value??p.accent);p.font=Number(document.getElementById('hl-admin-font-range')?.value??p.font);p.storeShade=Number(document.getElementById('hl-store-shade-range')?.value??p.storeShade??55);huwaydaAdminDraftStoreShade=null;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ المظهر على هذا الجهاز.'}
-        function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const p={...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة الإعدادات الافتراضية.'}
+        function readHuwaydaAdminControls(p){
+            p.cutePalette={background:document.getElementById('hl-cute-bg-color')?.value||p.cutePalette.background,surface:document.getElementById('hl-cute-surface-color')?.value||p.cutePalette.surface,accent:document.getElementById('hl-cute-accent-color')?.value||p.cutePalette.accent,text:document.getElementById('hl-cute-text-color')?.value||p.cutePalette.text,border:document.getElementById('hl-cute-border-color')?.value||p.cutePalette.border};
+            p.strokeColor=document.getElementById('hl-cute-stroke-color')?.value||p.strokeColor;p.strokeWidth=Number(document.getElementById('hl-cute-stroke-range')?.value??p.strokeWidth);p.fontFamily=document.getElementById('hl-cute-font-family')?.value||p.fontFamily;p.font=Number(document.getElementById('hl-admin-font-range')?.value??p.font);p.storeShade=Number(document.getElementById('hl-store-shade-range')?.value??p.storeShade??55);return p;
+        }
+        function previewHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=p.storeShade;applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts()}
+        function saveHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=null;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ ألوان وخطوط الثيم على هذا الجهاز.'}
+        function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const current=getHuwaydaAdminPrefs();const p={...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...current.hidden},hiddenTabs:{...current.hiddenTabs},adminModes:{...current.adminModes}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p);applyAdminLayoutMode();if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة ألوان وخطوط الثيم الافتراضية مع الحفاظ على ترتيب الأقسام وأنماط العرض.'}
+        function toggleAdminVisibilityManager(){const panel=document.getElementById('admin-visibility-manager');if(panel)panel.classList.toggle('hidden');renderAdminVisibilityControls()}
+        function renderAdminVisibilityControls(){
+            const host=document.getElementById('admin-visibility-controls');if(!host)return;const p=getHuwaydaAdminPrefs();
+            host.innerHTML=HUWAYDA_ADMIN_SECTIONS.map(item=>{const visible=!p.hiddenTabs[item.id];return '<button type="button" onclick="toggleAdminSectionVisibility(\''+item.id+'\')" class="flex items-center justify-between gap-3 rounded-xl border border-dark-600 bg-dark-900 hover:bg-dark-700 px-3 py-3 text-right"><span class="flex items-center gap-2 min-w-0"><i class="fa-solid '+item.icon+' text-gray-400"></i><span class="text-xs font-bold truncate">'+item.label+'</span></span><span class="shrink-0 flex items-center gap-1.5 text-xs font-black '+(visible?'text-emerald-300':'text-gray-400')+'"><i class="fa-solid '+(visible?'fa-eye':'fa-eye-slash')+' text-base"></i>'+(visible?'ظاهر':'مخفي')+'</span></button>'}).join('');
+        }
+        function toggleAdminSectionVisibility(id){
+            if(!HUWAYDA_ADMIN_SECTIONS.some(x=>x.id===id))return;const p=getHuwaydaAdminPrefs(),currentlyHidden=!!p.hiddenTabs[id],visibleCount=HUWAYDA_ADMIN_SECTIONS.filter(x=>!p.hiddenTabs[x.id]).length;
+            if(!currentlyHidden&&visibleCount<=1)return showToast('لازم يظل قسم واحد ظاهر على الأقل.','warning');
+            p.hiddenTabs[id]=!currentlyHidden;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);
+            const active=sessionStorage.getItem('huwayda_admin_tab')||'products';if(p.hiddenTabs[active]){const next=HUWAYDA_ADMIN_SECTIONS.find(x=>!p.hiddenTabs[x.id]);if(next)switchAdminTab(next.id)}
+            renderAdminVisibilityControls();
+        }
+        function showAllAdminSections(){const p=getHuwaydaAdminPrefs();p.hiddenTabs=Object.fromEntries(HUWAYDA_ADMIN_SECTIONS.map(x=>[x.id,false]));localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);renderAdminVisibilityControls()}
         function saveHuwaydaAdminVisibility(){const p=getHuwaydaAdminPrefs();p.hidden={imageArchive:!!document.getElementById('hl-hide-image-archive')?.checked,staffActivity:!!document.getElementById('hl-hide-staff-activity')?.checked,priceHistory:!!document.getElementById('hl-hide-price-history')?.checked,oldSupplierTools:!!document.getElementById('hl-hide-old-supplier-tools')?.checked};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p)}
         function applyHuwaydaAdminVisibility(p=getHuwaydaAdminPrefs()){
-            const hideTab=(name,hide)=>{const b=document.getElementById('admin-tab-btn-'+name),v=document.getElementById('admin-tab-'+name);if(b)b.classList.toggle('hidden',!!hide);if(v)v.classList.toggle('hidden',!!hide)};
-            hideTab('staff-activity',p.hidden.staffActivity);hideTab('price-history',p.hidden.priceHistory);
+            const staff=getHuwaydaStaffSession();
+            const staffAllowed=staff?{inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders}:{};
+            HUWAYDA_ADMIN_SECTIONS.forEach(item=>{const hide=!!p.hiddenTabs[item.id]||(!!staff&&!staffAllowed[item.id]),b=document.getElementById('admin-tab-btn-'+item.id),v=document.getElementById('admin-tab-'+item.id);if(b)b.classList.toggle('hidden',hide);if(v)v.classList.toggle('hidden',hide)});
             document.querySelectorAll('#admin-panel-view button,[role=tab]').forEach(el=>{const t=(el.innerText||el.textContent||'').trim(),click=el.getAttribute('onclick')||'';if(p.hidden.imageArchive&&(/أرشيف الصور/.test(t)||/image-archive/.test(click)))el.classList.add('hidden');if(p.hidden.oldSupplierTools&&(/استرداد/.test(t)&&/(ستيلو|stilo|نانسي|nancy)/i.test(t)))el.classList.add('hidden')});
-            ['hl-hide-image-archive','hl-hide-staff-activity','hl-hide-price-history','hl-hide-old-supplier-tools'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.checked=[p.hidden.imageArchive,p.hidden.staffActivity,p.hidden.priceHistory,p.hidden.oldSupplierTools][i]});
+            renderAdminVisibilityControls();
         }
-        function initHuwaydaAdminPreferences(){const p=getHuwaydaAdminPrefs();applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p)}
+        function initHuwaydaAdminPreferences(){const p=getHuwaydaAdminPrefs();applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p);applyAdminLayoutMode();renderAdminModeControls()}
         document.addEventListener('DOMContentLoaded',initHuwaydaAdminPreferences);
 
         // --- 8. INTEGRATED ADMIN CONTROL PANEL ---
@@ -2985,9 +3139,10 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const status=document.getElementById('owner-admin-auth-status');
             if(!email||!password){if(status)status.textContent='أدخل البريد وكلمة المرور.';return;}
             if(status)status.textContent='جاري التحقق من حساب الإدارة...';
-            const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+            const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
             if(error){if(status)status.textContent='تعذر تسجيل الدخول. تحقق من بيانات حساب الإدارة.';return;}
-            document.getElementById('owner-admin-password').value='';closeOwnerAdminAuth();openAdminPanel();showToast('تم التحقق من حساب الإدارة.');
+            try{localStorage.setItem('huwayda_owner_admin_email',email)}catch(_){}
+            document.getElementById('owner-admin-password').value='';closeOwnerAdminAuth();openAdminPanel();showToast('تم تسجيل الدخول. سيبقى حساب الإدارة مسجلاً على هذا الجهاز ما دامت جلسة Supabase صالحة.');
         }
 
         let adminBodyLockState = null;
@@ -3020,8 +3175,9 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         function getHuwaydaStaffSession(){try{return JSON.parse(sessionStorage.getItem('huwayda_staff_session')||'null');}catch{return null;}}
         function isHuwaydaStaffMode(){return !!getHuwaydaStaffSession()?.session_token;}
         function applyHuwaydaStaffPermissions(){
-            const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button');
+            const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button'),ownerLogout=document.getElementById('owner-logout-button');
             if(logout)logout.classList.toggle('hidden',!staff);
+            if(ownerLogout)ownerLogout.classList.toggle('hidden',!!staff);
             const recommendationSettings=document.getElementById('recommendations-admin-settings');
             if(recommendationSettings)recommendationSettings.classList.toggle('hidden',!!staff);
             const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security','admin-settings'];
@@ -3042,6 +3198,12 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const first=staff.permissions?.inventory?'inventory':staff.permissions?.products?'products':staff.permissions?.categories?'categories':staff.permissions?.content?'hero-reels':staff.permissions?.orders?'orders':null;
             if(first)switchAdminTab(first);else showToast('لا توجد صلاحيات مفعّلة لهذا الموظف.','warning');
             showToast('أهلاً '+staff.staff_name+' — ID '+staff.staff_number);
+        }
+        async function logoutHuwaydaOwnerAdmin(){
+            if(!supabaseClient)return;
+            const {error}=await supabaseClient.auth.signOut();
+            if(error)return showToast('تعذر تسجيل الخروج: '+error.message,'error');
+            closeAdminPanel();showToast('تم تسجيل خروج حساب الإدارة من هذا الجهاز.');
         }
         async function logoutHuwaydaStaff(){
             const staff=getHuwaydaStaffSession();if(staff?.session_token)await supabaseClient.rpc('staff_logout',{p_session_token:staff.session_token});
@@ -4366,6 +4528,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                 supabaseClient.auth.onAuthStateChange((_event, session) => {updateMediaAuthUI(session);if(!document.getElementById('admin-panel-view')?.classList.contains('hidden'))renderAdminOrders();});
                 const {data: authData} = await supabaseClient.auth.getSession();
                 updateMediaAuthUI(authData.session);
+                const savedOwnerEmail=localStorage.getItem('huwayda_owner_admin_email');const ownerEmailInput=document.getElementById('owner-admin-email');if(savedOwnerEmail&&ownerEmailInput)ownerEmailInput.value=savedOwnerEmail;
                 const {data, error} = await supabaseClient
                     .from('storefront_state')
                     .select('state')
