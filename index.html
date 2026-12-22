@@ -841,7 +841,54 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         #admin-panel-view #orders-status-filters button{border:1px solid #64748b;min-height:40px;font-weight:800}
         #admin-panel-view .text-yellow-400,#admin-panel-view .text-amber-300,#admin-panel-view .text-orange-300{color:#713f12!important;-webkit-text-stroke:.25px currentColor}
         #admin-panel-view .bg-yellow-500\/20{background:#fef3c7!important;border:1px solid #d97706!important}
-    </style>
+    
+/* High-contrast controls for the girls' theme settings */
+body.cute-theme #admin-panel-view .hl-admin-settings-card{
+  background:var(--hl-cute-surface)!important;
+  color:var(--hl-cute-text)!important;
+}
+body.cute-theme #admin-panel-view .hl-admin-settings-card>div:first-child,
+body.cute-theme #admin-panel-view .hl-admin-settings-card>div:first-child h3,
+body.cute-theme #admin-panel-view .hl-admin-settings-card>div:first-child p{
+  color:var(--hl-cute-text)!important;
+}
+body.cute-theme #admin-panel-view .hl-color-control,
+body.cute-theme #admin-panel-view .hl-admin-field{
+  color:var(--hl-cute-text)!important;
+  background:color-mix(in srgb,var(--hl-cute-surface) 88%,var(--hl-cute-accent) 12%)!important;
+  border:1px solid var(--hl-cute-border)!important;
+  border-radius:14px;
+  padding:12px;
+  font-weight:900;
+  text-shadow:none!important;
+}
+body.cute-theme #admin-panel-view .hl-color-control input[type="color"]{
+  display:block;
+  width:100%;
+  min-height:48px;
+  height:48px;
+  margin-top:3px;
+  padding:3px;
+  background:var(--hl-cute-surface)!important;
+  border:2px solid var(--hl-cute-border)!important;
+  border-radius:10px;
+  opacity:1!important;
+  cursor:pointer;
+}
+body.cute-theme #admin-panel-view .hl-admin-field select{
+  color:var(--hl-cute-text)!important;
+  background:var(--hl-cute-surface)!important;
+  border:1px solid var(--hl-cute-border)!important;
+}
+body.cute-theme #admin-panel-view .hl-palette-preset{
+  color:var(--hl-cute-text)!important;
+  background:var(--hl-cute-surface)!important;
+  border:1px solid var(--hl-cute-border)!important;
+}
+body.cute-theme #admin-panel-view .hl-cute-live-preview{
+  color:var(--hl-cute-text)!important;
+}
+</style>
     <!-- ==================== ADMIN PIN MODAL ==================== -->
     <div id="admin-pin-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl animate-fade-in">
