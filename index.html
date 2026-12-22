@@ -903,6 +903,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             </div>
             <div class="flex items-center gap-3">
                 <button id="staff-logout-button" onclick="logoutHuwaydaStaff()" class="hidden bg-dark-700 border border-dark-600 text-sky-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الموظف</button>
+                <button id="owner-logout-button" onclick="logoutHuwaydaOwnerAdmin()" class="hidden bg-dark-700 border border-dark-600 text-amber-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الإدارة</button>
                 <button onclick="closeAdminPanel()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-fire-red/25">
                     <i class="fa-solid fa-store"></i>
                     <span>العودة للمتجر</span>
@@ -3063,7 +3064,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         }
         function previewHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=p.storeShade;applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts()}
         function saveHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=null;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ ألوان وخطوط الثيم على هذا الجهاز.'}
-        function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const p={...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة ألوان وخطوط الثيم الافتراضية.'}
+        function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const current=getHuwaydaAdminPrefs();const p={...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...current.hidden},hiddenTabs:{...current.hiddenTabs},adminModes:{...current.adminModes}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p);applyAdminLayoutMode();if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة ألوان وخطوط الثيم الافتراضية مع الحفاظ على ترتيب الأقسام وأنماط العرض.'}
         function toggleAdminVisibilityManager(){const panel=document.getElementById('admin-visibility-manager');if(panel)panel.classList.toggle('hidden');renderAdminVisibilityControls()}
         function renderAdminVisibilityControls(){
             const host=document.getElementById('admin-visibility-controls');if(!host)return;const p=getHuwaydaAdminPrefs();
@@ -3174,8 +3175,9 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         function getHuwaydaStaffSession(){try{return JSON.parse(sessionStorage.getItem('huwayda_staff_session')||'null');}catch{return null;}}
         function isHuwaydaStaffMode(){return !!getHuwaydaStaffSession()?.session_token;}
         function applyHuwaydaStaffPermissions(){
-            const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button');
+            const staff=getHuwaydaStaffSession();const logout=document.getElementById('staff-logout-button'),ownerLogout=document.getElementById('owner-logout-button');
             if(logout)logout.classList.toggle('hidden',!staff);
+            if(ownerLogout)ownerLogout.classList.toggle('hidden',!!staff);
             const recommendationSettings=document.getElementById('recommendations-admin-settings');
             if(recommendationSettings)recommendationSettings.classList.toggle('hidden',!!staff);
             const allTabs=['analytics','inventory','products','flash-deals','orders','categories','hero-reels','whatsapp','reviews','staff-activity','price-history','security','admin-settings'];
@@ -3196,6 +3198,12 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const first=staff.permissions?.inventory?'inventory':staff.permissions?.products?'products':staff.permissions?.categories?'categories':staff.permissions?.content?'hero-reels':staff.permissions?.orders?'orders':null;
             if(first)switchAdminTab(first);else showToast('لا توجد صلاحيات مفعّلة لهذا الموظف.','warning');
             showToast('أهلاً '+staff.staff_name+' — ID '+staff.staff_number);
+        }
+        async function logoutHuwaydaOwnerAdmin(){
+            if(!supabaseClient)return;
+            const {error}=await supabaseClient.auth.signOut();
+            if(error)return showToast('تعذر تسجيل الخروج: '+error.message,'error');
+            closeAdminPanel();showToast('تم تسجيل خروج حساب الإدارة من هذا الجهاز.');
         }
         async function logoutHuwaydaStaff(){
             const staff=getHuwaydaStaffSession();if(staff?.session_token)await supabaseClient.rpc('staff_logout',{p_session_token:staff.session_token});
