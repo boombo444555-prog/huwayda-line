@@ -896,6 +896,15 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                 </button>
                 <button onclick="switchAdminTab('admin-settings')" id="admin-tab-btn-admin-settings" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-sliders"></i> إعدادات لوحة التحكم</button>
             </div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div><h3 class="font-black text-sm">تنظيم لوحة التحكم</h3><p class="text-xs text-gray-400">اخفِ الأقسام التي لا تحتاجها، وأعد إظهارها من هنا متى شئت.</p></div>
+                <button type="button" onclick="toggleAdminVisibilityManager()" class="rounded-xl border border-dark-600 bg-dark-800 px-4 py-2.5 text-sm font-black flex items-center gap-2"><i class="fa-solid fa-eye"></i><span>إدارة ظهور الأقسام</span></button>
+            </div>
+            <div id="admin-visibility-manager" class="hidden bg-dark-800 border border-dark-600 rounded-2xl p-4 mb-6">
+                <div class="flex items-center justify-between gap-2 mb-3"><strong class="text-sm">الأقسام المتاحة في لوحة التحكم</strong><button type="button" onclick="showAllAdminSections()" class="text-xs font-bold text-emerald-300">إظهار الكل</button></div>
+                <div id="admin-visibility-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                <p class="text-xs text-gray-400 mt-3">العين المفتوحة تعني أن القسم ظاهر، والعين المغلقة تعني أنه مخفي. الإخفاء لا يحذف البيانات ولا يغيّر صلاحيات الموظفين.</p>
+            </div>
 
             <div id="admin-tab-admin-settings" class="admin-tab-content hidden space-y-6">
                 <div class="hl-admin-settings-card space-y-4">
@@ -924,14 +933,6 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                     <div class="rounded-2xl p-4 hl-cute-live-preview" id="hl-cute-live-preview"><strong>معاينة مباشرة — Huwayda Line</strong><p class="mt-2">هذا مثال للنص والعنوان والبطاقة والزر حسب الألوان والخط المختار.</p><button type="button" class="mt-3 rounded-xl px-4 py-2 font-black">زر تجريبي</button></div>
                     <div class="flex flex-wrap gap-2 pt-2"><button type="button" onclick="saveHuwaydaAdminSettings()" class="bg-fire-gradient text-white rounded-xl px-5 py-2.5 text-sm font-black">حفظ المظهر</button><button type="button" onclick="resetHuwaydaAdminSettings()" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2.5 text-sm font-bold">إعادة الافتراضي</button></div>
                     <p id="hl-admin-settings-status" class="text-xs" aria-live="polite"></p>
-                </div>
-                <div class="hl-admin-settings-card">
-                    <h3 class="text-lg font-black mb-2">إظهار وإخفاء أقسام لوحة التحكم</h3>
-                    <div class="hl-setting-row"><label for="hl-hide-image-archive">أرشيف الصور</label><input id="hl-hide-image-archive" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-staff-activity">سجل حركة الموظفين</label><input id="hl-hide-staff-activity" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-price-history">سجل التغييرات والأسعار</label><input id="hl-hide-price-history" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <div class="hl-setting-row"><label for="hl-hide-old-supplier-tools">أدوات الاسترداد القديمة من Stilo وNancy</label><input id="hl-hide-old-supplier-tools" type="checkbox" onchange="saveHuwaydaAdminVisibility()"></div>
-                    <p class="text-xs mt-3">الإخفاء لا يحذف أي بيانات أو ملفات؛ يمكنك إعادة إظهار القسم من هنا في أي وقت.</p>
                 </div>
             </div>
 
@@ -2957,8 +2958,9 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
 
         // Central admin appearance and visibility preferences (device-local; no business data is changed).
         const HUWAYDA_ADMIN_PREFS_KEY='huwayda_admin_ui_preferences_v1';
-        const HUWAYDA_ADMIN_DEFAULTS={font:14,fontFamily:'Cairo',strokeColor:'#ffffff',strokeWidth:.25,storeShade:55,cutePalette:{background:'#fff5f8',surface:'#ffffff',accent:'#d9468f',text:'#3b1c32',border:'#f3c4dc'},hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
-        function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette,...(x.cutePalette||{})},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}}}}
+        const HUWAYDA_ADMIN_SECTIONS=[{id:'analytics',label:'الإحصائيات',icon:'fa-chart-line'},{id:'inventory',label:'المخزون السريع',icon:'fa-boxes-stacked'},{id:'products',label:'إدارة المنتجات والموديلات',icon:'fa-shirt'},{id:'flash-deals',label:'الصفقات السريعة',icon:'fa-bolt'},{id:'orders',label:'الطلبات',icon:'fa-receipt'},{id:'categories',label:'الأقسام والتصنيفات',icon:'fa-layer-group'},{id:'hero-reels',label:'الواجهة والريلز',icon:'fa-film'},{id:'whatsapp',label:'إعدادات واتساب',icon:'fa-whatsapp'},{id:'reviews',label:'مراجعة التعليقات',icon:'fa-comments'},{id:'security',label:'حماية الحذف',icon:'fa-shield-halved'},{id:'price-history',label:'سجل تغييرات الأسعار',icon:'fa-clock-rotate-left'},{id:'staff-activity',label:'سجل حركات الموظفين',icon:'fa-clipboard-list'},{id:'admin-settings',label:'إعدادات لوحة التحكم',icon:'fa-sliders'}];
+        const HUWAYDA_ADMIN_DEFAULTS={font:14,fontFamily:'Cairo',strokeColor:'#ffffff',strokeWidth:.25,storeShade:55,cutePalette:{background:'#fff5f8',surface:'#ffffff',accent:'#d9468f',text:'#3b1c32',border:'#f3c4dc'},hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true},hiddenTabs:{'staff-activity':true,'price-history':true}};
+        function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette,...(x.cutePalette||{})},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})},hiddenTabs:{...HUWAYDA_ADMIN_DEFAULTS.hiddenTabs,...(x.hiddenTabs||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden},hiddenTabs:{...HUWAYDA_ADMIN_DEFAULTS.hiddenTabs}}}}
         function setHuwaydaCutePreset(name){
             const palettes={rose:{background:'#fff3f7',surface:'#ffffff',accent:'#d9468f',text:'#54233f',border:'#f4bfd7'},pink:{background:'#fff0f7',surface:'#fffafd',accent:'#e6007e',text:'#4a1234',border:'#f2a8ce'},red:{background:'#fff3f2',surface:'#ffffff',accent:'#dc2626',text:'#4b1717',border:'#f4b4b4'},lavender:{background:'#f7f4ff',surface:'#ffffff',accent:'#8b5cf6',text:'#30234f',border:'#d8c9ff'},wine:{background:'#fbf1f4',surface:'#ffffff',accent:'#9f1239',text:'#401322',border:'#e8b8c6'}};
             const p=getHuwaydaAdminPrefs();p.cutePalette={...p.cutePalette,...(palettes[name]||palettes.rose)};
@@ -2987,12 +2989,24 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
         function previewHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=p.storeShade;applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts()}
         function saveHuwaydaAdminSettings(){const p=readHuwaydaAdminControls(getHuwaydaAdminPrefs());huwaydaAdminDraftStoreShade=null;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ ألوان وخطوط الثيم على هذا الجهاز.'}
         function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const p={...HUWAYDA_ADMIN_DEFAULTS,cutePalette:{...HUWAYDA_ADMIN_DEFAULTS.cutePalette},hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة ألوان وخطوط الثيم الافتراضية.'}
+        function toggleAdminVisibilityManager(){const panel=document.getElementById('admin-visibility-manager');if(panel)panel.classList.toggle('hidden');renderAdminVisibilityControls()}
+        function renderAdminVisibilityControls(){
+            const host=document.getElementById('admin-visibility-controls');if(!host)return;const p=getHuwaydaAdminPrefs();
+            host.innerHTML=HUWAYDA_ADMIN_SECTIONS.map(item=>{const visible=!p.hiddenTabs[item.id];return '<button type="button" onclick="toggleAdminSectionVisibility(\''+item.id+'\')" class="flex items-center justify-between gap-3 rounded-xl border border-dark-600 bg-dark-900 hover:bg-dark-700 px-3 py-3 text-right"><span class="flex items-center gap-2 min-w-0"><i class="fa-solid '+item.icon+' text-gray-400"></i><span class="text-xs font-bold truncate">'+item.label+'</span></span><span class="shrink-0 flex items-center gap-1.5 text-xs font-black '+(visible?'text-emerald-300':'text-gray-400')+'"><i class="fa-solid '+(visible?'fa-eye':'fa-eye-slash')+' text-base"></i>'+(visible?'ظاهر':'مخفي')+'</span></button>'}).join('');
+        }
+        function toggleAdminSectionVisibility(id){
+            if(!HUWAYDA_ADMIN_SECTIONS.some(x=>x.id===id))return;const p=getHuwaydaAdminPrefs(),currentlyHidden=!!p.hiddenTabs[id],visibleCount=HUWAYDA_ADMIN_SECTIONS.filter(x=>!p.hiddenTabs[x.id]).length;
+            if(!currentlyHidden&&visibleCount<=1)return showToast('لازم يظل قسم واحد ظاهر على الأقل.','warning');
+            p.hiddenTabs[id]=!currentlyHidden;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);
+            const active=sessionStorage.getItem('huwayda_admin_tab')||'products';if(p.hiddenTabs[active]){const next=HUWAYDA_ADMIN_SECTIONS.find(x=>!p.hiddenTabs[x.id]);if(next)switchAdminTab(next.id)}
+            renderAdminVisibilityControls();
+        }
+        function showAllAdminSections(){const p=getHuwaydaAdminPrefs();p.hiddenTabs={};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p);renderAdminVisibilityControls()}
         function saveHuwaydaAdminVisibility(){const p=getHuwaydaAdminPrefs();p.hidden={imageArchive:!!document.getElementById('hl-hide-image-archive')?.checked,staffActivity:!!document.getElementById('hl-hide-staff-activity')?.checked,priceHistory:!!document.getElementById('hl-hide-price-history')?.checked,oldSupplierTools:!!document.getElementById('hl-hide-old-supplier-tools')?.checked};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p)}
         function applyHuwaydaAdminVisibility(p=getHuwaydaAdminPrefs()){
-            const hideTab=(name,hide)=>{const b=document.getElementById('admin-tab-btn-'+name),v=document.getElementById('admin-tab-'+name);if(b)b.classList.toggle('hidden',!!hide);if(v)v.classList.toggle('hidden',!!hide)};
-            hideTab('staff-activity',p.hidden.staffActivity);hideTab('price-history',p.hidden.priceHistory);
+            HUWAYDA_ADMIN_SECTIONS.forEach(item=>{const hide=!!p.hiddenTabs[item.id],b=document.getElementById('admin-tab-btn-'+item.id),v=document.getElementById('admin-tab-'+item.id);if(b)b.classList.toggle('hidden',hide);if(v)v.classList.toggle('hidden',hide)});
             document.querySelectorAll('#admin-panel-view button,[role=tab]').forEach(el=>{const t=(el.innerText||el.textContent||'').trim(),click=el.getAttribute('onclick')||'';if(p.hidden.imageArchive&&(/أرشيف الصور/.test(t)||/image-archive/.test(click)))el.classList.add('hidden');if(p.hidden.oldSupplierTools&&(/استرداد/.test(t)&&/(ستيلو|stilo|نانسي|nancy)/i.test(t)))el.classList.add('hidden')});
-            ['hl-hide-image-archive','hl-hide-staff-activity','hl-hide-price-history','hl-hide-old-supplier-tools'].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.checked=[p.hidden.imageArchive,p.hidden.staffActivity,p.hidden.priceHistory,p.hidden.oldSupplierTools][i]});
+            renderAdminVisibilityControls();
         }
         function initHuwaydaAdminPreferences(){const p=getHuwaydaAdminPrefs();applyHuwaydaAdminAppearance(p);applyHuwaydaAdminVisibility(p)}
         document.addEventListener('DOMContentLoaded',initHuwaydaAdminPreferences);
