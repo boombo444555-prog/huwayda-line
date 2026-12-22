@@ -1847,47 +1847,33 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             }).join('');
         }
         function renderNavigationAndTabs() {
-            const visibleCategories = appState.categories.filter(c => categoryIsEffectivelyVisible(c));
-            
-            // Desktop Header Nav
-            const navEl = document.getElementById('desktop-nav');
-            navEl.innerHTML = '<a href="#hero-section" onclick="setCategory(\'الكل\')" class="hover:text-fire-red transition">الرئيسية</a><a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>'+renderDesktopCategoryNodes(null)+'<a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>';
-
-            // Ensure activeCategory is still visible
-            if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) {
-                activeCategory = 'الكل';
-            }
-
-            // Catalog Filter Tabs
-            const tabsEl = document.getElementById('category-tabs');
-            const allTabs = [{ id: 'الكل', name: storeLanguage==='en'?'All':storeLanguage==='he'?'הכל':'الكل', icon: 'fa-border-all' }, ...visibleCategories.map(c=>({...c,name:localizedCategoryName(c.name)}))];
-            
-            tabsEl.innerHTML = allTabs.map(tab => {
-                const isActive = activeCategory === tab.id;
-                return `
-                    <button onclick="setCategory('${tab.id}')" 
-                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition ${
-                            isActive 
-                            ? 'bg-fire-gradient text-white shadow-lg shadow-fire-red/25' 
-                            : 'bg-dark-800 border border-dark-600 text-gray-300 hover:border-fire-red hover:text-white'
-                        }">
-                        <i class="fa-solid ${tab.icon}"></i>
-                        <span>${tab.name}</span>
-                    </button>
-                `;
-            }).join('');
-            const audienceEl=document.getElementById('audience-filter-tabs');
-            if(audienceEl){
-                const show=activeCategory!=='الكل';
-                audienceEl.classList.toggle('hidden',!show);
-                audienceEl.innerHTML=show?[
-                    {id:'الكل',label:'كل الفئات'},
-                    {id:'ME',label:'رجالي'},
-                    {id:'CH',label:'أطفال'},
-                    {id:'WO',label:'نسائي'}
-                ].map(tab=>'<button type="button" onclick="setAudienceFilter(\''+tab.id+'\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\'الكل\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>':''):'';
-            }
-        }
+    const visibleCategories = appState.categories.filter(c => categoryIsEffectivelyVisible(c));
+    const navEl = document.getElementById('desktop-nav');
+    navEl.innerHTML = '<a href="#hero-section" onclick="setCategory(\'الكل\')" class="hover:text-fire-red transition">الرئيسية</a><a href="#reels-section" class="hover:text-fire-red transition">الريلز</a>'+renderDesktopCategoryNodes(null)+'<a href="#feedback-reels-section" class="hover:text-fire-red transition">آراء العملاء</a>';
+    if (activeCategory !== 'الكل' && !visibleCategories.some(c => c.id === activeCategory)) activeCategory = 'الكل';
+    const current = activeCategory === 'الكل' ? null : getCategoryById(activeCategory);
+    const currentChildren = current ? visibleCategories.filter(c => String(c.parentId || '') === String(current.id)) : [];
+    const navigationNode = current ? (currentChildren.length ? current : (current.parentId ? getCategoryById(current.parentId) : null)) : null;
+    const tabsParentId = navigationNode?.id || null;
+    const tabs = visibleCategories.filter(c => String(c.parentId || '') === String(tabsParentId || '')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+    const tabsEl = document.getElementById('category-tabs');
+    const backTarget = current ? (navigationNode?.id === current.id ? (current.parentId || 'الكل') : (navigationNode?.parentId || 'الكل')) : null;
+    const backButton = backTarget !== null ? '<button type="button" onclick="setCategory(\\''+escapeReviewText(backTarget)+'\\')" class="px-3 py-2 rounded-xl text-xs font-black bg-dark-800 border border-dark-600 text-gray-300 hover:text-white"><i class="fa-solid fa-arrow-right ml-1"></i> رجوع</button>' : '';
+    const allButton = activeCategory !== 'الكل' ? '<button type="button" onclick="setCategory(\\'الكل\\')" class="px-3 py-2 rounded-xl text-xs font-black bg-dark-800 border border-dark-600 text-gray-300">كل الأقسام</button>' : '';
+    tabsEl.innerHTML = backButton + allButton + tabs.map(cat => {
+        const isActive = activeCategory === cat.id;
+        const color = getCategoryTreeColor(cat);
+        const hasChildren = visibleCategories.some(child => String(child.parentId || '') === String(cat.id));
+        return '<button type="button" onclick="setCategory(\\''+escapeReviewText(cat.id)+'\\')" style="border-color:'+color+';'+(isActive?'background:'+color+';color:#fff;':'')+'" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition border '+(isActive?'shadow-lg':'bg-dark-800 text-gray-300 hover:text-white')+'"><i class="fa-solid '+escapeReviewText(cat.icon||'fa-folder')+'"></i><span>'+escapeReviewText(localizedCategoryName(cat.name))+'</span>'+(hasChildren?'<i class="fa-solid fa-chevron-down text-[9px]"></i>':'')+'</button>';
+    }).join('');
+    if(!tabs.length && activeCategory==='الكل') tabsEl.innerHTML='<span class="text-xs text-gray-500">لا توجد أقسام رئيسية ظاهرة حالياً.</span>';
+    const audienceEl=document.getElementById('audience-filter-tabs');
+    if(audienceEl){
+        const show=activeCategory!=='الكل';
+        audienceEl.classList.toggle('hidden',!show);
+        audienceEl.innerHTML=show?[{id:'الكل',label:'كل الفئات'},{id:'ME',label:'رجالي'},{id:'CH',label:'أطفال'},{id:'WO',label:'نسائي'}].map(tab=>'<button type="button" onclick="setAudienceFilter(\\''+tab.id+'\\')" class="rounded-full px-4 py-2 text-xs font-black border transition '+(activeAudience===tab.id?'bg-fire-gradient border-transparent text-white':'bg-dark-800 border-dark-600 text-gray-300')+'">'+tab.label+'</button>').join('')+(activeAudience!=='الكل'?'<button type="button" onclick="setAudienceFilter(\\'الكل\\')" class="rounded-full w-8 h-8 bg-red-500/15 text-red-300 border border-red-500/40 font-black" title="إلغاء الفلترة" aria-label="إلغاء الفلترة">×</button>':''):'';
+    }
+}
 
         function setAudienceFilter(value){
             activeAudience=value;
@@ -2052,24 +2038,24 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
             const visibleIds=visibleCategories.map(c=>c.id);
             const themeProducts=appState.products.filter(p=>(p.theme||'both')==='both'||(p.theme||'both')===activeTheme).filter(p=>productCategoryIsVisible(p));
             if(activeCategory==='الكل'&&!searchQuery){
-                const renderBranch=(parentId=null,depth=0)=>appState.categories.filter(c=>categoryIsEffectivelyVisible(c)&&String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
-                    const children=renderBranch(cat.id,depth+1),products=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
-                    if(!products.length&&!children)return '';
-                    const color=getCategoryTreeColor(cat),shade=depth===0?'20':depth===1?'14':'0d';
-                    return '<section class="mb-1 rounded-2xl p-3 sm:p-4" style="border:1px solid '+color+(depth?'66':'bb')+';background:linear-gradient(110deg,'+color+shade+',rgba(11,12,16,.55) 70%)">'+
-                        '<div class="flex items-center justify-between gap-3 mb-4 border-r-4 pr-3" style="border-color:'+color+'">'+
-                            '<h3 class="text-lg sm:text-xl font-black flex items-center gap-2" style="color:'+(depth?color:'#fff')+'"><i class="fa-solid '+(cat.icon||'fa-folder')+'" style="color:'+color+'"></i>'+escapeReviewText(localizedCategoryName(cat.name))+'</h3>'+
-                            '<button onclick="setCategory(\''+escapeReviewText(cat.id)+'\')" class="text-xs font-bold" style="color:'+color+'">عرض كل القسم <i class="fa-solid fa-arrow-left mr-1"></i></button></div>'+
-                        (products.length?(productDisplayMode==='shelf'?renderProductShelf(products):'<div class="product-cards-grid product-view-'+productView+'">'+products.map(renderProductCard).join('')+'</div>'):'')+
-                        (children?'<div class="mt-4 mr-2 sm:mr-4 pr-3 sm:pr-4 border-r-2 space-y-4" style="border-color:'+color+'88">'+children+'</div>':'')+'</section>';
+                const roots=appState.categories.filter(c=>categoryIsEffectivelyVisible(c)&&!c.parentId).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
+                const rows=roots.map(cat=>{
+                    const color=getCategoryTreeColor(cat);
+                    const directProducts=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
+                    const childCount=appState.categories.filter(child=>categoryIsEffectivelyVisible(child)&&isCategoryDescendant(child.id,cat.id)).length;
+                    return '<section class="mb-4 rounded-2xl p-3 sm:p-4" style="border:1px solid '+color+'bb;background:linear-gradient(110deg,'+color+'20,rgba(11,12,16,.55) 70%)">'+
+                        '<button type="button" onclick="setCategory(\\''+escapeReviewText(cat.id)+'\\')" class="w-full flex items-center justify-between gap-3 text-right">'+
+                            '<span class="flex items-center gap-3 min-w-0"><span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:'+color+'22;color:'+color+'"><i class="fa-solid '+escapeReviewText(cat.icon||'fa-folder')+'"></i></span><span class="min-w-0"><span class="block text-lg sm:text-xl font-black text-white">'+escapeReviewText(localizedCategoryName(cat.name))+'</span><span class="block text-[11px] text-gray-400 mt-1">'+(childCount?childCount+' أقسام متفرعة':'تصفح المنتجات')+'</span></span></span>'+
+                            '<span class="shrink-0 rounded-full px-3 py-2 text-xs font-black" style="background:'+color+';color:#fff">استكشف <i class="fa-solid fa-chevron-left mr-1"></i></span>'+
+                        '</button>'+
+                        (directProducts.length?'<div class="mt-4 '+(productDisplayMode==='shelf'?'':'product-cards-grid product-view-'+productView)+'">'+(productDisplayMode==='shelf'?renderProductShelf(directProducts):directProducts.map(renderProductCard).join(''))+'</div>':'')+
+                    '</section>';
                 }).join('');
-                const rows=renderBranch(null,0);
                 grid.innerHTML=rows;
                 emptyMsg.classList.toggle('hidden',!!rows);
                 renderRecommendations();
                 return;
-            }
-            const filtered=themeProducts.filter(p=>{
+            }            const filtered=themeProducts.filter(p=>{
                 if(activeCategory!=='الكل'&&!productMatchesCategorySelection(p,activeCategory))return false;
                 if(activeAudience!=='الكل'&&!getProductAudiences(p).includes(activeAudience))return false;
                 if(searchQuery){const q=searchQuery;return String(p.title||'').toLowerCase().includes(q)||String(p.sku||'').toLowerCase().includes(q)||String(p.category||'').toLowerCase().includes(q);}
@@ -2450,6 +2436,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
 
         // --- 6. REEL VIEWER: uploaded videos only, with smooth in-page navigation ---
         let reelViewerState = null;
+        let reelPromoCountdownTimer = null;
 
         function getReelViewerItems(type) {
             if (type === 'customer-review') {
@@ -2533,7 +2520,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 ? `<div class="relative z-10 p-5 space-y-3 mt-auto">
                     <h3 class="text-lg font-black text-white">${item.title || 'فيديو المتجر'}</h3>
                     ${product ? `<div id="reel-product-promo" class="relative bg-dark-900/95 backdrop-blur-md border border-fire-red/50 p-3.5 rounded-2xl space-y-3">
-                        <button type="button" onclick="document.getElementById('reel-product-promo')?.classList.add('hidden')" aria-label="إخفاء عرض المنتج" class="absolute top-2 left-2 z-20 w-8 h-8 rounded-full bg-black/75 text-white border border-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                        <div id="reel-product-promo-countdown" class="absolute top-2 left-2 z-20 w-9 h-9 rounded-full flex items-center justify-center" style="background:conic-gradient(#ff6b00 360deg,rgba(255,255,255,.18) 0deg)"><span class="w-7 h-7 rounded-full bg-black text-white text-xs font-black flex items-center justify-center" dir="ltr">5</span></div><button id="reel-product-promo-close" type="button" onclick="document.getElementById('reel-product-promo')?.classList.add('hidden')" aria-label="إخفاء عرض المنتج" class="hidden absolute top-2 left-2 z-20 w-9 h-9 rounded-full bg-black/85 text-white border border-white/30 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
                         <div class="flex items-center gap-3">
                             <img src="${product.image}" class="w-14 h-14 rounded-xl object-cover" alt="">
                             <div class="flex-1 min-w-0">
@@ -2570,8 +2557,23 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
                 ${info}
             `;
 
+            if (reelPromoCountdownTimer) { clearInterval(reelPromoCountdownTimer); reelPromoCountdownTimer = null; }
             const promo = document.getElementById('reel-product-promo');
-            if (promo) setTimeout(() => { if (promo.isConnected) promo.classList.add('hidden'); }, 5000);
+            if (promo) {
+                const countdown = document.getElementById('reel-product-promo-countdown');
+                const closeButton = document.getElementById('reel-product-promo-close');
+                let remaining = 5;
+                const updateCountdown = () => {
+                    if (!promo.isConnected) { clearInterval(reelPromoCountdownTimer); reelPromoCountdownTimer = null; return; }
+                    const number = countdown?.querySelector('span');
+                    if (number) number.textContent = String(remaining);
+                    if (countdown) countdown.style.background = 'conic-gradient(#ff6b00 '+(remaining/5*360)+'deg,rgba(255,255,255,.18) 0deg)';
+                    if (remaining <= 0) { countdown?.classList.add('hidden'); closeButton?.classList.remove('hidden'); clearInterval(reelPromoCountdownTimer); reelPromoCountdownTimer = null; return; }
+                    remaining--;
+                };
+                updateCountdown();
+                reelPromoCountdownTimer = setInterval(updateCountdown, 1000);
+            }
             const modal = document.getElementById('reel-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2606,6 +2608,7 @@ body.cute-theme .desktop-category-submenu .desktop-category-trigger:hover{backgr
         }
 
         function closeReelModal() {
+            if (reelPromoCountdownTimer) { clearInterval(reelPromoCountdownTimer); reelPromoCountdownTimer = null; }
             const modal = document.getElementById('reel-modal');
             const player = document.querySelector('#reel-modal-body video');
             if (player) {
