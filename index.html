@@ -368,6 +368,10 @@ body.cute-theme .text-fire-gradient,body.cute-theme .bg-fire-gradient{background
 body.cute-theme [class*="text-fire-red"],body.cute-theme [class*="text-fire-orange"]{color:var(--hl-cute-accent)!important}
 body.cute-theme [class*="border-fire-red"],body.cute-theme [class*="border-fire-orange"]{border-color:var(--hl-cute-accent)!important}
 body.cute-theme header,body.cute-theme #reels-section,body.cute-theme #reel-modal,body.cute-theme #admin-panel-view{background-color:var(--hl-cute-bg)!important;color:var(--hl-cute-text)!important}
+body.cute-theme #hero-section>.absolute:nth-child(2){background:linear-gradient(to left,color-mix(in srgb,var(--hl-cute-bg) 96%,transparent),color-mix(in srgb,var(--hl-cute-bg) 58%,transparent),color-mix(in srgb,var(--hl-cute-bg) 12%,transparent))!important}
+body.cute-theme .mobile-store-nav{background:color-mix(in srgb,var(--hl-cute-bg) 97%,transparent)!important;border-color:var(--hl-cute-border)!important}
+body.cute-theme .mobile-store-nav button{color:var(--hl-cute-text)!important}
+body.cute-theme .store-category-section{color:var(--hl-cute-text)!important}
 body.cute-theme #admin-panel-view [class*="bg-dark-"],body.cute-theme #admin-panel-view .hl-admin-settings-card{background-color:var(--hl-cute-surface)!important}
 body.cute-theme #admin-panel-view [class*="border-dark-"],body.cute-theme #admin-panel-view .hl-admin-settings-card{border-color:var(--hl-cute-border)!important}
 body.cute-theme #admin-panel-view [class~="text-white"],body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admin-panel-view [class~="text-gray-400"],body.cute-theme #admin-panel-view [class~="text-gray-500"]{color:var(--hl-cute-text)!important}
@@ -2166,7 +2170,8 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             const overlay=(.16+shade*.004).toFixed(2);
             const cute=activeTheme==='cute';
             const direction=cute?'250deg':'110deg';
-            const base=cute?'rgba(255,245,248,'+overlay+')':'rgba(11,12,16,'+overlay+')';
+            const cuteBg=(getHuwaydaAdminPrefs().cutePalette||{}).background||'#fff5f8';
+            const base=cute?'color-mix(in srgb,'+cuteBg+' '+Math.round(Number(overlay)*100)+'%,transparent)':'rgba(11,12,16,'+overlay+')';
             return 'border:1px solid '+color+'bb;background:linear-gradient('+direction+','+color+tint+','+base+' 70%)';
         }
 
