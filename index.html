@@ -872,6 +872,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                     <label>درجة غمق الخلفية <span id="hl-admin-bg-value">50%</span><input id="hl-admin-bg-range" type="range" min="0" max="100" value="85" oninput="previewHuwaydaAdminSettings()"></label>
                     <label>قوة اللون الزهري <span id="hl-admin-accent-value">65%</span><input id="hl-admin-accent-range" type="range" min="0" max="100" value="65" oninput="previewHuwaydaAdminSettings()"></label>
                     <label>حجم الخط العام <span id="hl-admin-font-value">14px</span><input id="hl-admin-font-range" type="range" min="13" max="17" value="14" oninput="previewHuwaydaAdminSettings()"></label>
+                    <label>قوة تظليل خلفيات أقسام المتجر <span id="hl-store-shade-value">55%</span><input id="hl-store-shade-range" type="range" min="0" max="100" value="55" oninput="previewHuwaydaAdminSettings()"></label>
                     <div class="flex flex-wrap gap-2 pt-2"><button type="button" onclick="saveHuwaydaAdminSettings()" class="bg-fire-gradient text-white rounded-xl px-5 py-2.5 text-sm font-black">حفظ المظهر</button><button type="button" onclick="resetHuwaydaAdminSettings()" class="bg-dark-700 border border-dark-600 rounded-xl px-4 py-2.5 text-sm font-bold">إعادة الافتراضي</button></div>
                     <p id="hl-admin-settings-status" class="text-xs" aria-live="polite"></p>
                 </div>
@@ -2112,6 +2113,18 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             if(!chosen.length){section.classList.add('hidden');host.innerHTML='';return;}
             section.classList.remove('hidden');host.innerHTML=chosen.map(renderProductCard).join('');
         }
+        function getStoreCategorySectionStyle(color){
+            const prefs=getHuwaydaAdminPrefs();
+            const raw=huwaydaAdminDraftStoreShade===null?prefs.storeShade:huwaydaAdminDraftStoreShade;
+            const shade=Math.max(0,Math.min(100,Number(raw??55)));
+            const tint=Math.round(8+shade*.32).toString(16).padStart(2,'0');
+            const overlay=(.16+shade*.004).toFixed(2);
+            const cute=activeTheme==='cute';
+            const direction=cute?'250deg':'110deg';
+            const base=cute?'rgba(255,245,248,'+overlay+')':'rgba(11,12,16,'+overlay+')';
+            return 'border:1px solid '+color+'bb;background:linear-gradient('+direction+','+color+tint+','+base+' 70%)';
+        }
+
         function renderProducts(){
             const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
             renderProductViewControls();
@@ -2125,7 +2138,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
                     const color=getCategoryTreeColor(cat);
                     const directProducts=themeProducts.filter(p=>p.category===cat.id).slice(0,Math.max(1,Math.min(48,Number(cat.homepageLimit)||8)));
                     const childCount=appState.categories.filter(child=>categoryIsEffectivelyVisible(child)&&isCategoryDescendant(child.id,cat.id)).length;
-                    return '<section class="mb-4 rounded-2xl p-3 sm:p-4" style="border:1px solid '+color+'bb;background:linear-gradient(110deg,'+color+'20,rgba(11,12,16,.55) 70%)">'+
+                    return '<section class="store-category-section mb-4 rounded-2xl p-3 sm:p-4" style="'+getStoreCategorySectionStyle(color)+'">'+
                         '<button type="button" onclick="setCategory(\''+escapeReviewText(cat.id)+'\')" class="w-full flex items-center justify-between gap-3 text-right">'+
                             '<span class="flex items-center gap-3 min-w-0"><span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:'+color+'22;color:'+color+'"><i class="fa-solid '+escapeReviewText(cat.icon||'fa-folder')+'"></i></span><span class="min-w-0"><span class="block text-lg sm:text-xl font-black text-white">'+escapeReviewText(localizedCategoryName(cat.name))+'</span><span class="block text-[11px] text-gray-400 mt-1">'+(childCount?childCount+' أقسام متفرعة':'تصفح المنتجات')+'</span></span></span>'+
                             '<span class="shrink-0 rounded-full px-3 py-2 text-xs font-black" style="background:'+color+';color:#fff">استكشف <i class="fa-solid fa-chevron-left mr-1"></i></span>'+
@@ -2894,7 +2907,7 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
 
         // Central admin appearance and visibility preferences (device-local; no business data is changed).
         const HUWAYDA_ADMIN_PREFS_KEY='huwayda_admin_ui_preferences_v1';
-        const HUWAYDA_ADMIN_DEFAULTS={background:85,accent:65,font:14,hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
+        const HUWAYDA_ADMIN_DEFAULTS={background:85,accent:65,font:14,storeShade:55,hidden:{imageArchive:true,staffActivity:true,priceHistory:true,oldSupplierTools:true}};
         function getHuwaydaAdminPrefs(){try{const x=JSON.parse(localStorage.getItem(HUWAYDA_ADMIN_PREFS_KEY)||'{}');return {...HUWAYDA_ADMIN_DEFAULTS,...x,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden,...(x.hidden||{})}}}catch(_){return {...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}}}}
         function applyHuwaydaAdminAppearance(p=getHuwaydaAdminPrefs()){
             const bg=Math.max(0,Math.min(100,Number(p.background)||0)),accent=Math.max(0,Math.min(100,Number(p.accent)||0)),font=Math.max(13,Math.min(17,Number(p.font)||14));
@@ -2906,10 +2919,12 @@ body.cute-theme #admin-panel-view [class~="text-gray-300"],body.cute-theme #admi
             document.documentElement.style.setProperty('--hl-admin-accent',`rgb(225,${pink},${pinkBlue})`);document.documentElement.style.setProperty('--hl-admin-font',font+'px');
             [['hl-admin-bg-range',bg],['hl-admin-accent-range',accent],['hl-admin-font-range',font]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});
             [['hl-admin-bg-value',bg+'%'],['hl-admin-accent-value',accent+'%'],['hl-admin-font-value',font+'px']].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.textContent=v});
+            const storeShade=huwaydaAdminDraftStoreShade===null?Number(p.storeShade??55):huwaydaAdminDraftStoreShade;const shadeInput=document.getElementById('hl-store-shade-range');if(shadeInput)shadeInput.value=storeShade;const shadeValue=document.getElementById('hl-store-shade-value');if(shadeValue)shadeValue.textContent=storeShade+'%';
         }
-        function previewHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=document.getElementById('hl-admin-bg-range')?.value??p.background;p.accent=document.getElementById('hl-admin-accent-range')?.value??p.accent;p.font=document.getElementById('hl-admin-font-range')?.value??p.font;applyHuwaydaAdminAppearance(p)}
-        function saveHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=Number(document.getElementById('hl-admin-bg-range')?.value??p.background);p.accent=Number(document.getElementById('hl-admin-accent-range')?.value??p.accent);p.font=Number(document.getElementById('hl-admin-font-range')?.value??p.font);localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ المظهر على هذا الجهاز.'}
-        function resetHuwaydaAdminSettings(){const p={...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة الإعدادات الافتراضية.'}
+        let huwaydaAdminDraftStoreShade=null;
+        function previewHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();huwaydaAdminDraftStoreShade=Number(document.getElementById('hl-store-shade-range')?.value??p.storeShade??55);const shadeLabel=document.getElementById('hl-store-shade-value');if(shadeLabel)shadeLabel.textContent=huwaydaAdminDraftStoreShade+'%';p.background=document.getElementById('hl-admin-bg-range')?.value??p.background;p.accent=document.getElementById('hl-admin-accent-range')?.value??p.accent;p.font=document.getElementById('hl-admin-font-range')?.value??p.font;applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts()}
+        function saveHuwaydaAdminSettings(){const p=getHuwaydaAdminPrefs();p.background=Number(document.getElementById('hl-admin-bg-range')?.value??p.background);p.accent=Number(document.getElementById('hl-admin-accent-range')?.value??p.accent);p.font=Number(document.getElementById('hl-admin-font-range')?.value??p.font);p.storeShade=Number(document.getElementById('hl-store-shade-range')?.value??p.storeShade??55);huwaydaAdminDraftStoreShade=null;localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تم حفظ المظهر على هذا الجهاز.'}
+        function resetHuwaydaAdminSettings(){huwaydaAdminDraftStoreShade=null;const p={...HUWAYDA_ADMIN_DEFAULTS,hidden:{...HUWAYDA_ADMIN_DEFAULTS.hidden}};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminAppearance(p);if(typeof renderProducts==='function')renderProducts();saveHuwaydaAdminVisibility();const e=document.getElementById('hl-admin-settings-status');if(e)e.textContent='تمت استعادة الإعدادات الافتراضية.'}
         function saveHuwaydaAdminVisibility(){const p=getHuwaydaAdminPrefs();p.hidden={imageArchive:!!document.getElementById('hl-hide-image-archive')?.checked,staffActivity:!!document.getElementById('hl-hide-staff-activity')?.checked,priceHistory:!!document.getElementById('hl-hide-price-history')?.checked,oldSupplierTools:!!document.getElementById('hl-hide-old-supplier-tools')?.checked};localStorage.setItem(HUWAYDA_ADMIN_PREFS_KEY,JSON.stringify(p));applyHuwaydaAdminVisibility(p)}
         function applyHuwaydaAdminVisibility(p=getHuwaydaAdminPrefs()){
             const hideTab=(name,hide)=>{const b=document.getElementById('admin-tab-btn-'+name),v=document.getElementById('admin-tab-'+name);if(b)b.classList.toggle('hidden',!!hide);if(v)v.classList.toggle('hidden',!!hide)};
