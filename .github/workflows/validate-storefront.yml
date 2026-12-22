@@ -31,7 +31,7 @@ jobs:
           for (const file of files) {
             if (!fs.existsSync(file)) continue;
             const html = fs.readFileSync(file, 'utf8');
-            const pattern = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi;
+            const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
             let match;
             let scriptNumber = 0;
 
@@ -39,8 +39,8 @@ jobs:
               const attrs = match[1] || '';
               const source = match[2] || '';
               scriptNumber += 1;
-              if (/\\bsrc\\s*=/.test(attrs)) continue;
-              if (/application\\/(?:ld\\+json|json)/i.test(attrs)) continue;
+              if (/\bsrc\s*=/.test(attrs)) continue;
+              if (/application\/(?:ld\+json|json)/i.test(attrs)) continue;
               if (!source.trim()) continue;
 
               checked += 1;
@@ -70,6 +70,6 @@ jobs:
       - name: Deploy verified static assets to Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
