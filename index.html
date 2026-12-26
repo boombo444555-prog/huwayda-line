@@ -1709,9 +1709,14 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
         let productDisplayMode = localStorage.getItem('huwayda_product_display_mode') === 'shelf' ? 'shelf' : 'grid';
         const expandedShelfProducts = new Set();
 
+        let hlPriceSnapshot={products:(appState.products||[]).map(p=>({id:p.id,price:p.price,sku:p.sku,title:p.title}))};
+        function cacheHuwaydaState(){
+            hlPriceSnapshot={products:(appState.products||[]).map(p=>({id:p.id,price:p.price,sku:p.sku,title:p.title}))};
+            try{const serialized=JSON.stringify(appState);if(serialized.length>3500000){localStorage.removeItem('huwayda_line_state');return;}localStorage.setItem('huwayda_line_state',serialized);}catch(e){try{localStorage.removeItem('huwayda_line_state')}catch{}}
+        }
         async function saveState() {
             try{
-                const previous=JSON.parse(localStorage.getItem('huwayda_line_state')||'null');
+                const previous=JSON.parse(localStorage.getItem('huwayda_line_state')||'null')||hlPriceSnapshot;
                 if(previous&&Array.isArray(previous.products)&&Array.isArray(appState.products)){
                     const before=new Map(previous.products.map(p=>[String(p.id),p]));
                     if(!Array.isArray(appState.priceHistory))appState.priceHistory=[];
@@ -1720,7 +1725,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 }
             }catch(e){}
             window.__huwaydaPriceChangeSource=null;
-            localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
+            cacheHuwaydaState();
             renderAll();
             if (!supabaseClient) return;
             const staffSession=getHuwaydaStaffSession();
@@ -1728,7 +1733,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 const {error}=await supabaseClient.rpc('staff_save_storefront_state',{p_session_token:staffSession.session_token,p_state:appState});
                 if(error){
                     const {data:latest}=await supabaseClient.from('storefront_state').select('state').eq('id','main').maybeSingle();
-                    if(latest?.state){appState=latest.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
+                    if(latest?.state){appState=latest.state;cacheHuwaydaState();renderAll();}
                     showToast('لم يتم حفظ التعديل: '+error.message,'error');
                 }
                 return;
@@ -4598,7 +4603,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                     appState.shoppableReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
                     appState.feedbackReels.forEach(r => { if (!r.theme) r.theme = 'both'; });
 
-                    localStorage.setItem('huwayda_line_state', JSON.stringify(appState));
+                    cacheHuwaydaState();
                 }
             }
             if (supabaseClient) await loadCustomerReviews();
@@ -4688,7 +4693,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"dbdd901b31fd48ee9161fbebc9ae373f"}'></script>
     <!-- End Cloudflare Web Analytics -->
-<script src="./stilo-sync-ui.js?v=2"></script>
+<script src="./stilo-sync-ui.js?v=3"></script>
 <script src="./huwayda-cat.js?v=2"></script>
 </body>
 </html>
