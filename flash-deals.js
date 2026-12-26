@@ -128,7 +128,7 @@
     };
     try{await oldCheckout();}finally{supabaseClient.rpc=rpc;}
     const {data,error}=await supabaseClient.from('storefront_state').select('state').eq('id','main').single();
-    if(!error&&data?.state){appState=data.state;localStorage.setItem('huwayda_line_state',JSON.stringify(appState));renderAll();}
+    if(!error&&data?.state){appState=data.state;try{if(typeof cacheHuwaydaState==='function')cacheHuwaydaState();else localStorage.removeItem('huwayda_line_state')}catch{};renderAll();}
   };
   const oldRender=window.renderAll;
   if(typeof oldRender==='function')window.renderAll=function(){oldRender();renderDeals();window.refreshFlashDealManager?.();};
