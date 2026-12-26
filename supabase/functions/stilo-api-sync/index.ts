@@ -78,32 +78,48 @@ Deno.serve(async req=>{
     const user=await userClient.auth.getUser(jwt);
     const allowed=(Deno.env.get("STILO_SYNC_ADMIN_EMAIL")||"motasem.ppu@gmail.com").toLowerCase();
     if(user.error||!user.data.user||txt(user.data.user.email).toLowerCase()!==allowed)return reply({error:"هذا الإجراء متاح لمالك المتجر فقط."},403);
+    const body=await req.json().catch(()=>({})),mode=body.mode||"";
+    if(!["status","check","start","step"].includes(mode))return reply({error:"النسخة القديمة من المزامنة توقفت. حدّث صفحة المتجر ثم اضغط استكمال المزامنة.",code:"UPDATE_REQUIRED"},426);
+    const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+    const current=await admin.rpc("hl_stilo_progress");
+    if(current.error){console.error("stilo progress",current.error.code);return reply({error:"تعذر قراءة نقطة الاستكمال."},500)}
+    let progress=current.data||null;
+    if(mode==="status")return reply({ok:true,protocol:5,progress});
+    let page=Number(body.page);
+    if(mode==="step"){
+      if(!Number.isInteger(page)||page<1||page>1000||!progress||body.run_id!==progress.run_id)return reply({error:"نقطة استكمال قديمة. أعد قراءة حالة المزامنة.",code:"STALE_RUN",progress},409);
+      if(progress.status==="completed"||page<progress.next_page)return reply({ok:true,protocol:5,progress,already_done:true});
+      if(page!==progress.next_page)return reply({error:"لا يمكن تجاوز صفحة غير محفوظة.",code:"PAGE_ORDER",progress},409);
+    }
     const loginKey=Deno.env.get("STILO_LOGIN_KEY");
-    if(!loginKey)return reply({error:"مفتاح STILO_LOGIN_KEY غير مضاف إلى أسرار Supabase."},503);
-    const body=await req.json().catch(()=>({})),page=Number(body.page??1);
-    if(!Number.isInteger(page)||page<1||page>1000)return reply({error:"رقم صفحة غير صالح."},400);
+    if(!loginKey)return reply({error:"مفتاح STILO_LOGIN_KEY غير مضاف إلى أسرار Supabase.",connected:false},503);
     const login=await apiJson("/api/v1/login",{}, {login_key:loginKey});
-    if(!txt(login.auth_token))return reply({error:"لم يقبل ستيلو مفتاح المصادقة."},502);
+    if(!txt(login.auth_token))return reply({error:"لم يقبل ستيلو مفتاح المصادقة.",connected:false},502);
     const token=txt(login.auth_token);
     const listing=await apiJson("/api/v1/products",{auth_token:token,per_page:30});
-    if(!Array.isArray(listing.pages)||listing.pages.length>1000)return reply({error:"استجابة صفحات ستيلو غير صالحة."},502);
-    if(body.mode==="check")return reply({ok:true,connected:true,total_pages:listing.pages.length,per_page:30});
-    if(page>listing.pages.length)return reply({ok:true,page,total_pages:listing.pages.length,done:true,added:0,updated:0,skipped:0,conflicts:0});
-    const link=new URL(String(listing.pages[page-1]),"https://stilo.ps");
-    if(!["stilo.ps","www.stilo.ps"].includes(link.hostname)||!allowedPath.test(link.pathname))return reply({error:"عنوان صفحة منتجات غير متوقع."},502);
-    const pageItems=await apiJson(link.pathname,{page,per_page:30,auth_token:token});
-    if(!Array.isArray(pageItems)||pageItems.length>150)return reply({error:"بيانات المنتجات غير صالحة."},502);
-    const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
-    let ids=[...new Set(pageItems.map(p=>txt(p.id)).filter(id=>/^\d+$/.test(id)))];
-    let alreadySynced=0;
-    if(body.mode==="resume"){
-      const cutoff=Number(body.resume_since);
-      if(!Number.isFinite(cutoff)||cutoff>Date.now()||cutoff<Date.now()-24*60*60*1000)return reply({error:"وقت الاستكمال غير صالح."},400);
+    if(!Array.isArray(listing.pages)||listing.pages.length>1000)return reply({error:"استجابة صفحات ستيلو غير صالحة.",connected:false},502);
+    const total=listing.pages.length;
+    if(mode==="check")return reply({ok:true,protocol:5,connected:true,total_pages:total,per_page:30,progress});
+    if(mode==="start"){
+      const begun=await admin.rpc("hl_stilo_begin_staged",{p_total_pages:total,p_recover:body.recover!==false});
+      if(begun.error){console.error("stilo begin",begun.error.code);return reply({error:"تعذر بدء المزامنة الآمنة."},500)}
+      return reply({ok:true,protocol:5,connected:true,progress:begun.data,total_pages:total});
+    }
+    let pageItems=[];
+    if(page<=total){
+      const link=new URL(String(listing.pages[page-1]),"https://stilo.ps");
+      if(!["stilo.ps","www.stilo.ps"].includes(link.hostname)||!allowedPath.test(link.pathname))return reply({error:"عنوان صفحة منتجات غير متوقع.",connected:true},502);
+      pageItems=await apiJson(link.pathname,{page,per_page:30,auth_token:token});
+      if(!Array.isArray(pageItems)||pageItems.length>150)return reply({error:"بيانات المنتجات غير صالحة.",connected:true},502);
+    }
+    let ids=[...new Set(pageItems.map(p=>txt(p.id)).filter(id=>/^\d+$/.test(id)))],alreadySynced=0;
+    // Only the first legacy recovery run skips previously synchronized details. Normal new runs refresh all products.
+    if(progress.resume_since&&ids.length){
       const context=await admin.rpc("hl_stilo_sync_context");
-      if(context.error||!Array.isArray(context.data?.products))return reply({error:"تعذر قراءة سجل المزامنة."},500);
+      if(context.error||!Array.isArray(context.data?.products))return reply({error:"تعذر قراءة سجل المزامنة.",connected:true},500);
+      const cutoff=Date.parse(progress.resume_since);
       const fresh=new Set(context.data.products.filter(p=>keyOf(p)&&Date.parse(p.stiloSyncedAt)>=cutoff).map(keyOf));
       const before=ids.length;ids=ids.filter(id=>!fresh.has(id));alreadySynced=before-ids.length;
-      if(!ids.length)return reply({ok:true,page,total_pages:listing.pages.length,added:0,updated:0,skipped:0,conflicts:0,already_synced:alreadySynced,done:page===listing.pages.length});
     }
     const details=[];
     let failed=0;
@@ -111,18 +127,17 @@ Deno.serve(async req=>{
       const group=await Promise.allSettled(ids.slice(i,i+5).map(id=>apiJson("/api/v1/products/"+id,{auth_token:token})));
       group.forEach((r,j)=>{if(r.status==="fulfilled"&&txt(r.value?.id)===ids[i+j])details.push(r.value);else failed++;});
     }
-    if(failed)return reply({error:"تعذر قراءة بعض المنتجات؛ لم تحفظ هذه الصفحة. أعد المزامنة.",failed},502);
-    // Read immediately before merge; optimistic locking prevents overwrites of concurrent owner changes.
+    if(failed)return reply({error:"تعذر قراءة "+failed+" منتج؛ الصفحة لم تحفظ بعد وستستكمل منها.",connected:true,failed},502);
     for(let retry=0;retry<3;retry++){
       const {data,error}=await admin.rpc("hl_stilo_sync_context");
-      if(error||!Array.isArray(data?.products)){console.error("stilo context",error?.code||"invalid");return reply({error:"تعذر قراءة مخزون هويدا."},500);}
-      const merged=mergePage(data.products,details);
-      const {products,changes,...counts}=merged;
-      if(body.mode==="preview")return reply({ok:true,page,total_pages:listing.pages.length,...counts,already_synced:alreadySynced,done:page===listing.pages.length});
-      const saved=await admin.rpc("hl_stilo_apply_page",{p_expected_revision:data.revision,p_changes:changes});
-      if(saved.error){console.error("stilo page write",saved.error.code||"unknown");return reply({error:"تعذر حفظ دفعة المخزون.",code:saved.error.code||"WRITE_FAILED"},500);}
-      if(saved.data===true)return reply({ok:true,page,total_pages:listing.pages.length,...counts,already_synced:alreadySynced,done:page===listing.pages.length});
+      if(error||!Array.isArray(data?.products)){console.error("stilo context",error?.code||"invalid");return reply({error:"تعذر قراءة مخزون هويدا.",connected:true},500);}
+      const {products,changes,...counts}=mergePage(data.products,details);
+      const stats={...counts,already_synced:alreadySynced,seen:pageItems.length};
+      const saved=await admin.rpc("hl_stilo_commit_staged",{p_run_id:progress.run_id,p_page:page,p_expected_revision:data.revision,p_changes:changes,p_counts:stats,p_total_pages:total});
+      if(saved.error){console.error("stilo stage write",saved.error.code||"unknown");return reply({error:"تعذر حفظ الصفحة "+page+". نقطة التوقف محفوظة.",code:saved.error.code||"WRITE_FAILED",connected:true},500);}
+      if(saved.data?.saved)return reply({ok:true,protocol:5,connected:true,progress:saved.data.progress,already_done:!!saved.data.already_done});
+      if(saved.data?.conflict!=="revision")return reply({error:"تغيرت جلسة المزامنة على جهاز آخر.",code:"STALE_RUN",progress:saved.data?.progress,connected:true},409);
     }
-    return reply({error:"تغيرت بيانات المتجر أثناء المزامنة. أعد المحاولة."},409);
-  }catch(error){const msg=String(error?.message||"");return reply({error:msg.startsWith("تعذر الاتصال بستيلو")||msg.startsWith("معرف ستيلو")?msg:"تعذرت المزامنة؛ لم تحفظ الصفحة الحالية."},502)}
+    return reply({error:"تغيرت بيانات المتجر أثناء المزامنة. استكمل من نفس الصفحة.",connected:true},409);
+  }catch(error){const msg=String(error?.message||"");return reply({error:msg.startsWith("تعذر الاتصال بستيلو")||msg.startsWith("معرف ستيلو")?msg:"تعذرت المزامنة؛ نقطة التوقف السابقة محفوظة.",connected:false},502)}
 });
