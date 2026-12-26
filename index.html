@@ -2172,7 +2172,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 return `
                     <div onclick="openShoppableReelModal('${reel.id}')" 
                          class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                        <img src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=VIDEO+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda+Line+REEL'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"><div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/65 border border-white/40 text-white flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span></div>
+                        <img loading="lazy" decoding="async" src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=VIDEO+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda+Line+REEL'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"><div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/65 border border-white/40 text-white flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
                         
                         <!-- Top Views & Play Icon -->
@@ -2223,7 +2223,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 <div class="product-card bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg ${finished?'opacity-75':''}">
                     <div>
                         <div onclick="openProductModal('${prod.id}')" class="product-card-image relative bg-dark-900 overflow-hidden cursor-pointer">
-                            <img src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${finished?'grayscale opacity-50':''}">
+                            <img loading="lazy" decoding="async" src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${finished?'grayscale opacity-50':''}">
                             <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60"></div>
                             <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-gray-200 text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider" dir="ltr">${prod.sku}</span>
                             ${finished?'<span class="absolute top-3 right-3 bg-gray-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">منتهي</span>':(prod.badge?`<span class="absolute top-3 right-3 bg-fire-gradient text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${escapeReviewText(prod.badge)}</span>`: '')}
@@ -2334,7 +2334,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 const linkedProduct = appState.products.find(p => p.id === fb.productId);
                 return `
                 <div onclick="openFeedbackReelModal('${fb.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                    <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img loading="lazy" decoding="async" src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
                     <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">${'<i class="fa-solid fa-star"></i>'.repeat(Math.max(0,Math.min(5,Number(fb.rating)||5)))}</div>
                     <div class="absolute inset-0 flex items-center justify-center opacity-80"><div class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></div></div>
