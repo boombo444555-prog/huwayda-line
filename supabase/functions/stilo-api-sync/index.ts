@@ -1,170 +1,119 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-
 const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
+  "Access-Control-Allow-Origin":"*",
+  "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods":"POST, OPTIONS",
+  "Content-Type":"application/json"
 };
-const reply = (body: Record<string, unknown>, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
-const asText = (v: unknown) => String(v ?? "").trim();
-const num = (v: unknown) => {
-  const n = Number(String(v ?? "").replace(/[^0-9.-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
-};
-const cleanUrl = (v: unknown) => {
-  try {
-    const u = new URL(asText(v));
-    return u.protocol === "https:" && (u.hostname === "stilo.ps" || u.hostname.endsWith(".stilo.ps")) ? u.toString() : "";
-  } catch { return ""; }
-};
-
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-
-  const bearer = req.headers.get("Authorization") || "";
-  const jwt = bearer.replace(/^Bearer\s+/i, "");
-  if (!jwt || jwt === bearer) return reply({ error: "تسجيل دخول الإدارة مطلوب." }, 401);
-
-  try {
-    const url = Deno.env.get("SUPABASE_URL");
-    const publishable = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default || Deno.env.get("SUPABASE_ANON_KEY");
-    const secret = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const loginKey = Deno.env.get("STILO_LOGIN_KEY");
-    const allowedEmail = (Deno.env.get("STILO_SYNC_ADMIN_EMAIL") || "motasem.ppu@gmail.com").toLowerCase();
-    if (!url || !publishable || !secret) return reply({ error: "إعدادات Supabase الخلفية غير مكتملة." }, 500);
-    if (!loginKey) return reply({ error: "الربط جاهز برمجياً؛ أضف STILO_LOGIN_KEY في أسرار Edge Functions لتفعيل الاتصال." }, 503);
-
-    const userClient = createClient(url, publishable, { global: { headers: { Authorization: "Bearer " + jwt } }, auth: { persistSession: false, autoRefreshToken: false } });
-    const user = await userClient.auth.getUser(jwt);
-    if (user.error || !user.data.user || (user.data.user.email || "").toLowerCase() !== allowedEmail) {
-      return reply({ error: "هذا الإجراء مخصص لحساب إدارة المتجر." }, 403);
+const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
+const txt=v=>String(v??"").trim();
+const money=v=>v!==null&&v!==undefined&&txt(v)!==""&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
+const normalize=v=>txt(v).normalize("NFKC").toLowerCase().replace(/\s+/g," ");
+const keyOf=p=>p?.importSource==="stilo"?txt(p.importSourceId)||txt(p.id).replace(/^stilo_/,""):"";
+const safeImage=v=>{try{const u=new URL(txt(v));if(!["stilo.ps","www.stilo.ps"].includes(u.hostname))return "";u.protocol="https:";return u.toString()}catch{return ""}};
+function newProduct(detail,stock,sizes,attributes,retail,wholesale){
+  const id=txt(detail.id),sourceCategory=txt(detail.category);
+  const child=/أطفال|اطفال|طفل|kids|children/i.test(sourceCategory),unisex=/كلا الجنسين|unisex/i.test(sourceCategory),female=/نسائي|نسائية|نساء|women/i.test(sourceCategory),male=!female&&/رجال|men/i.test(sourceCategory);
+  const audience=child?"CH":male?"ME":"WO";
+  const shoes=/حذاء|أحذية|احذية|shoes|سنيكرز/i.test(sourceCategory);
+  const clothes=/ملابس|clothes|clothing/i.test(sourceCategory);
+  const category=shoes?"أحذية":clothes?(child?"ملابس أطفال":male?"ملابس رجالية":"ملابس ستاتية"):"بدون قسم";
+  const images=[safeImage(detail.cover_image),...(Array.isArray(detail.images)?detail.images.map(i=>safeImage(i.original||i.thumb)):[])].filter(Boolean);
+  const unique=[...new Set(images)].slice(0,8);
+  if(!unique.length||retail===null||category==="بدون قسم")return null;
+  return {id:"stilo_"+id,sku:(shoes?"SH":child?"KB":"SD")+"-"+audience+"-ST"+id,importSource:"stilo",importSourceId:id,
+    title:txt(detail.name_ar||detail.name_en)||"منتج ستيلو "+id,category,audience,audiences:unisex?["WO","ME"]:[audience],theme:"both",
+    price:retail,wholesalePrice:wholesale,stiloRetailPrice:retail,stiloWholesalePrice:wholesale,
+    description:txt(detail.description_ar||detail.description_en),brand:txt(detail.brand),barcode:txt(detail.barcode),productNumber:txt(detail.product_number),
+    image:unique[0],image2:unique[1]||"",images:unique.slice(1),importSourceImageUrls:unique,
+    stockQuantity:stock,sizes,finished:stock===0,stiloAttributes:attributes,stiloSourceCategory:sourceCategory,stiloSyncedAt:new Date().toISOString()};
+}
+function mergePage(existing,details){
+  const products=existing.slice(),byId=new Map(),seen=new Set(),otherTitles=new Set(),otherCodes=new Set(),otherBarcode=new Set(),otherNumbers=new Set();
+  for(let i=0;i<products.length;i++){const p=products[i],k=keyOf(p);if(k){if(byId.has(k))throw new Error("معرف ستيلو مكرر مسبقاً؛ توقف الحفظ لحماية البيانات.");byId.set(k,i)}
+    else{for(const [set,value] of [[otherTitles,p.title],[otherCodes,p.sku],[otherBarcode,p.barcode],[otherNumbers,p.productNumber]]){if(normalize(value))set.add(normalize(value));}}}
+  const counts={added:0,updated:0,skipped:0,conflicts:0};
+  for(const detail of details){
+    const id=txt(detail?.id);if(!/^\d+$/.test(id)||seen.has(id)){counts.skipped++;continue}seen.add(id);
+    const attrs=detail.product_attributes;
+    if(!Array.isArray(attrs)||attrs.some(a=>money(a?.quantity)===null)){counts.skipped++;continue}
+    const attributes=attrs.map(a=>({name:txt(a.name),value:txt(a.value),quantity:Math.floor(Number(a.quantity)),barcode:txt(a.barcode)}));
+    const stock=attributes.reduce((sum,a)=>sum+a.quantity,0);
+    const sizes=[...new Set(attributes.filter(a=>a.quantity>0&&a.value).map(a=>a.value))];
+    const retail=money(detail.retail_price),wholesale=money(detail.wholesale_price);
+    const idx=byId.get(id);
+    if(idx!==undefined){
+      const p=products[idx];
+      // Do not overwrite the owner's price, title, categories, images, theme, discounts or SKU.
+      products[idx]={...p,importSource:"stilo",importSourceId:id,stockQuantity:stock,sizes,finished:stock===0,
+        stiloRetailPrice:retail??p.stiloRetailPrice,stiloWholesalePrice:wholesale??p.stiloWholesalePrice,
+        wholesalePrice:wholesale??p.wholesalePrice,stiloAttributes:attributes,stiloSourceCategory:txt(detail.category),stiloSyncedAt:new Date().toISOString()};
+      counts.updated++;continue;
     }
-
-    const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-    const loginResponse = await fetch("https://stilo.ps/api/v1/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ login_key: loginKey }),
-    });
-    const loginData = await loginResponse.json().catch(() => ({}));
-    if (!loginResponse.ok || !loginData.auth_token) return reply({ error: "فشل تسجيل الدخول إلى Stilo.", stilo_status: loginResponse.status, details: loginData.message || loginData.error || null }, 502);
-    const token = String(loginData.auth_token);
-    const headers = { Accept: "application/json" };
-
-    // The documented products endpoint expects auth_token as a query parameter.
-    const pageUrl = new URL("https://stilo.ps/api/v1/products");
-    pageUrl.searchParams.set("auth_token", token);
-    pageUrl.searchParams.set("per_page", "100");
-    const listing = await fetch(pageUrl, { headers });
-    const pageData = await listing.json().catch(() => ({}));
-    if (!listing.ok || !Array.isArray(pageData.pages)) {
-      return reply({ error: "تعذر جلب صفحات منتجات Stilo.", stilo_status: listing.status, details: pageData.message || null }, 502);
-    }
-
-    const maxPages = Math.max(1, Math.min(20, Number((await req.json().catch(() => ({}))).max_pages || 20)));
-    const selectedPages = pageData.pages.slice(0, maxPages);
-    const summaries: any[] = [];
-    for (const link of selectedPages) {
-      const parsed = new URL(String(link));
-      if (parsed.hostname !== "stilo.ps") throw new Error("Stilo returned an unexpected pagination host.");
-      parsed.searchParams.set("auth_token", token);
-      const pageRes = await fetch(parsed, { headers });
-      const items = await pageRes.json().catch(() => []);
-      if (!pageRes.ok || !Array.isArray(items)) throw new Error("Failed to read a Stilo product page.");
-      summaries.push(...items);
-    }
-
-    const stateResult = await admin.from("storefront_state").select("state").eq("id", "main").maybeSingle();
-    if (stateResult.error) throw new Error("تعذر قراءة بيانات المتجر: " + stateResult.error.message);
-    const appState = stateResult.data?.state || {};
-    const existing = Array.isArray(appState.products) ? appState.products : [];
-    const byId = new Map(existing.filter((p: any) => p?.importSource === "stilo").map((p: any) => [String(p.importSourceId), p]));
-    let added = 0, updated = 0, skipped = 0;
-    const imported: any[] = [];
-
-    for (const summary of summaries) {
-      const id = asText(summary.id);
-      if (!/^\d+$/.test(id)) { skipped++; continue; }
-      const detailUrl = new URL("https://stilo.ps/api/v1/products/" + encodeURIComponent(id));
-      detailUrl.searchParams.set("auth_token", token);
-      const detailRes = await fetch(detailUrl, { headers });
-      const p = await detailRes.json().catch(() => ({}));
-      if (!detailRes.ok || !p.id) { skipped++; continue; }
-
-      const attrs = Array.isArray(p.product_attributes) ? p.product_attributes : [];
-      const sizes = Array.from(new Set(attrs.map((a: any) => asText(a.value)).filter(Boolean)));
-      const stock = attrs.reduce((sum: number, a: any) => sum + Math.max(0, num(a.quantity)), 0);
-      const category = asText(p.category) || "Stilo";
-      const audience = /رجال|رجالي|men/i.test(category) ? "ME" : /أطفال|طفل|kids|children/i.test(category) ? "CH" : /نسائي|نساء|women/i.test(category) ? "WO" : "WO";
-      const imageUrls = [cleanUrl(p.cover_image), ...(Array.isArray(p.images) ? p.images.map((x: any) => cleanUrl(x.original || x.thumb)) : [])].filter(Boolean);
-      const uniqueUrls = Array.from(new Set(imageUrls)).slice(0, 8);
-      const previous = byId.get(id) as any;
-      const oldUrls: string[] = Array.isArray(previous?.importSourceImageUrls) ? previous.importSourceImageUrls : [];
-      const storedImages: string[] = Array.isArray(previous?.images) ? previous.images.slice() : [];
-      let cover = previous?.image || "";
-      for (let i = 0; i < uniqueUrls.length; i++) {
-        if (oldUrls[i] === uniqueUrls[i] && (i > 0 ? storedImages[i - 1] : cover)) continue;
-        try {
-          const imageRes = await fetch(uniqueUrls[i], { headers: { Accept: "image/*" }, redirect: "follow" });
-          if (!imageRes.ok) continue;
-          const finalUrl = new URL(imageRes.url);
-          if (finalUrl.protocol !== "https:" || !(finalUrl.hostname === "stilo.ps" || finalUrl.hostname.endsWith(".stilo.ps") || finalUrl.hostname.endsWith(".amazonaws.com"))) continue;
-          const type = (imageRes.headers.get("content-type") || "").split(";")[0].toLowerCase();
-          const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string,string>)[type];
-          if (!ext) continue;
-          const bytes = new Uint8Array(await imageRes.arrayBuffer());
-          if (!bytes.length || bytes.length > 8 * 1024 * 1024) continue;
-          const path = "products/stilo/" + id + "_" + i + "." + ext;
-          const upload = await admin.storage.from("huwayda-media").upload(path, bytes, { contentType: type, cacheControl: "31536000", upsert: true });
-          if (upload.error) continue;
-          const publicUrl = admin.storage.from("huwayda-media").getPublicUrl(path).data.publicUrl;
-          if (i === 0) cover = publicUrl;
-          else storedImages[i - 1] = publicUrl;
-        } catch { /* Keep the product and its previous image if an image host fails. */ }
-      }
-      const product = {
-        ...(previous || {}),
-        id: "stilo_" + id,
-        sku: previous?.sku || "ST-" + id,
-        importSource: "stilo",
-        importSourceId: id,
-        importSourceImageUrls: uniqueUrls,
-        title: asText(p.name_ar || p.name_en || previous?.title) || "منتج Stilo " + id,
-        category,
-        brand: asText(p.brand),
-        price: num(p.retail_price),
-        wholesalePrice: num(p.wholesale_price),
-        sizes,
-        stockQuantity: stock,
-        finished: stock <= 0,
-        image: cover || cleanUrl(p.cover_image) || previous?.image || "",
-        images: storedImages.filter(Boolean),
-        image2: storedImages[0] || previous?.image2 || "",
-        description: asText(p.description_ar || p.description_en),
-        audience,
-        audiences: [audience],
-        theme: previous?.theme || "both",
-        barcode: asText(p.barcode),
-        productNumber: asText(p.product_number),
-      };
-      if (previous) updated++; else added++;
-      imported.push(product);
-    }
-
-    const importedIds = new Set(imported.map(p => p.importSourceId));
-    const merged = existing.map((p: any) => p?.importSource === "stilo" && importedIds.has(String(p.importSourceId))
-      ? imported.find(x => x.importSourceId === String(p.importSourceId)) : p);
-    const existingIds = new Set(merged.filter((p: any) => p?.importSource === "stilo").map((p: any) => String(p.importSourceId)));
-    for (const p of imported) if (!existingIds.has(p.importSourceId)) merged.unshift(p);
-    appState.products = merged;
-    const saved = await admin.from("storefront_state").upsert({ id: "main", state: appState, updated_at: new Date().toISOString() });
-    if (saved.error) throw new Error("فشل حفظ المنتجات: " + saved.error.message);
-    return reply({ ok: true, pages_read: selectedPages.length, products_seen: summaries.length, added, updated, skipped, message: "تمت مزامنة منتجات Stilo مع الحفاظ على المنتجات اليدوية." });
-  } catch (error) {
-    console.error("stilo-api-sync", error);
-    return reply({ error: error instanceof Error ? error.message : "حدث خطأ غير متوقع." }, 500);
+    const next=newProduct(detail,stock,sizes,attributes,retail,wholesale);
+    if(!next){counts.skipped++;continue}
+    if(products.some(p=>p.id===next.id)||otherTitles.has(normalize(next.title))||otherCodes.has(normalize(next.sku))||(next.barcode&&otherBarcode.has(normalize(next.barcode)))||(next.productNumber&&otherNumbers.has(normalize(next.productNumber)))){counts.conflicts++;continue}
+    products.push(next);byId.set(id,products.length-1);counts.added++;
   }
+  return {products,...counts};
+}
+const allowedPath=/^\/api\/v1\/(?:products_in_page|products\/products_in_page)$/;
+async function apiJson(path,params={},body){
+  const u=new URL(path,"https://stilo.ps");
+  if(u.protocol!=="https:"||!["stilo.ps","www.stilo.ps"].includes(u.hostname))throw new Error("عنوان API غير صالح");
+  for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
+  const response=await fetch(u,{method:body?"POST":"GET",headers:{Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect:"error",signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error("تعذر الاتصال بستيلو (HTTP "+response.status+")");
+  return await response.json();
+}
+Deno.serve(async req=>{
+  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+  if(req.method!=="POST")return reply({error:"طريقة غير مسموحة"},405);
+  const jwt=(req.headers.get("Authorization")||"").match(/^Bearer\s+(.+)$/i)?.[1];
+  if(!jwt)return reply({error:"سجّل دخول مالك المتجر أولاً."},401);
+  try{
+    const url=Deno.env.get("SUPABASE_URL"),publishable=JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}").default||Deno.env.get("SUPABASE_ANON_KEY"),secret=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if(!url||!publishable||!secret)return reply({error:"إعدادات الخادم غير مكتملة."},500);
+    const userClient=createClient(url,publishable,{global:{headers:{Authorization:"Bearer "+jwt}},auth:{persistSession:false,autoRefreshToken:false}});
+    const user=await userClient.auth.getUser(jwt);
+    const allowed=(Deno.env.get("STILO_SYNC_ADMIN_EMAIL")||"motasem.ppu@gmail.com").toLowerCase();
+    if(user.error||!user.data.user||txt(user.data.user.email).toLowerCase()!==allowed)return reply({error:"هذا الإجراء متاح لمالك المتجر فقط."},403);
+    const loginKey=Deno.env.get("STILO_LOGIN_KEY");
+    if(!loginKey)return reply({error:"مفتاح STILO_LOGIN_KEY غير مضاف إلى أسرار Supabase."},503);
+    const body=await req.json().catch(()=>({})),page=Number(body.page??1);
+    if(!Number.isInteger(page)||page<1||page>1000)return reply({error:"رقم صفحة غير صالح."},400);
+    const login=await apiJson("/api/v1/login",{}, {login_key:loginKey});
+    if(!txt(login.auth_token))return reply({error:"لم يقبل ستيلو مفتاح المصادقة."},502);
+    const token=txt(login.auth_token);
+    const listing=await apiJson("/api/v1/products",{auth_token:token,per_page:30});
+    if(!Array.isArray(listing.pages)||listing.pages.length>1000)return reply({error:"استجابة صفحات ستيلو غير صالحة."},502);
+    if(body.mode==="check")return reply({ok:true,connected:true,total_pages:listing.pages.length,per_page:30});
+    if(page>listing.pages.length)return reply({ok:true,page,total_pages:listing.pages.length,done:true,added:0,updated:0,skipped:0,conflicts:0});
+    const link=new URL(String(listing.pages[page-1]),"https://stilo.ps");
+    if(!["stilo.ps","www.stilo.ps"].includes(link.hostname)||!allowedPath.test(link.pathname))return reply({error:"عنوان صفحة منتجات غير متوقع."},502);
+    const pageItems=await apiJson(link.pathname,{page,per_page:30,auth_token:token});
+    if(!Array.isArray(pageItems)||pageItems.length>150)return reply({error:"بيانات المنتجات غير صالحة."},502);
+    const ids=[...new Set(pageItems.map(p=>txt(p.id)).filter(id=>/^\d+$/.test(id)))];
+    const details=[];
+    let failed=0;
+    for(let i=0;i<ids.length;i+=5){
+      const group=await Promise.allSettled(ids.slice(i,i+5).map(id=>apiJson("/api/v1/products/"+id,{auth_token:token})));
+      group.forEach((r,j)=>{if(r.status==="fulfilled"&&txt(r.value?.id)===ids[i+j])details.push(r.value);else failed++;});
+    }
+    if(failed)return reply({error:"تعذر قراءة بعض المنتجات؛ لم تحفظ هذه الصفحة. أعد المزامنة.",failed},502);
+    const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+    // Read immediately before merge; optimistic locking prevents overwrites of concurrent owner changes.
+    for(let retry=0;retry<3;retry++){
+      const {data,error}=await admin.from("storefront_state").select("state,updated_at").eq("id","main").single();
+      if(error||!Array.isArray(data?.state?.products))return reply({error:"تعذر قراءة مخزون هويدا."},500);
+      const merged=mergePage(data.state.products,details);
+      const {products,...counts}=merged;
+      if(body.mode==="preview")return reply({ok:true,page,total_pages:listing.pages.length,...counts,done:page===listing.pages.length});
+      const state={...data.state,products};
+      const saved=await admin.from("storefront_state").update({state,updated_at:new Date().toISOString()}).eq("id","main").eq("updated_at",data.updated_at).select("id").maybeSingle();
+      if(saved.error)return reply({error:"تعذر حفظ تحديث المخزون."},500);
+      if(saved.data)return reply({ok:true,page,total_pages:listing.pages.length,...counts,done:page===listing.pages.length});
+    }
+    return reply({error:"تغيرت بيانات المتجر أثناء المزامنة. أعد المحاولة."},409);
+  }catch(error){const msg=String(error?.message||"");return reply({error:msg.startsWith("تعذر الاتصال بستيلو")||msg.startsWith("معرف ستيلو")?msg:"تعذرت المزامنة؛ لم تحفظ الصفحة الحالية."},502)}
 });
