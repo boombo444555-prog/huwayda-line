@@ -2172,7 +2172,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 return `
                     <div onclick="openShoppableReelModal('${reel.id}')" 
                          class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                        <img src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=VIDEO+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda+Line+REEL'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"><div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/65 border border-white/40 text-white flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span></div>
+                        <img loading="lazy" decoding="async" src="${reel.cover || 'https://placehold.co/400x700/13161f/ff2a2a?text=VIDEO+REEL'}" alt="${reel.title}" onerror="this.src='https://placehold.co/400x700/13161f/ff2a2a?text=Huwayda+Line+REEL'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"><div class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/65 border border-white/40 text-white flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
                         
                         <!-- Top Views & Play Icon -->
@@ -2223,7 +2223,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 <div class="product-card bg-dark-800 border border-dark-600 hover:border-fire-red rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 group shadow-lg ${finished?'opacity-75':''}">
                     <div>
                         <div onclick="openProductModal('${prod.id}')" class="product-card-image relative bg-dark-900 overflow-hidden cursor-pointer">
-                            <img src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${finished?'grayscale opacity-50':''}">
+                            <img loading="lazy" decoding="async" src="${prod.image}" alt="${escapeReviewText(prod.title)}" onerror="this.src='https://placehold.co/600x600/13161f/ff2a2a?text=Huwayda Line'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${finished?'grayscale opacity-50':''}">
                             <div class="absolute inset-0 bg-gradient-to-t from-dark-800 via-transparent to-transparent opacity-60"></div>
                             <span class="absolute top-3 left-3 bg-dark-950/90 border border-dark-600 text-gray-200 text-[11px] font-black px-2.5 py-1 rounded-lg tracking-wider" dir="ltr">${prod.sku}</span>
                             ${finished?'<span class="absolute top-3 right-3 bg-gray-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">منتهي</span>':(prod.badge?`<span class="absolute top-3 right-3 bg-fire-gradient text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow">${escapeReviewText(prod.badge)}</span>`: '')}
@@ -2334,7 +2334,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 const linkedProduct = appState.products.find(p => p.id === fb.productId);
                 return `
                 <div onclick="openFeedbackReelModal('${fb.id}')" class="reel-card relative w-44 sm:w-52 aspect-[9/16] rounded-2xl overflow-hidden shrink-0 cursor-pointer border border-dark-600 group bg-dark-800">
-                    <img src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img loading="lazy" decoding="async" src="${fb.cover || 'https://placehold.co/400x700/13161f/ff6b00?text=CUSTOMER+VIDEO'}" alt="${escapeReviewText(fb.customer)}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent"></div>
                     <div class="absolute top-3 right-3 bg-dark-900/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1 text-yellow-400 text-xs">${'<i class="fa-solid fa-star"></i>'.repeat(Math.max(0,Math.min(5,Number(fb.rating)||5)))}</div>
                     <div class="absolute inset-0 flex items-center justify-center opacity-80"><div class="w-12 h-12 rounded-full bg-fire-red/90 text-white flex items-center justify-center"><i class="fa-solid fa-play"></i></div></div>
@@ -4688,5 +4688,12 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"dbdd901b31fd48ee9161fbebc9ae373f"}'></script>
     <!-- End Cloudflare Web Analytics -->
+<style>
+#huwayda-cute-cat{display:none;position:fixed;bottom:90px;left:12px;width:48px;height:48px;z-index:20;pointer-events:none;filter:drop-shadow(0 3px 5px #0003)}
+body.cute-theme #huwayda-cute-cat{display:block}
+@media(prefers-reduced-motion:no-preference){body.cute-theme #huwayda-cute-cat{animation:huwaydaCatFloat 3s ease-in-out infinite}@keyframes huwaydaCatFloat{50%{transform:translateY(-4px)}}}
+@media(max-width:480px){#huwayda-cute-cat{width:38px;height:38px;bottom:100px}}
+</style>
+<div id="huwayda-cute-cat" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M10 30 8 7 27 19 Q32 17 37 19 L56 7 54 30 Q61 52 43 58 H21 Q3 52 10 30Z" fill="#f9d6e5" stroke="#9e5274" stroke-width="2"/><path d="m12 13 3 13 9-6m28-7-3 13-9-6" fill="#e89ab9"/><circle cx="23" cy="35" r="3" fill="#593348"/><circle cx="41" cy="35" r="3" fill="#593348"/><path d="m29 42 3 3 3-3 M32 45q-4 6-8 1m8-1q4 6 8 1" fill="none" stroke="#9e5274" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="43" rx="4" ry="2" fill="#ed9ebd"/><ellipse cx="47" cy="43" rx="4" ry="2" fill="#ed9ebd"/></svg></div>
 </body>
 </html>
