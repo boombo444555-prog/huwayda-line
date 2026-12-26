@@ -32,7 +32,7 @@ function mergePage(existing,details){
   const products=existing.slice(),byId=new Map(),seen=new Set(),otherTitles=new Set(),otherCodes=new Set(),otherBarcode=new Set(),otherNumbers=new Set();
   for(let i=0;i<products.length;i++){const p=products[i],k=keyOf(p);if(k){if(byId.has(k))throw new Error("معرف ستيلو مكرر مسبقاً؛ توقف الحفظ لحماية البيانات.");byId.set(k,i)}
     else{for(const [set,value] of [[otherTitles,p.title],[otherCodes,p.sku],[otherBarcode,p.barcode],[otherNumbers,p.productNumber]]){if(normalize(value))set.add(normalize(value));}}}
-  const counts={added:0,updated:0,skipped:0,conflicts:0};
+  const counts={added:0,updated:0,skipped:0,conflicts:0}; const changes=[];
   for(const detail of details){
     const id=txt(detail?.id);if(!/^\d+$/.test(id)||seen.has(id)){counts.skipped++;continue}seen.add(id);
     const attrs=detail.product_attributes;
@@ -48,14 +48,14 @@ function mergePage(existing,details){
       products[idx]={...p,importSource:"stilo",importSourceId:id,stockQuantity:stock,sizes,finished:stock===0,
         stiloRetailPrice:retail??p.stiloRetailPrice,stiloWholesalePrice:wholesale??p.stiloWholesalePrice,
         wholesalePrice:wholesale??p.wholesalePrice,stiloAttributes:attributes,stiloSourceCategory:txt(detail.category),stiloSyncedAt:new Date().toISOString()};
-      counts.updated++;continue;
+      changes.push(products[idx]); counts.updated++;continue;
     }
     const next=newProduct(detail,stock,sizes,attributes,retail,wholesale);
     if(!next){counts.skipped++;continue}
     if(products.some(p=>p.id===next.id)||otherTitles.has(normalize(next.title))||otherCodes.has(normalize(next.sku))||(next.barcode&&otherBarcode.has(normalize(next.barcode)))||(next.productNumber&&otherNumbers.has(normalize(next.productNumber)))){counts.conflicts++;continue}
-    products.push(next);byId.set(id,products.length-1);counts.added++;
+    products.push(next);changes.push(next);byId.set(id,products.length-1);counts.added++;
   }
-  return {products,...counts};
+  return {products,changes,...counts};
 }
 const allowedPath=/^\/api\/v1\/(?:products_in_page|products\/products_in_page)$/;
 async function apiJson(path,params={},body){
@@ -93,7 +93,18 @@ Deno.serve(async req=>{
     if(!["stilo.ps","www.stilo.ps"].includes(link.hostname)||!allowedPath.test(link.pathname))return reply({error:"عنوان صفحة منتجات غير متوقع."},502);
     const pageItems=await apiJson(link.pathname,{page,per_page:30,auth_token:token});
     if(!Array.isArray(pageItems)||pageItems.length>150)return reply({error:"بيانات المنتجات غير صالحة."},502);
-    const ids=[...new Set(pageItems.map(p=>txt(p.id)).filter(id=>/^\d+$/.test(id)))];
+    const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+    let ids=[...new Set(pageItems.map(p=>txt(p.id)).filter(id=>/^\d+$/.test(id)))];
+    let alreadySynced=0;
+    if(body.mode==="resume"){
+      const cutoff=Number(body.resume_since);
+      if(!Number.isFinite(cutoff)||cutoff>Date.now()||cutoff<Date.now()-24*60*60*1000)return reply({error:"وقت الاستكمال غير صالح."},400);
+      const context=await admin.rpc("hl_stilo_sync_context");
+      if(context.error||!Array.isArray(context.data?.products))return reply({error:"تعذر قراءة سجل المزامنة."},500);
+      const fresh=new Set(context.data.products.filter(p=>keyOf(p)&&Date.parse(p.stiloSyncedAt)>=cutoff).map(keyOf));
+      const before=ids.length;ids=ids.filter(id=>!fresh.has(id));alreadySynced=before-ids.length;
+      if(!ids.length)return reply({ok:true,page,total_pages:listing.pages.length,added:0,updated:0,skipped:0,conflicts:0,already_synced:alreadySynced,done:page===listing.pages.length});
+    }
     const details=[];
     let failed=0;
     for(let i=0;i<ids.length;i+=5){
@@ -101,18 +112,16 @@ Deno.serve(async req=>{
       group.forEach((r,j)=>{if(r.status==="fulfilled"&&txt(r.value?.id)===ids[i+j])details.push(r.value);else failed++;});
     }
     if(failed)return reply({error:"تعذر قراءة بعض المنتجات؛ لم تحفظ هذه الصفحة. أعد المزامنة.",failed},502);
-    const admin=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
     // Read immediately before merge; optimistic locking prevents overwrites of concurrent owner changes.
     for(let retry=0;retry<3;retry++){
-      const {data,error}=await admin.from("storefront_state").select("state,updated_at").eq("id","main").single();
-      if(error||!Array.isArray(data?.state?.products))return reply({error:"تعذر قراءة مخزون هويدا."},500);
-      const merged=mergePage(data.state.products,details);
-      const {products,...counts}=merged;
-      if(body.mode==="preview")return reply({ok:true,page,total_pages:listing.pages.length,...counts,done:page===listing.pages.length});
-      const state={...data.state,products};
-      const saved=await admin.from("storefront_state").update({state,updated_at:new Date().toISOString()}).eq("id","main").eq("updated_at",data.updated_at).select("id").maybeSingle();
-      if(saved.error)return reply({error:"تعذر حفظ تحديث المخزون."},500);
-      if(saved.data)return reply({ok:true,page,total_pages:listing.pages.length,...counts,done:page===listing.pages.length});
+      const {data,error}=await admin.rpc("hl_stilo_sync_context");
+      if(error||!Array.isArray(data?.products)){console.error("stilo context",error?.code||"invalid");return reply({error:"تعذر قراءة مخزون هويدا."},500);}
+      const merged=mergePage(data.products,details);
+      const {products,changes,...counts}=merged;
+      if(body.mode==="preview")return reply({ok:true,page,total_pages:listing.pages.length,...counts,already_synced:alreadySynced,done:page===listing.pages.length});
+      const saved=await admin.rpc("hl_stilo_apply_page",{p_expected_revision:data.revision,p_changes:changes});
+      if(saved.error){console.error("stilo page write",saved.error.code||"unknown");return reply({error:"تعذر حفظ دفعة المخزون.",code:saved.error.code||"WRITE_FAILED"},500);}
+      if(saved.data===true)return reply({ok:true,page,total_pages:listing.pages.length,...counts,already_synced:alreadySynced,done:page===listing.pages.length});
     }
     return reply({error:"تغيرت بيانات المتجر أثناء المزامنة. أعد المحاولة."},409);
   }catch(error){const msg=String(error?.message||"");return reply({error:msg.startsWith("تعذر الاتصال بستيلو")||msg.startsWith("معرف ستيلو")?msg:"تعذرت المزامنة؛ لم تحفظ الصفحة الحالية."},502)}
