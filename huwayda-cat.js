@@ -7,9 +7,11 @@ const shown=e=>!!e&&!e.classList.contains('hidden')&&(e.offsetHeight>0||e.offset
 const id=x=>document.getElementById(x);
 function active(){return !document.hidden&&!reduce.matches&&document.body.classList.contains('cute-theme')&&!['admin-panel-view','product-image-zoom','admin-pin-modal','owner-admin-auth-modal','staff-login-modal'].some(x=>shown(id(x)))}
 function scene(){return shown(id('product-modal'))?'product':shown(id('reel-modal'))?'reel':'store'}
-let raf=0,loading=false,loaded=false,failed=false,cats=[],points=[],tapPoints=[],dirty=true,lastScan=0,lastScene='',lastScroll=0,lastDirect=0,session=null,settleUntil=0,firstVisible=0;
+let raf=0,loading=false,loadQueued=false,loaded=false,failed=false,cats=[],points=[],tapPoints=[],dirty=true,lastScan=0,lastScene='',lastScroll=0,lastDirect=0,session=null,settleUntil=0,firstVisible=0;
 let toy=null,toyLayer=null,nextToyAt=0,lastToy='',toyBag=[],lastToyPaint=0,lastActiveCheck=0,lastPointer=0;
 const TOYS=['laser','rope','ball','butterfly'];
+const edgeIds=new WeakMap();let edgeSerial=0;
+function stableEdge(el,prefix){if(!edgeIds.has(el))edgeIds.set(el,++edgeSerial);return prefix+'-'+edgeIds.get(el)}
 function createActor(name,asset,globalName,personality){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.id=name==='tabby'?'huwayda-cute-cat':'huwayda-cute-persian';canvas.setAttribute('aria-hidden','true');
@@ -20,8 +22,10 @@ function createActor(name,asset,globalName,personality){
 cats=[createActor('tabby','huwayda-cat-sprite.js?v=3','HUWAYDA_CAT_ATLAS',{size:1,speed:1.12,rest:[1400,3300],curiosity:.88,sleepiness:.18,playfulness:.94,reaction:[260,530]}),createActor('persian','huwayda-cat-persian-sprite.js?v=1','HUWAYDA_PERSIAN_ATLAS',{size:.96,speed:.88,rest:[2200,4800],curiosity:.56,sleepiness:.39,playfulness:.65,reaction:[480,900]})];
 function resize(a){const mobile=innerWidth<768;a.scale=(mobile?.40:.54)*a.personality.size;a.w=Math.round(305*a.scale);a.h=Math.round(265*a.scale);a.dpr=Math.min(2,devicePixelRatio||1);a.canvas.width=Math.round(a.w*a.dpr);a.canvas.height=Math.round(a.h*a.dpr);a.canvas.style.width=a.w+'px';a.canvas.style.height=a.h+'px';a.ctx.imageSmoothingEnabled=true;a.ctx.imageSmoothingQuality='high';a.lastFrame=-1;dirty=true}
 function extract(img){const c=document.createElement('canvas'),s=c.getContext('2d',{willReadFrequently:true});c.width=img.naturalWidth;c.height=img.naturalHeight;s.drawImage(img,0,0);const cw=c.width/4,ch=c.height/4,rs=[];for(let i=0;i<16;i++){const x=Math.round(i%4*cw),y=Math.round(Math.floor(i/4)*ch),w=Math.round((i%4+1)*cw)-x,h=Math.round((Math.floor(i/4)+1)*ch)-y,rgba=s.getImageData(x,y,w,h).data;let x0=w,y0=h,x1=0,y1=0,n=0;for(let j=0;j<h;j++)for(let k=0;k<w;k++)if(rgba[(j*w+k)*4+3]>96){n++;x0=Math.min(x0,k);y0=Math.min(y0,j);x1=Math.max(x1,k);y1=Math.max(y1,j)}if(n<100)throw Error('empty sprite '+i);x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(w-1,x1+3);y1=Math.min(h-1,y1+3);rs.push({sx:x+x0,sy:y+y0,sw:x1-x0+1,sh:y1-y0+1,cw})}return rs}
-async function loadActor(a){try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src=new URL(a.asset,here).href;s.async=true;s.onload=()=>{s.remove();res()};s.onerror=()=>{s.remove();rej(Error('atlas unavailable'))};document.head.appendChild(s)});const src=window[a.globalName];delete window[a.globalName];if(!src)throw Error('atlas missing');a.image=new Image();a.image.src=src;await a.image.decode();a.frames=extract(a.image);a.ready=true;resize(a)}catch(e){console.warn('[Huwayda companions] '+a.name,e.message)}}
+function idleWork(){return new Promise(resolve=>{if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(resolve,{timeout:1800});else window.setTimeout(resolve,180)})}
+async function loadActor(a){try{if(!a.ctx)throw Error('canvas unavailable');await new Promise((res,rej)=>{const s=document.createElement('script');s.src=new URL(a.asset,here).href;s.async=true;s.onload=()=>{s.remove();res()};s.onerror=()=>{s.remove();rej(Error('atlas unavailable'))};document.head.appendChild(s)});const src=window[a.globalName];delete window[a.globalName];if(!src)throw Error('atlas missing');a.image=new Image();a.image.src=src;await a.image.decode();await idleWork();a.frames=extract(a.image);resize(a);a.ready=true}catch(e){a.ready=false;console.warn('[Huwayda companions] '+a.name,e.message)}}
 async function load(){if(loading||loaded||failed)return;loading=true;await Promise.all(cats.map(loadActor));loaded=cats.some(a=>a.ready);failed=!loaded;loading=false;wake()}
+function scheduleLoad(){if(loadQueued||loading||loaded||failed)return;loadQueued=true;idleWork().then(()=>{loadQueued=false;if(active())load()})}
 function floor(){const n=document.querySelector('.mobile-store-nav');return shown(n)?Math.min(innerHeight-15,n.getBoundingClientRect().top-4):innerHeight-22}
 function bounds(){const margin=Math.min(innerWidth/3,Math.max(...cats.map(a=>a.w))*.44),top=Math.min(floor()-12,Math.max(...cats.map(a=>a.h))*.75+8);return {margin,top,bottom:floor()}}
 function ground(p){const b=bounds();return {x:clamp(p.x,b.margin,Math.max(b.margin,innerWidth-b.margin)),y:clamp(p.y,b.top,b.bottom)}}
@@ -30,6 +34,10 @@ function scan(){
  function add(key,x,y,kind='ledge',rail=key,el=null){if(!Number.isFinite(x)||!Number.isFinite(y)||y<b.top||y>b.bottom+3)return;const v={id:key,x:clamp(x,b.margin,Math.max(b.margin,W-b.margin)),y:clamp(y,b.top,b.bottom),kind,rail,el};if(!next.some(p=>distance(p,v)<24))next.push(v)}
  function edge(el,key,side='top',kind='ledge'){if(!shown(el))return;const r=el.getBoundingClientRect();if(r.width<45||r.height<5||r.right<0||r.left>W)return;const y=(side==='top'?r.top:r.bottom)-2,lo=Math.max(b.margin,r.left+b.margin*.79),hi=Math.min(W-b.margin,r.right-b.margin*.79);if(hi<lo)return;add(key+'-l',lo,y,kind,key,el);if(hi-lo>50)add(key+'-r',hi,y,kind,key,el);if(hi-lo>185)add(key+'-m',(lo+hi)/2,y,kind,key,el)}
  function tap(el,k){if(!shown(el)||el.disabled)return;const r=el.getBoundingClientRect();if(r.width<18||r.height<18||r.top<50||r.bottom>b.bottom-12||r.left<0||r.right>W)return;const face=r.left>80?1:-1,x=face===1?r.left-44:r.right+44,y=r.bottom+18;const p=ground({x,y});if(Math.abs(x-p.x)>15)return;taps.push({...p,id:'tap-'+k,kind:'tap',rail:'tap-'+k,face,el})}
+ // Bound layout checks even on a storefront with thousands of cards. Sample
+ // the current viewport, then a small fallback set; never scan every product.
+ function visibleCards(selector,limit){const found=new Set();if(typeof document.elementFromPoint==='function'){for(const px of [.16,.50,.84])for(const py of [.17,.36,.55,.74,.89]){const item=document.elementFromPoint(W*px,H*py)?.closest?.(selector);if(item)found.add(item);if(found.size>=limit)return [...found]}}
+  const list=document.querySelectorAll(selector);for(let i=0;i<Math.min(list.length,36)&&found.size<limit;i++){const el=list[i],r=el.getBoundingClientRect();if(r.right>0&&r.left<W&&r.bottom>0&&r.top<H)found.add(el)}return [...found];}
  if(where==='product'){
    edge(id('modal-main-img'),'photo-top','top','photo');edge(id('modal-main-img'),'photo-bottom','bottom','photo');edge(id('product-modal-content'),'product','bottom','photo');
    let n=0;for(const el of document.querySelectorAll('#modal-size-options button, #modal-size-options label')){tap(el,n++);if(n>=14)break;}
@@ -38,9 +46,10 @@ function scan(){
  }else{
    edge(id('desktop-nav'),'nav','bottom');edge(id('category-tabs'),'category','top');edge(id('audience-filter-tabs'),'audience','top');
    edge(id('shoppable-reels-grid'),'reels','top','reel');edge(id('feedback-reels-grid'),'reviews','top','reel');
-   let n=0;for(const el of document.querySelectorAll('#shoppable-reels-grid > *, #feedback-reels-grid > *')){if(n>=7)break;const r=el.getBoundingClientRect();if(r.right>0&&r.left<W&&r.top>0&&r.top<H)edge(el,'reel-card-'+n++,'top','reel');}
-   n=0;for(const el of document.querySelectorAll('.store-category-section, #products-grid article')){if(n>=5)break;const r=el.getBoundingClientRect();if(r.right>0&&r.left<W&&r.top>0&&r.top<H)edge(el,'product-card-'+n++,'top','photo');}
-   n=0;for(const el of document.querySelectorAll('#category-tabs button, #audience-filter-tabs button, #products-grid button[onclick*="selectCardSize"]')){if(n>=18)break;tap(el,n++);}
+   for(const el of visibleCards('#shoppable-reels-grid > *, #feedback-reels-grid > *',7))edge(el,stableEdge(el,'reel-card'),'top','reel');
+   const cards=visibleCards('.store-category-section, #products-grid article',5);for(const el of cards)edge(el,stableEdge(el,'product-card'),'top','photo');
+   let n=0;for(const el of document.querySelectorAll('#category-tabs button, #audience-filter-tabs button')){if(n>=12)break;tap(el,n++);}
+   for(const card of cards){if(n>=18)break;const buttons=card.querySelectorAll?.('button[onclick*="selectCardSize"]')||[];for(const el of buttons){if(n>=18)break;tap(el,n++);}}
  }
  add('floor-left',b.margin+4,b.bottom,'floor','floor');add('floor-right',W-b.margin-4,b.bottom,'floor','floor');if(W>430)add('floor-mid',W/2,b.bottom,'floor','floor');
  points=next;tapPoints=taps;
@@ -276,6 +285,9 @@ function paint(a,t,i){
 }
 function rndStable(a){return a.name==='tabby'?870:1120}
 function tick(t){
+ try{renderTick(t)}catch(e){failed=true;hide();console.warn('[Huwayda companions] Animation disabled safely:',e.message)}
+}
+function renderTick(t){
  raf=0;if(document.hidden||reduce.matches||!document.body.classList.contains('cute-theme')||!loaded){hide();return}
  if(t-lastActiveCheck>220){lastActiveCheck=t;if(!active()){hide();return}}
  updateScene(t);
@@ -289,7 +301,7 @@ function tick(t){
  raf=requestAnimationFrame(tick)
 }
 function hide(){if(raf)cancelAnimationFrame(raf);raf=0;session=null;firstVisible=0;lastScene='';stopToy(performance.now());for(const a of cats){a.canvas.style.display='none';a.canvas.style.opacity='0';a.visible=false;a.lastOpacity='0'}}
-function wake(){if(!active()){hide();return}if(!loaded){load();return}if(!raf)raf=requestAnimationFrame(tick)}
+function wake(){if(failed||!active()){hide();return}if(!loaded){scheduleLoad();return}if(!raf)raf=requestAnimationFrame(tick)}
 function interact(e,click){const t=performance.now();if(!click&&t-lastPointer<65)return;lastPointer=t;if(!raf||!firstVisible||!active())return;for(const a of cats){if(!a.ready||busy(a))continue;const near=Math.abs(e.clientX-a.x)<a.bounds.w*.55+10&&e.clientY>a.y-a.bounds.h-8&&e.clientY<a.y+13;if(!near){a.hover=0;continue}if(!a.hover)a.hover=t;if(t-a.lastTouch<1800||!click&&t-a.hover<260)continue;a.lastTouch=t;a.face=e.clientX>a.x?1:-1;session=null;stopToy(t);settleUntil=t+2400;poseRest(a,t,'swat',rnd(1250,1800));break}}
 window.addEventListener('resize',()=>{cats.forEach(resize);sizeToyLayer();stopToy(performance.now());dirty=true;wake()},{passive:true});window.addEventListener('scroll',()=>{dirty=true;lastScroll=performance.now()},{capture:true,passive:true});
 document.addEventListener('pointermove',e=>interact(e,false),{passive:true});document.addEventListener('pointerdown',e=>interact(e,true),{passive:true,capture:true});
