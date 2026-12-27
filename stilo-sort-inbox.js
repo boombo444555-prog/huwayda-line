@@ -7,7 +7,7 @@ const pageSize=24,source=p=>String(p.stiloSourceCategory||'تصنيف غير م�
 function classification(p){const c=cat(p.category);return !c?'missing':c.parentId?'sub':'root'}
 function path(c){let result=[],seen=new Set();while(c&&!seen.has(c.id)){seen.add(c.id);result.unshift(c.name||c.id);c=cat(c.parentId)}return result.join(' / ')}
 function groups(){const m=new Map();products().forEach(p=>m.set(source(p),(m.get(source(p))||0)+1));return [...m].sort((a,b)=>b[1]-a[1])}
-function filtered(){const q=filters.search.trim().toLowerCase();return products().filter(p=>(filters.status==='all'||classification(p)===filters.status)&&(!filters.source||source(p)===filters.source)&&(!filters.category||p.category===filters.category)&&(!q||[p.title,p.sku,p.importSourceId,p.barcode].some(v=>String(v||'').toLowerCase().includes(q))))}
+function filtered(){const q=filters.search.trim().toLowerCase();return products().filter(p=>(filters.status==='all'||classification(p)===filters.status)&&(!filters.source||(filters.source.startsWith('family:')?source(p).includes(filters.source.slice(7)):source(p)===filters.source))&&(!filters.category||p.category===filters.category)&&(!q||[p.title,p.sku,p.importSourceId,p.barcode].some(v=>String(v||'').toLowerCase().includes(q))))}
 function photo(p){try{const u=new URL(p.image||p.images?.[0]||'',location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
 const inputClass='w-full bg-dark-900 border border-dark-600 text-white rounded-xl p-2.5 text-sm',btnClass='bg-dark-700 border border-dark-600 px-3 py-2 rounded-xl text-sm font-bold';
 const options=(values,placeholder)=>'<option value="">'+esc(placeholder)+'</option>'+values.map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('');
@@ -19,7 +19,7 @@ function render(){
  const pp=products(), counts={all:pp.length,missing:0,root:0,sub:0};pp.forEach(p=>counts[classification(p)]++);
  host.querySelectorAll('[data-sort-status]').forEach(el=>{const k=el.dataset.sortStatus;el.textContent=({all:'الكل',missing:'بدون قسم صالح',root:'قسم رئيسي فقط',sub:'ضمن قسم فرعي'})[k]+' · '+fmt(counts[k]);el.style.borderColor=filters.status===k?'#f97316':'';el.setAttribute('aria-pressed',String(filters.status===k))});
  const choices=cats().map(c=>[c.id,path(c)]).sort((a,b)=>a[1].localeCompare(b[1],'ar'));
- setOptions('stilo-sort-source',groups().map(([s,n])=>[s,s+' ('+fmt(n)+')']),'كل تصنيفات ستيلو',filters.source);
+ setOptions('stilo-sort-source',[['family:ملابس','كل الملابس ('+fmt(pp.filter(p=>source(p).includes('ملابس')).length)+')'],['family:حذية','كل الأحذية ('+fmt(pp.filter(p=>source(p).includes('حذية')).length)+')'],...groups().map(([s,n])=>[s,s+' ('+fmt(n)+')'])],'كل تصنيفات ستيلو',filters.source);
  setOptions('stilo-sort-category',choices,'كل أقسام المتجر',filters.category);
  const target=$('stilo-sort-target').value,parent=$('stilo-sort-parent').value;
  setOptions('stilo-sort-target',choices,'اختر القسم الموجود',target);
@@ -57,7 +57,7 @@ function suggestedParent(s){
  if(/ملابس/.test(s))return cats().find(c=>!c.parentId&&/ملابس ستاتية|ملابس نسائية/.test(c.name))?.id||'';
  return ''
 }
-function suggest(){if(!filters.source)return;const s=filters.source;$('stilo-sort-name').value=s.split(/\s*[-–—]\s*/).pop();$('stilo-sort-parent').value=suggestedParent(s)}
+function suggest(){if(!filters.source)return;const s=filters.source.replace(/^family:/,'');$('stilo-sort-name').value=s.split(/\s*[-–—]\s*/).pop();$('stilo-sort-parent').value=suggestedParent(s)}
 async function write(create){
  if(busy||!snapshot)return;
  const name=create?$('stilo-sort-name').value.trim():null,parent=create?$('stilo-sort-parent').value:null,target=create?null:$('stilo-sort-target').value;
@@ -76,11 +76,24 @@ async function write(create){
  try{showToast('تم حفظ تصنيف منتجات ستيلو.')}catch{}
  }catch(e){statusText('تعذر الحفظ: '+e.message+' · حدّث السلة إذا تغيّرت البيانات.',true)}finally{setBusy(false);render()}
 }
+async function autoPlan(assign){
+ if(busy||!snapshot)return;
+ setBusy(true);statusText('جاري إعداد معاينة شجرة الأقسام…');
+ try{
+ const {data:preview,error}=await supabaseClient.rpc('hl_stilo_auto_categories',{p_apply:false,p_assign:assign});
+ if(error)throw Error(error.message);
+ const list=(preview.groups||[]).map(g=>g.source+' ← '+g.target+' ('+fmt(g.eligible)+' جاهز)').join('\n');
+ if(!window.confirm('معاينة إنشاء الأقسام من ستيلو\nأقسام جديدة: '+fmt(preview.created)+'\n'+(assign?'منتجات جاهزة للفرز: '+fmt(preview.eligible):'إنشاء وربط الأقسام فقط، دون نقل البضاعة الحالية')+'\n\n'+list+'\n\nتأكيد؟ لن تتغير المنتجات المصنفة مسبقاً ضمن أقسام فرعية.')){statusText('تم إلغاء العملية دون تغيير البيانات.');return;}
+ const {data,error:applyError}=await supabaseClient.rpc('hl_stilo_auto_categories',{p_apply:true,p_assign:assign});if(applyError)throw Error(applyError.message);
+ try{await loadCatalog(true);statusText('تم إنشاء '+fmt(data.created)+' قسم ونقل '+fmt(data.assigned)+' منتج. تم حفظ ربط التصنيفات للمزامنة القادمة.');}catch{statusText('تم الحفظ على السيرفر. اضغط تحديث السلة لتحديث العرض.');}
+ try{showToast('تم حفظ شجرة تصنيفات ستيلو.')}catch{}
+ }catch(e){statusText('تعذر إعداد التصنيف: '+e.message,true)}finally{setBusy(false);render()}
+}
 function mount(){
  const parent=$('admin-tab-products');if(!parent||$('stilo-sort-inbox'))return;
  host=document.createElement('section');host.id='stilo-sort-inbox';host.dir='rtl';host.className='bg-dark-800 border border-dark-600 rounded-2xl p-4 space-y-3';
  host.innerHTML='<div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-black text-lg text-white">سلة فرز منتجات ستيلو</h3><p class="text-xs text-gray-400">عرض البضاعة المستوردة حسب تصنيف المورد وربطها بأقسام متجرك.</p></div><button type="button" id="stilo-sort-toggle" class="bg-fire-gradient text-white font-bold rounded-xl px-4 py-2">فتح سلة الفرز</button></div>'+
- '<div id="stilo-sort-body" class="hidden space-y-3"><div class="flex flex-wrap gap-2">'+['all','missing','root','sub'].map(k=>'<button type="button" data-sort-status="'+k+'" class="'+btnClass+'"></button>').join('')+'</div>'+
+ '<div id="stilo-sort-body" class="hidden space-y-3"><div class="bg-dark-900 border border-dark-600 p-3 rounded-xl space-y-2"><strong class="block text-sm">أقسام ستيلو الجاهزة</strong><div class="flex flex-wrap gap-2"><button type="button" id="stilo-sort-auto-create" data-sort-write class="'+btnClass+'">معاينة وإنشاء الأقسام فقط</button><button type="button" id="stilo-sort-auto-assign" data-sort-write class="bg-fire-gradient text-white px-3 py-2 rounded-xl text-sm font-bold">معاينة وإنشاء وتوزيع تلقائي</button></div><p class="text-xs text-gray-400">ربط الأقسام الحالية وإنشاء الناقص؛ لا تُنقل البضاعة المصنفة مسبقاً في قسم فرعي.</p></div><div class="flex flex-wrap gap-2">'+['all','missing','root','sub'].map(k=>'<button type="button" data-sort-status="'+k+'" class="'+btnClass+'"></button>').join('')+'</div>'+
  '<div class="grid sm:grid-cols-3 gap-2"><select id="stilo-sort-source" aria-label="تصنيف ستيلو" class="'+inputClass+'"></select><select id="stilo-sort-category" aria-label="قسم المتجر" class="'+inputClass+'"></select><input id="stilo-sort-search" placeholder="بحث باسم أو كود المنتج" class="'+inputClass+'"></div>'+
  '<div class="flex flex-wrap gap-2 items-center"><button type="button" id="stilo-sort-selectall" class="'+btnClass+'">تحديد النتائج</button><button type="button" id="stilo-sort-clear" class="'+btnClass+'">إلغاء التحديد</button><button type="button" id="stilo-sort-refresh" data-sort-refresh class="'+btnClass+'">تحديث السلة</button><span id="stilo-sort-results" aria-live="polite" class="text-xs text-gray-400"></span></div>'+
  '<div class="grid sm:grid-cols-2 gap-2 bg-dark-900 p-3 rounded-xl"><div><label class="text-xs text-gray-400">نقل إلى قسم موجود<select id="stilo-sort-target" class="'+inputClass+' mt-1"></select></label><button type="button" id="stilo-sort-move" data-sort-write class="w-full bg-fire-gradient text-white font-bold rounded-xl p-2 mt-2">نقل المحدد</button></div><div class="space-y-2"><label class="block text-xs text-gray-400">إنشاء قسم جديد<input id="stilo-sort-name" maxlength="100" placeholder="اسم القسم الجديد" class="'+inputClass+' mt-1"></label><label class="block text-xs text-gray-400">القسم الأب<select id="stilo-sort-parent" class="'+inputClass+' mt-1"></select></label><button type="button" id="stilo-sort-create" data-sort-write class="w-full '+btnClass+'">إنشاء القسم</button></div></div>'+
@@ -94,7 +107,7 @@ function mount(){
  $('stilo-sort-list').addEventListener('change',e=>{const id=e.target.dataset.sortProduct;if(!id||busy)return;const p=products().find(p=>String(p.id)===id);if(!p)return;if(e.target.checked)selected.set(id,{id,category:p.category||''});else selected.delete(id);render()});
  $('stilo-sort-selectall').addEventListener('click',()=>{if(busy)return;filtered().forEach(p=>selected.set(String(p.id),{id:String(p.id),category:p.category||''}));render()});
  $('stilo-sort-clear').addEventListener('click',()=>{if(!busy)clearSelection()});
- $('stilo-sort-refresh').addEventListener('click',refresh);$('stilo-sort-move').addEventListener('click',()=>write(false));$('stilo-sort-create').addEventListener('click',()=>write(true));
+ $('stilo-sort-auto-create').addEventListener('click',()=>autoPlan(false));$('stilo-sort-auto-assign').addEventListener('click',()=>autoPlan(true));$('stilo-sort-refresh').addEventListener('click',refresh);$('stilo-sort-move').addEventListener('click',()=>write(false));$('stilo-sort-create').addEventListener('click',()=>write(true));
  $('stilo-sort-prev').addEventListener('click',()=>{if(page>1){page--;render()}});$('stilo-sort-next').addEventListener('click',()=>{page++;render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

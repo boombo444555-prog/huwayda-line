@@ -431,6 +431,27 @@ body.cute-theme .bg-fire-gradient,body.cute-theme button.bg-fire-gradient{color:
         }
 
 </style>
+<style>
+/* Independent dashboard appearance; the shop themes remain unchanged. */
+body #admin-panel-view[data-hl-admin-theme],body.cute-theme #admin-panel-view[data-hl-admin-theme]{background:var(--hl-admin-bg)!important;color:var(--hl-admin-text)!important;font-size:var(--hl-admin-font,14px);color-scheme:var(--hl-admin-scheme)}
+body #admin-panel-view[data-hl-admin-theme] :is([class*="bg-dark-"],.hl-admin-settings-card,.admin-mode-toolbar,#admin-navigation-tabs),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is([class*="bg-dark-"],.hl-admin-settings-card,.admin-mode-toolbar,#admin-navigation-tabs){background-color:var(--hl-admin-card)!important;border-color:var(--hl-admin-border)!important}
+body #admin-panel-view[data-hl-admin-theme] :is([class*="border-dark-"],.hl-admin-settings-card),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is([class*="border-dark-"],.hl-admin-settings-card){border-color:var(--hl-admin-border)!important}
+body #admin-panel-view[data-hl-admin-theme] :is(.text-white,.hl-admin-settings-card label,.hl-admin-field,.hl-color-control),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is(.text-white,.hl-admin-settings-card label,.hl-admin-field,.hl-color-control){color:var(--hl-admin-text)!important}
+body #admin-panel-view[data-hl-admin-theme] :is(.text-gray-300,.text-gray-400,.text-gray-500,.text-gray-600),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is(.text-gray-300,.text-gray-400,.text-gray-500,.text-gray-600){color:var(--hl-admin-muted)!important}
+body #admin-panel-view[data-hl-admin-theme] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){background:var(--hl-admin-bg)!important;color:var(--hl-admin-text)!important;border-color:var(--hl-admin-border)!important}
+body #admin-panel-view[data-hl-admin-theme] :is(input,textarea)::placeholder{color:var(--hl-admin-muted)!important;opacity:.9}
+body #admin-panel-view[data-hl-admin-theme] :is(.bg-fire-gradient,.admin-mode-toolbar button.is-active),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is(.bg-fire-gradient,.admin-mode-toolbar button.is-active){background:var(--hl-admin-accent)!important;color:var(--hl-admin-on-accent,#fff)!important;border-color:var(--hl-admin-accent)!important}
+body #admin-panel-view[data-hl-admin-theme] :is(.bg-fire-gradient,.bg-green-600,.bg-red-600,.bg-emerald-600) *,body.cute-theme #admin-panel-view[data-hl-admin-theme] :is(.bg-fire-gradient,.bg-green-600,.bg-red-600,.bg-emerald-600) *{color:inherit!important}
+body #admin-panel-view[data-hl-admin-theme="night"] :is(.text-yellow-400,.text-amber-300,.text-orange-300){color:#fbbf24!important;text-shadow:none;-webkit-text-stroke:0}
+body #admin-panel-view[data-hl-admin-theme="day"] :is(.text-yellow-400,.text-amber-300,.text-orange-300){color:#92400e!important;text-shadow:none;-webkit-text-stroke:0}
+body #admin-panel-view[data-hl-admin-theme="day"] :is(.text-emerald-300,.text-green-400,.text-emerald-400){color:#047857!important}
+body #admin-panel-view[data-hl-admin-theme="day"] :is(.text-red-300,.text-red-400){color:#b91c1c!important}
+body #admin-panel-view[data-hl-admin-theme="day"] :is(.text-sky-200,.text-sky-300,.text-blue-400){color:#0369a1!important}
+body #admin-panel-view[data-hl-admin-theme] :is(.admin-mode-toolbar,#admin-navigation-tabs){background-image:none!important}
+body #admin-panel-view[data-hl-admin-theme] button:disabled{opacity:.5;cursor:not-allowed}
+#hl-admin-theme-controls input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--hl-admin-border);border-radius:8px;background:var(--hl-admin-card)}
+#hl-admin-theme-controls button[aria-pressed=true]{border-color:var(--hl-admin-accent)!important;box-shadow:0 0 0 1px var(--hl-admin-accent)}
+</style>
 </head>
 <body class="bg-dark-900 text-white antialiased selection:bg-fire-red selection:text-white">
 
@@ -949,7 +970,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <button id="staff-logout-button" onclick="logoutHuwaydaStaff()" class="hidden bg-dark-700 border border-dark-600 text-sky-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الموظف</button>
+                <button type="button" id="hl-admin-theme-toggle" class="bg-dark-700 border border-dark-600 rounded-xl px-3 py-2 text-sm font-bold" aria-label="تبديل الوضع النهاري والليلي">نهاري / ليلي</button><button id="staff-logout-button" onclick="logoutHuwaydaStaff()" class="hidden bg-dark-700 border border-dark-600 text-sky-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الموظف</button>
                 <button id="owner-logout-button" onclick="logoutHuwaydaOwnerAdmin()" class="hidden bg-dark-700 border border-dark-600 text-amber-200 px-4 py-2 rounded-xl text-xs font-extrabold">خروج الإدارة</button>
                 <button onclick="closeAdminPanel()" class="bg-fire-gradient text-white px-5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-2 shadow-lg shadow-fire-red/25">
                     <i class="fa-solid fa-store"></i>
@@ -1015,8 +1036,9 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             </div>
 
             <div id="admin-tab-admin-settings" class="admin-tab-content hidden space-y-6">
+<div id="hl-admin-theme-controls" class="hl-admin-settings-card space-y-3"></div>
                 <div class="hl-admin-settings-card space-y-4">
-                    <div><h3 class="text-xl font-black">تنسيق الثيم البناتي</h3><p class="text-sm mt-1">اختاري لون الخلفية والبطاقات واللون الأساسي والخط وحدود الحروف. التغيير يظهر مباشرة على واجهة المتجر ولوحة التحكم.</p></div>
+                    <div><h3 class="text-xl font-black">تنسيق الثيم البناتي</h3><p class="text-sm mt-1">اختاري لون الخلفية والبطاقات واللون الأساسي والخط وحدود الحروف. هذه الألوان خاصة بواجهة المتجر البناتية؛ إعدادات لوحة التحكم مستقلة أعلاه.</p></div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         <label class="hl-color-control">لون الخلفية<input id="hl-cute-bg-color" type="color" value="#fff5f8" oninput="previewHuwaydaAdminSettings()"></label>
                         <label class="hl-color-control">لون البطاقات<input id="hl-cute-surface-color" type="color" value="#ffffff" oninput="previewHuwaydaAdminSettings()"></label>
@@ -1230,10 +1252,10 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-[minmax(180px,1fr)_minmax(180px,240px)] gap-2">
-                            <input id="admin-products-search" type="search" oninput="renderAdminProductsTable()" placeholder="ابحث باسم المنتج أو الكود..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
+                            <input id="admin-products-search" type="search" oninput="hlDebounceAdminSearch()" placeholder="ابحث باسم المنتج أو الكود..." class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-2.5 text-sm text-white">
                             <div id="admin-products-category-filter" class="relative min-w-0"></div>
                         </div>
-                        <div id="admin-products-bulk-bar" class="hidden rounded-xl border border-fire-orange/40 bg-dark-900 p-3 flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="hlAdminSelectFiltered()" class="bg-dark-700 border border-dark-600 px-3 py-2 rounded-xl text-xs font-bold">تحديد كل نتائج البحث</button><span id="hl-admin-product-range" class="text-xs text-gray-400"></span></div><div id="admin-products-bulk-bar" class="hidden rounded-xl border border-fire-orange/40 bg-dark-900 p-3 flex flex-wrap items-center gap-2">
                             <span class="text-xs font-bold text-fire-orange" id="admin-products-selected-count">0 محدد</span>
                             <button type="button" onclick="toggleSelectAllAdminProducts()" class="px-3 py-2 rounded-lg bg-dark-700 text-xs font-bold">تحديد الكل الظاهر</button>
                             <div id="admin-products-move-target" class="relative min-w-[220px] flex-1"></div>
@@ -1257,7 +1279,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                     </div>
                     <div id="admin-products-grid" class="hidden p-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"></div>
                     <div id="admin-products-tree" class="hidden p-3 sm:p-5 space-y-3"></div>
-                    <p id="admin-products-empty" class="hidden p-8 text-center text-sm text-gray-400">ما في منتجات مطابقة للبحث.</p>
+                    <div id="hl-admin-pagination" class="flex justify-center items-center gap-3 p-3"><button type="button" id="hl-admin-prev" onclick="hlAdminTurnPage(-1)" class="bg-dark-700 rounded-lg px-4 py-2">السابق</button><span id="hl-admin-page-label" class="text-xs"></span><button type="button" id="hl-admin-next" onclick="hlAdminTurnPage(1)" class="bg-dark-700 rounded-lg px-4 py-2">التالي</button></div><p id="admin-products-empty" class="hidden p-8 text-center text-sm text-gray-400">ما في منتجات مطابقة للبحث.</p>
                 </div>
             </div>
 
@@ -2292,8 +2314,8 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             return 'border:1px solid '+color+'bb;background:linear-gradient('+direction+','+color+tint+','+base+' 70%)';
         }
 
-        function renderProducts(){
-            const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');
+        let hlStorePage=1,hlStorePageKey="";function hlStoreTurn(delta){hlStorePage=Math.max(1,hlStorePage+delta);renderProducts();document.getElementById("products-grid")?.scrollIntoView({block:"start",behavior:"smooth"})} function renderProducts(){
+            const grid=document.getElementById('products-grid'),emptyMsg=document.getElementById('empty-products-msg');document.getElementById("hl-store-pages")?.remove();const key=JSON.stringify([activeCategory,activeAudience,searchQuery,activeTheme,productDisplayMode]);if(key!==hlStorePageKey){hlStorePageKey=key;hlStorePage=1;}
             renderProductViewControls();
             grid.className=activeCategory==='الكل'&&!searchQuery?'flex flex-col gap-8':(productDisplayMode==='shelf'?'product-shelf-results':'product-cards-grid product-view-'+productView);
             const visibleCategories=appState.categories.filter(c=>categoryIsEffectivelyVisible(c)).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0));
@@ -2325,7 +2347,9 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             });
             if(!filtered.length){grid.innerHTML='';emptyMsg.classList.remove('hidden');renderRecommendations();return;}
             emptyMsg.classList.add('hidden');
-            grid.innerHTML=productDisplayMode==='shelf'?renderProductShelf(filtered):filtered.map(renderProductCard).join('');
+            const max=Math.max(1,Math.ceil(filtered.length/32));hlStorePage=Math.min(max,hlStorePage);const visible=filtered.slice((hlStorePage-1)*32,hlStorePage*32);
+            grid.innerHTML=productDisplayMode==='shelf'?renderProductShelf(visible):visible.map(renderProductCard).join('');
+            if(max>1)grid.insertAdjacentHTML('afterend','<div id="hl-store-pages" class="flex items-center justify-center gap-3 p-4"><button type="button" '+(hlStorePage<=1?'disabled':'')+' onclick="hlStoreTurn(-1)" class="bg-dark-800 rounded-xl border border-dark-600 px-4 py-2">السابق</button><span>'+hlStorePage+' / '+max+' · '+filtered.length+' منتج</span><button type="button" '+(hlStorePage>=max?'disabled':'')+' onclick="hlStoreTurn(1)" class="bg-dark-800 rounded-xl border border-dark-600 px-4 py-2">التالي</button></div>');
             renderRecommendations();
         }
 
@@ -3386,6 +3410,10 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 btn.className = 'admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
             });
             document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
+            if (tabName === 'products') {renderRecommendationSettings();renderAdminProductsTable();}
+            if (tabName === 'categories') renderAdminCategories();
+            if (tabName === 'hero-reels') renderAdminHeroAndReels();
+            if (tabName === 'whatsapp') renderAdminWhatsAppSettings();
             if (tabName === 'reviews') renderAdminReviews();
             if (tabName === 'orders') { adminOrdersCache=null; adminOrdersPage=1; renderAdminOrders(true); }
             if (tabName === 'analytics') loadSiteAnalytics();
@@ -3485,10 +3513,12 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
         function renderAdminAll() {
             window.ensureFlashDealManager?.();
             renderRecommendationSettings();
-            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.products)renderAdminProductsTable();
-            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.categories)renderAdminCategories();
-            if(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.content)renderAdminHeroAndReels();
-            if(!isHuwaydaStaffMode()){renderAdminWhatsAppSettings();renderAdminReviews();renderAdminOrders();updatePendingBadge();}
+            const visible=id=>!document.getElementById('admin-tab-'+id)?.classList.contains('hidden');
+            if(visible('products')&&(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.products))renderAdminProductsTable();
+            if(visible('categories')&&(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.categories))renderAdminCategories();
+            if(visible('hero-reels')&&(!isHuwaydaStaffMode()||getHuwaydaStaffSession()?.permissions?.content))renderAdminHeroAndReels();
+            if(visible('inventory'))renderQuickInventory();
+            if(!isHuwaydaStaffMode()){if(visible('whatsapp'))renderAdminWhatsAppSettings();if(visible('reviews'))renderAdminReviews();if(visible('orders'))renderAdminOrders();updatePendingBadge();}
         }
 
 
@@ -3908,14 +3938,15 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
         }
 
         let adminProductsView=localStorage.getItem('huwayda_admin_products_view')||'large';
-        let selectedAdminProductIds=new Set();
+        let selectedAdminProductIds=new Set();let hlAdminPage=1,hlAdminPageKey="",hlAdminPageSize=36,hlAdminFilterIds=[],hlAdminVisibleIds=[],hlAdminSearchTimer; function hlDebounceAdminSearch(){clearTimeout(hlAdminSearchTimer);hlAdminSearchTimer=setTimeout(()=>{hlAdminPage=1;renderAdminProductsTable()},180)} function hlAdminTurnPage(delta){hlAdminPage=Math.max(1,hlAdminPage+delta);renderAdminProductsTable()} function hlAdminSelectFiltered(){hlAdminFilterIds.forEach(id=>selectedAdminProductIds.add(id));renderAdminProductsTable()}
         function setAdminProductsView(view){if(!['table','large','small','tree'].includes(view))return;adminProductsView=view;localStorage.setItem('huwayda_admin_products_view',view);renderAdminProductsTable();}
-        function renderQuickInventory(){
+        let hlInventoryPage=1,hlInventoryQuery='';function hlInventoryTurn(delta){hlInventoryPage=Math.max(1,hlInventoryPage+delta);renderQuickInventory()} function renderQuickInventory(){
             const host=document.getElementById('quick-inventory-list');if(!host)return;
             const q=(document.getElementById('quick-inventory-search')?.value||'').trim().toLowerCase();
             const rows=(appState.products||[]).filter(p=>!q||String(p.title||'').toLowerCase().includes(q)||String(p.sku||'').toLowerCase().includes(q));
+            if(q!==hlInventoryQuery){hlInventoryQuery=q;hlInventoryPage=1;}const max=Math.max(1,Math.ceil(rows.length/40));hlInventoryPage=Math.min(max,hlInventoryPage);
             if(!rows.length){host.innerHTML='<p class="text-xs text-gray-500">لا توجد منتجات مطابقة.</p>';return;}
-            host.innerHTML=rows.map(p=>'<article class="rounded-xl border border-dark-600 bg-dark-900 p-3 flex items-center gap-3"><img src="'+escapeReviewText(p.image||'')+'" alt="" class="w-14 h-14 rounded-lg object-cover bg-dark-800"><div class="min-w-0 flex-1"><p class="text-sm font-bold line-clamp-2">'+escapeReviewText(p.title||'منتج')+'</p><p class="text-[10px] text-gray-500" dir="ltr">'+escapeReviewText(p.sku||'')+'</p><p class="text-xs mt-1 '+(Number(p.stockQuantity)>0?'text-emerald-300':'text-amber-300')+'">المتوفر: <strong>'+Math.max(0,Number(p.stockQuantity)||0)+'</strong></p></div><div class="flex flex-col gap-1"><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',1)" class="w-10 h-10 rounded-lg bg-emerald-600 text-white font-black">+</button><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',-1)" class="w-10 h-10 rounded-lg bg-dark-700 text-white font-black">−</button></div></article>').join('');
+            host.innerHTML=rows.slice((hlInventoryPage-1)*40,hlInventoryPage*40).map(p=>'<article class="rounded-xl border border-dark-600 bg-dark-900 p-3 flex items-center gap-3"><img src="'+escapeReviewText(p.image||'')+'" alt="" class="w-14 h-14 rounded-lg object-cover bg-dark-800" loading="lazy" decoding="async"><div class="min-w-0 flex-1"><p class="text-sm font-bold line-clamp-2">'+escapeReviewText(p.title||'منتج')+'</p><p class="text-[10px] text-gray-500" dir="ltr">'+escapeReviewText(p.sku||'')+'</p><p class="text-xs mt-1 '+(Number(p.stockQuantity)>0?'text-emerald-300':'text-amber-300')+'">المتوفر: <strong>'+Math.max(0,Number(p.stockQuantity)||0)+'</strong></p></div><div class="flex flex-col gap-1"><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',1)" class="w-10 h-10 rounded-lg bg-emerald-600 text-white font-black">+</button><button type="button" onclick="adjustQuickInventory(\''+String(p.id).replace(/'/g,'')+'\',-1)" class="w-10 h-10 rounded-lg bg-dark-700 text-white font-black">−</button></div></article>').join('')+'<div class="flex items-center justify-center gap-3 p-3"><button type="button" onclick="hlInventoryTurn(-1)" '+(hlInventoryPage<=1?'disabled':'')+'>السابق</button><span>'+hlInventoryPage+' / '+max+' · '+rows.length+' منتج</span><button type="button" onclick="hlInventoryTurn(1)" '+(hlInventoryPage>=max?'disabled':'')+'>التالي</button></div>';
         }
         function adjustQuickInventory(productId,delta){
             const product=appState.products.find(p=>String(p.id)===String(productId));if(!product)return;
@@ -3968,7 +3999,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             <button type="button" onclick="deleteProduct('${p.id}')" title="حذف المنتج" aria-label="حذف المنتج" class="w-9 h-9 rounded-lg bg-dark-700 hover:bg-red-600 text-white"><i class="fa-solid fa-trash"></i></button></div>`;}
         function toggleAdminProductSelection(id,checked){if(checked)selectedAdminProductIds.add(String(id));else selectedAdminProductIds.delete(String(id));renderAdminProductBulkBar();document.querySelectorAll('[data-admin-product-check]').forEach(el=>{if(String(el.value)===String(id))el.checked=!!checked;});document.querySelectorAll('[data-admin-product-card]').forEach(card=>{if(String(card.dataset.adminProductCard)===String(id)){card.classList.toggle('border-fire-orange',!!checked);card.classList.toggle('border-dark-600',!checked);}});}
         function handleAdminProductCardClick(event,id){if(event.target.closest('button,a,input,label,select,textarea'))return;toggleAdminProductSelection(id,!selectedAdminProductIds.has(String(id)));}
-        function toggleSelectAllAdminProducts(checked){const ids=Array.from(document.querySelectorAll('[data-admin-product-check]')).map(el=>String(el.value));const shouldCheck=typeof checked==='boolean'?checked:ids.some(id=>!selectedAdminProductIds.has(id));ids.forEach(id=>shouldCheck?selectedAdminProductIds.add(id):selectedAdminProductIds.delete(id));renderAdminProductsTable();}
+        function toggleSelectAllAdminProducts(checked){const ids=hlAdminVisibleIds;const shouldCheck=typeof checked==='boolean'?checked:ids.some(id=>!selectedAdminProductIds.has(id));ids.forEach(id=>shouldCheck?selectedAdminProductIds.add(id):selectedAdminProductIds.delete(id));renderAdminProductsTable();}
         function clearAdminProductSelection(){selectedAdminProductIds.clear();renderAdminProductsTable();}
         function renderAdminProductBulkBar(){const bar=document.getElementById('admin-products-bulk-bar'),count=document.getElementById('admin-products-selected-count');if(bar)bar.classList.toggle('hidden',selectedAdminProductIds.size===0);if(count)count.textContent=selectedAdminProductIds.size+' محدد';}
         function moveSelectedAdminProducts(){const target=adminProductsMoveTarget;if(!target)return showToast('اختر القسم الذي تريد نقل المنتجات إليه.','error');const ids=[...selectedAdminProductIds],products=appState.products.filter(p=>ids.includes(String(p.id)));if(!products.length)return clearAdminProductSelection();if(!confirm('سيتم نقل '+products.length+' منتج إلى قسم "'+adminProductCategoryName(target)+'". هل تريد المتابعة؟'))return;products.forEach(p=>p.category=target);saveState();selectedAdminProductIds.clear();renderAdminAll();showToast('تم نقل '+products.length+' منتج بنجاح.');}
@@ -3999,8 +4030,15 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             document.getElementById('admin-products-count').textContent=products.length;
             renderAdminProductPicker('admin-products-category-filter','filter');
             renderAdminProductPicker('admin-products-move-target','move');
-            const filtered=products.filter(p=>adminProductMatchesCategoryFilter(p,filter)&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
-            selectedAdminProductIds=new Set([...selectedAdminProductIds].filter(id=>products.some(p=>String(p.id)===id)));
+            const matches=products.filter(p=>adminProductMatchesCategoryFilter(p,filter)&&(!query||String(p.title||'').toLowerCase().includes(query)||String(p.sku||'').toLowerCase().includes(query)));
+            const key=JSON.stringify([query,filter,adminProductsView]);if(key!==hlAdminPageKey){hlAdminPageKey=key;hlAdminPage=1;}
+            const maxPage=Math.max(1,Math.ceil(matches.length/hlAdminPageSize));hlAdminPage=Math.min(hlAdminPage,maxPage);
+            const filtered=matches.slice((hlAdminPage-1)*hlAdminPageSize,hlAdminPage*hlAdminPageSize);
+            hlAdminFilterIds=matches.map(p=>String(p.id));hlAdminVisibleIds=filtered.map(p=>String(p.id));const productIds=new Set(products.map(p=>String(p.id)));
+            selectedAdminProductIds=new Set([...selectedAdminProductIds].filter(id=>productIds.has(id)));
+            document.getElementById('hl-admin-product-range').textContent='عرض '+(matches.length?(hlAdminPage-1)*hlAdminPageSize+1:0)+'–'+Math.min(hlAdminPage*hlAdminPageSize,matches.length)+' من '+matches.length;
+            document.getElementById('hl-admin-page-label').textContent=hlAdminPage+' / '+maxPage;
+            document.getElementById('hl-admin-prev').disabled=hlAdminPage<=1;document.getElementById('hl-admin-next').disabled=hlAdminPage>=maxPage;
             renderAdminProductBulkBar();
             const table=document.getElementById('admin-products-table'),grid=document.getElementById('admin-products-grid'),tree=document.getElementById('admin-products-tree'),tableWrap=document.getElementById('admin-products-table-wrap'),empty=document.getElementById('admin-products-empty');
             const showTable=adminProductsView==='table',showGrid=adminProductsView==='large'||adminProductsView==='small',showTree=adminProductsView==='tree';
@@ -4008,22 +4046,22 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             document.querySelectorAll('[data-admin-products-view]').forEach(b=>{const active=b.dataset.adminProductsView===adminProductsView;b.classList.toggle('bg-fire-gradient',active);b.classList.toggle('text-white',active);b.setAttribute('aria-pressed',String(active));});
             empty.classList.toggle('hidden',filtered.length>0);
             const check=p=>'<input type="checkbox" data-admin-product-check value="'+String(p.id).replace(/"/g,'&quot;')+'" '+(selectedAdminProductIds.has(String(p.id))?'checked':'')+' onchange="toggleAdminProductSelection(this.value,this.checked)" aria-label="تحديد المنتج">';
-            table.innerHTML=filtered.map(p=>`<tr class="hover:bg-dark-900/50"><td class="px-3 py-3">${check(p)}</td>
+            table.innerHTML=showTable?filtered.map(p=>`<tr class="hover:bg-dark-900/50"><td class="px-3 py-3">${check(p)}</td>
                 <td class="py-3 px-3"><div class="flex items-center gap-3 min-w-[180px]"><img src="${p.image||''}" class="w-11 h-11 rounded-lg object-cover shrink-0" loading="lazy"><span class="font-bold">${escapeReviewText(p.title)}</span></div></td>
                 <td class="py-3 px-3 font-black text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</td><td class="py-3 px-3 text-gray-300">${escapeReviewText(adminProductCategoryName(p.category))}</td>
                 <td class="py-3 px-3 font-bold">${Number(p.oldPrice)>Number(p.price)?'<span class="block text-[10px] text-gray-500 line-through">'+p.oldPrice+' ₪</span>':''}${p.price} ₪</td>
-                <td class="py-3 px-3 text-xs">${p.stockQuantity===null||p.stockQuantity===undefined?'حسب المقاسات':Number(p.stockQuantity)||0}</td><td class="py-3 px-3">${adminProductActions(p)}</td></tr>`).join('');
+                <td class="py-3 px-3 text-xs">${p.stockQuantity===null||p.stockQuantity===undefined?'حسب المقاسات':Number(p.stockQuantity)||0}</td><td class="py-3 px-3">${adminProductActions(p)}</td></tr>`).join(''):'';
             grid.className='p-3 sm:p-5 grid gap-3 '+(adminProductsView==='small'?'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7':'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5');
-            grid.innerHTML=filtered.map(p=>`<article data-admin-product-card="${String(p.id).replace(/"/g,'&quot;')}" onclick="handleAdminProductCardClick(event,this.dataset.adminProductCard)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleAdminProductCardClick(event,this.dataset.adminProductCard)}" aria-label="تحديد المنتج ${escapeReviewText(p.title)}" class="relative min-w-0 rounded-xl border cursor-pointer ${selectedAdminProductIds.has(String(p.id))?'border-fire-orange':'border-dark-600'} bg-dark-900/70 overflow-hidden">
+            grid.innerHTML=showGrid?filtered.map(p=>`<article data-admin-product-card="${String(p.id).replace(/"/g,'&quot;')}" onclick="handleAdminProductCardClick(event,this.dataset.adminProductCard)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handleAdminProductCardClick(event,this.dataset.adminProductCard)}" aria-label="تحديد المنتج ${escapeReviewText(p.title)}" class="relative min-w-0 rounded-xl border cursor-pointer ${selectedAdminProductIds.has(String(p.id))?'border-fire-orange':'border-dark-600'} bg-dark-900/70 overflow-hidden">
                 <label onclick="event.stopPropagation()" class="absolute top-2 right-2 z-10 rounded-lg bg-black/70 p-1.5"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)" aria-label="تحديد المنتج"></label>
                 <div class="${adminProductsView==='small'?'aspect-square':'aspect-[4/5]'} bg-dark-800"><img src="${p.image||''}" alt="${escapeReviewText(p.title)}" loading="lazy" class="w-full h-full object-cover"></div>
                 <div class="p-2.5 space-y-1"><p class="text-xs font-black line-clamp-2">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange font-bold" dir="ltr">${escapeReviewText(p.sku)}</p><p class="text-[10px] text-gray-400 truncate">${escapeReviewText(adminProductCategoryName(p.category))}</p>
-                <div class="flex items-center justify-between gap-1"><span class="text-xs font-black">${p.price} ₪</span>${p.finished?'<span class="text-[9px] text-amber-300">منتهي</span>':''}</div></div><div class="border-t border-dark-700 p-2">${adminProductActions(p)}</div></article>`).join('');
+                <div class="flex items-center justify-between gap-1"><span class="text-xs font-black">${p.price} ₪</span>${p.finished?'<span class="text-[9px] text-amber-300">منتهي</span>':''}</div></div><div class="border-t border-dark-700 p-2">${adminProductActions(p)}</div></article>`).join(''):'';
             const renderBranch=(parentId=null,depth=0)=>appState.categories.filter(c=>String(c.parentId||'')===String(parentId||'')).sort((a,b)=>(a.homepageOrder??0)-(b.homepageOrder??0)).map(cat=>{
                 const group=filtered.filter(p=>String(p.category)===String(cat.id)),children=renderBranch(cat.id,depth+1);if(!group.length&&!children)return '';
-                const color=getCategoryTreeColor(cat);return `<details class="rounded-xl border bg-dark-900/50" style="border-color:${color}88" ${depth===0?'open':''}><summary class="cursor-pointer p-3 font-black flex items-center justify-between" style="background:${color}12"><span style="color:${color}">${'　'.repeat(depth)}<i class="fa-solid ${cat.icon||'fa-folder'} ml-2"></i>${escapeReviewText(cat.name)}</span><span class="text-xs text-gray-300">${group.length} منتج</span></summary><div class="p-3 pt-0 space-y-2">${group.map(p=>`<div class="flex items-center gap-2 rounded-lg bg-dark-800 p-2"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)"><img src="${p.image||''}" class="w-10 h-10 rounded-lg object-cover"><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</p></div><span class="text-xs">${p.price} ₪</span>${adminProductActions(p)}</div>`).join('')}${children}</div></details>`;
+                const color=getCategoryTreeColor(cat);return `<details class="rounded-xl border bg-dark-900/50" style="border-color:${color}88" ${depth===0?'open':''}><summary class="cursor-pointer p-3 font-black flex items-center justify-between" style="background:${color}12"><span style="color:${color}">${'　'.repeat(depth)}<i class="fa-solid ${cat.icon||'fa-folder'} ml-2"></i>${escapeReviewText(cat.name)}</span><span class="text-xs text-gray-300">${group.length} منتج</span></summary><div class="p-3 pt-0 space-y-2">${group.map(p=>`<div class="flex items-center gap-2 rounded-lg bg-dark-800 p-2"><input type="checkbox" data-admin-product-check value="${String(p.id).replace(/"/g,'&quot;')}" ${selectedAdminProductIds.has(String(p.id))?'checked':''} onchange="toggleAdminProductSelection(this.value,this.checked)"><img src="${p.image||''}" class="w-10 h-10 rounded-lg object-cover" loading="lazy" decoding="async"><div class="min-w-0 flex-1"><p class="text-xs font-bold truncate">${escapeReviewText(p.title)}</p><p class="text-[10px] text-fire-orange" dir="ltr">${escapeReviewText(p.sku)}</p></div><span class="text-xs">${p.price} ₪</span>${adminProductActions(p)}</div>`).join('')}${children}</div></details>`;
             }).join('');
-            tree.innerHTML=renderBranch(null,0)||'<p class="text-center text-sm text-gray-400">لا توجد منتجات ضمن الأقسام.</p>';
+            tree.innerHTML=showTree?(renderBranch(null,0)+filtered.filter(p=>!getCategoryById(p.category)).map(p=>'<div class="flex gap-2 items-center p-2 rounded-xl border border-dark-600">'+check(p)+'<span class="flex-1 text-xs">'+escapeReviewText(p.title)+' · بدون قسم</span>'+adminProductActions(p)+'</div>').join('')||'<p class="text-center text-sm text-gray-400">لا توجد منتجات ضمن الأقسام.</p>'):'';
         }
 
         const CATEGORY_TREE_PALETTE=['#ff6b35','#3b9cff','#a78bfa','#22c55e','#ec4899','#eab308','#14b8a6','#f97316'];
@@ -4618,7 +4656,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
     <script src="./product-color-variants.js"></script>
     <script src="./image-archive.js"></script>
     <script src="flash-deals.js?v=5"></script>
-    <script src="vip-exchange-admin.js"></script>
+    <script src="vip-exchange-admin.js?v=2"></script>
     <script>
         // Handle admin navigation centrally. If a feature wrapper throws, keep navigation usable.
         document.addEventListener('click', (event) => {
@@ -4661,6 +4699,9 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             button.className = 'admin-tab-btn bg-fire-gradient text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0';
 
             try {
+                if (tabName === 'products' && typeof window.renderAdminProductsTable === 'function') window.renderAdminProductsTable();
+                if (tabName === 'categories' && typeof window.renderAdminCategories === 'function') window.renderAdminCategories();
+                if (tabName === 'hero-reels' && typeof window.renderAdminHeroAndReels === 'function') window.renderAdminHeroAndReels();
                 if (tabName === 'reviews' && typeof window.renderAdminReviews === 'function') window.renderAdminReviews();
                 if (tabName === 'orders' && typeof window.renderAdminOrders === 'function') window.renderAdminOrders(true);
                 if (tabName === 'vip' && typeof window.renderVip === 'function') window.renderVip();
@@ -4695,7 +4736,8 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"dbdd901b31fd48ee9161fbebc9ae373f"}'></script>
     <!-- End Cloudflare Web Analytics -->
 <script src="./stilo-sync-ui.js?v=5"></script>
-<script src="./stilo-sort-inbox.js?v=1"></script>
+<script src="./stilo-sort-inbox.js?v=2"></script>
+<script src="./admin-appearance.js?v=1"></script>
 <script src="./huwayda-cat.js?v=2"></script>
 </body>
 </html>
