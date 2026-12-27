@@ -433,6 +433,15 @@ body.cute-theme .bg-fire-gradient,body.cute-theme button.bg-fire-gradient{color:
 </style>
 <style>
 /* Independent dashboard appearance; the shop themes remain unchanged. */
+#admin-panel-view .hl-admin-layout-details{margin-bottom:10px;border:1px solid var(--hl-admin-border);background:var(--hl-admin-card);border-radius:12px;padding:10px 14px;color:var(--hl-admin-text)}
+#admin-panel-view .hl-admin-layout-details summary{list-style:none;min-height:24px}
+#admin-panel-view .hl-admin-layout-details summary::-webkit-details-marker{display:none}
+#admin-panel-view .hl-admin-layout-details[open] summary>i{transform:rotate(180deg)}
+#admin-panel-view .hl-admin-layout-details .admin-mode-toolbar{margin-bottom:0;box-shadow:none}
+#admin-panel-view .admin-workspace-container{padding-top:12px}
+#admin-panel-view.admin-mode-easy #admin-navigation-tabs .admin-tab-btn{min-height:42px;padding:8px 10px}
+@media(max-width:767px){#admin-panel-view.admin-mode-classic #admin-navigation-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:8px;margin-bottom:12px}#admin-panel-view.admin-mode-classic #admin-navigation-tabs .admin-tab-btn{white-space:nowrap;min-width:max-content}}
+
 body #admin-panel-view[data-hl-admin-theme],body.cute-theme #admin-panel-view[data-hl-admin-theme]{background:var(--hl-admin-bg)!important;color:var(--hl-admin-text)!important;font-size:var(--hl-admin-font,14px);color-scheme:var(--hl-admin-scheme)}
 body #admin-panel-view[data-hl-admin-theme] :is([class*="bg-dark-"],.hl-admin-settings-card,.admin-mode-toolbar,#admin-navigation-tabs),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is([class*="bg-dark-"],.hl-admin-settings-card,.admin-mode-toolbar,#admin-navigation-tabs){background-color:var(--hl-admin-card)!important;border-color:var(--hl-admin-border)!important}
 body #admin-panel-view[data-hl-admin-theme] :is([class*="border-dark-"],.hl-admin-settings-card),body.cute-theme #admin-panel-view[data-hl-admin-theme] :is([class*="border-dark-"],.hl-admin-settings-card){border-color:var(--hl-admin-border)!important}
@@ -980,8 +989,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6 admin-workspace-container">
-            <div class="admin-mode-toolbar admin-workspace-tools">
-                <div class="min-w-0"><strong class="text-sm block">طريقة عرض لوحة التحكم</strong><span class="text-xs text-gray-400">احفظ نمطاً مختلفاً للهاتف والكمبيوتر.</span></div>
+            <details class="hl-admin-layout-details admin-workspace-tools"><summary class="flex items-center justify-between cursor-pointer text-sm font-bold"><span><i class="fa-solid fa-sliders ml-2"></i> تخصيص طريقة العرض</span><i class="fa-solid fa-chevron-down text-xs"></i></summary><div class="admin-mode-toolbar mt-2"><div class="min-w-0"><strong class="text-sm block">التخطيط حسب الجهاز</strong><span class="text-xs text-gray-400">الهاتف والكمبيوتر لهما إعدادان مستقلان.</span></div>
                 <div class="flex flex-wrap gap-2 items-center">
                     <span class="text-xs font-bold text-gray-400">تخصيص:</span>
                     <button type="button" id="admin-mode-target-mobile" onclick="setAdminLayoutTarget('mobile')">الهاتف</button>
@@ -993,7 +1001,7 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                     <button type="button" data-admin-mode="advanced" onclick="setAdminLayoutMode('advanced')">متقدمة</button>
                     <button type="button" data-admin-mode="workspace" onclick="setAdminLayoutMode('workspace')">مساحة عمل</button>
                 </div>
-            </div>
+            </div></details>
             <!-- Admin Navigation Tabs -->
             <div id="admin-navigation-tabs" class="w-full min-w-0 flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-dark-600">
                 <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab-btn bg-dark-800 text-gray-300 hover:bg-dark-700 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shrink-0"><i class="fa-solid fa-chart-line text-emerald-400"></i> الإحصائيات</button>
