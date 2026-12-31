@@ -945,9 +945,10 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
                 <button type="button" onclick="adminPinBackspace()" class="admin-pin-key" aria-label="حذف آخر رقم"><i class="fa-solid fa-delete-left"></i></button>
             </div>
             <div class="flex gap-2">
-                <button type="button" onclick="verifyAdminPin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl transition">دخول</button>
+                <button type="button" id="admin-pin-submit" onclick="verifyAdminPin()" class="flex-1 bg-fire-gradient text-white font-bold py-2.5 rounded-xl transition disabled:opacity-50">دخول</button>
                 <button type="button" onclick="closeAdminAuth()" class="px-4 bg-dark-700 hover:bg-dark-600 text-gray-300 font-bold py-2.5 rounded-xl transition">إلغاء</button>
             </div>
+            <p id="dashboard-pin-attempt-status" aria-live="polite" class="text-xs text-center text-amber-300"></p>
             <button type="button" onclick="openStaffLogin()" class="mt-4 w-full text-xs font-bold text-sky-300 hover:text-sky-200">دخول الموظفين برقم ID والرمز الخاص</button>
         </div>
     </div>
@@ -958,10 +959,10 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
         <div class="bg-dark-800 border border-dark-600 rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl">
             <h3 class="text-lg font-black">دخول الموظف</h3>
             <p class="text-xs text-gray-400">أدخل رقم الموظف والرمز المكوّن من 4 أرقام.</p>
-            <input id="staff-login-number" type="number" min="9300" inputmode="numeric" placeholder="رقم ID مثل 9300" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-white text-sm" dir="ltr">
+            <input id="staff-login-number" oninput="refreshHuwaydaStaffLock()" type="number" min="9300" inputmode="numeric" placeholder="رقم ID مثل 9300" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-white text-sm" dir="ltr">
             <input id="staff-login-code" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full bg-dark-900 border border-dark-600 rounded-xl px-3 py-3 text-white text-center text-xl tracking-widest" dir="ltr">
             <p id="staff-login-status" class="text-xs text-gray-400"></p>
-            <div class="flex gap-2"><button type="button" onclick="loginHuwaydaStaff()" class="flex-1 bg-fire-gradient text-white py-2.5 rounded-xl text-sm font-bold">دخول</button><button type="button" onclick="closeStaffLogin()" class="bg-dark-700 text-white px-4 rounded-xl text-sm">إلغاء</button></div>
+            <div class="flex gap-2"><button type="button" id="staff-login-submit" onclick="loginHuwaydaStaff()" class="flex-1 bg-fire-gradient text-white py-2.5 rounded-xl text-sm font-bold disabled:opacity-50">دخول</button><button type="button" onclick="closeStaffLogin()" class="bg-dark-700 text-white px-4 rounded-xl text-sm">إلغاء</button></div>
         </div>
     </div>
 
@@ -1075,6 +1076,12 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             </div>
 
             <div id="admin-tab-security" class="admin-tab-content hidden space-y-6">
+                <div class="bg-dark-800 border border-dark-600 rounded-2xl p-5 max-w-xl space-y-3">
+                    <h3 class="text-xl font-black"><i class="fa-solid fa-shield-halved text-rose-300 ml-2"></i>رمز دخول لوحة الإدارة</h3>
+                    <p class="text-xs text-gray-400">3 محاولات خاطئة ثم إيقاف التحقق لمدة 5 دقائق. اختر رمزاً جديداً من 4–6 أرقام لا تستخدمه في مكان آخر.</p>
+                    <button type="button" onclick="setHuwaydaDashboardPin()" class="bg-fire-gradient text-white px-4 py-2.5 rounded-xl text-sm font-extrabold">تعيين / تغيير رمز دخول اللوحة</button>
+                    <p id="dashboard-pin-config-status" class="text-xs text-gray-400"></p>
+                </div>
                 <div class="bg-dark-800 border border-dark-600 rounded-2xl p-5 max-w-xl space-y-3">
                     <h3 class="text-xl font-black"><i class="fa-solid fa-lock text-rose-300 ml-2"></i>رمز إضافي لحذف المنتجات</h3>
                     <p class="text-xs text-gray-400">يُطلب رمز مستقل من 4 أرقام قبل حذف أي منتج. يُخزّن مشفّراً في قاعدة البيانات ولا يظهر في المتصفح.</p>
@@ -3190,31 +3197,95 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             if (input) input.value = '';
         }
 
-        function openAdminAuth() {
+        const hlAttemptTimers={};let hlDashboardPinState=null,hlDashboardPinBusy=false,hlStaffLoginBusy=false,hlStaffStatusSeq=0;
+        function hlRenderAttemptState(key,state,statusId,buttonId){
+            clearInterval(hlAttemptTimers[key]);
+            const status=document.getElementById(statusId),button=document.getElementById(buttonId);
+            const deadline=Date.now()+1000*Math.max(0,Number(state?.retry_after_seconds)||0);
+            function tick(){
+                const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+                if(seconds>0){if(status)status.textContent='تم إيقاف المحاولات مؤقتاً. متبقي '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');if(button)button.disabled=true;}
+                else{if(status)status.textContent='المحاولات المتبقية: '+(Number(state?.retry_after_seconds)>0?3:Math.max(0,Number(state?.remaining_attempts??3)))+' من 3';if(button)button.disabled=false;clearInterval(hlAttemptTimers[key]);}
+            }
+            tick();if(deadline>Date.now())hlAttemptTimers[key]=setInterval(tick,1000);
+        }
+        async function refreshDashboardPinStatus(){
+            if(!supabaseClient)return null;
+            const {data,error}=await supabaseClient.rpc('dashboard_pin_status');
+            if(error||!data){const el=document.getElementById('dashboard-pin-attempt-status');if(el)el.textContent='تعذر الاتصال بخدمة الحماية؛ حاول مجدداً.';return null;}
+            hlDashboardPinState=data;
+            if(data.configured===false){
+                clearInterval(hlAttemptTimers.dashboard);
+                const status=document.getElementById('dashboard-pin-attempt-status'),button=document.getElementById('admin-pin-submit');
+                if(status)status.textContent='عيّن رمز لوحة جديداً بعد تسجيل الدخول بحساب المدير.';
+                if(button){button.disabled=false;button.textContent='دخول المدير لتعيين الرمز';}
+            }else{
+                const button=document.getElementById('admin-pin-submit');if(button)button.textContent='دخول';
+                hlRenderAttemptState('dashboard',data,'dashboard-pin-attempt-status','admin-pin-submit');
+            }
+            return data;
+        }
+        async function openAdminAuth() {
             document.getElementById('admin-pin-input').value = '';
             const modal = document.getElementById('admin-pin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            modal.classList.remove('hidden');modal.classList.add('flex');
+            const button=document.getElementById('admin-pin-submit');if(button)button.disabled=true;
+            const status=document.getElementById('dashboard-pin-attempt-status');if(status)status.textContent='جاري التحقق من الحماية...';
+            await refreshDashboardPinStatus();
             setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
         }
-
         function closeAdminAuth() {
-            const modal = document.getElementById('admin-pin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const modal = document.getElementById('admin-pin-modal');modal.classList.add('hidden');modal.classList.remove('flex');
+            clearInterval(hlAttemptTimers.dashboard);
         }
-
-        async function verifyAdminPin() {
-            const pin=document.getElementById('admin-pin-input')?.value||'';
-            if(pin!=='2009'){showToast('رمز المرور غير صحيح.','error');return;}
+        async function continueOwnerAdminLogin(){
             closeAdminAuth();
             if(isHuwaydaStaffMode()){openAdminPanel();return;}
             if(!supabaseClient){showToast('تعذر الاتصال بخدمة تسجيل الدخول.','error');return;}
             const {data,error}=await supabaseClient.auth.getSession();
             if(error){showToast('تعذر التحقق من جلسة الإدارة.','error');return;}
-            if(data?.session?.user){openAdminPanel();return;}
+            if(data?.session?.user){
+                const owner=await supabaseClient.rpc('hl_owner');
+                if(owner.error||owner.data!==true){showToast('هذا الحساب لا يملك صلاحية الإدارة.','error');return;}
+                openAdminPanel();if(hlDashboardPinState?.configured===false)switchAdminTab('security');return;
+            }
             const modal=document.getElementById('owner-admin-auth-modal');modal?.classList.remove('hidden');modal?.classList.add('flex');
             setTimeout(()=>document.getElementById('owner-admin-email')?.focus(),80);
+        }
+        async function verifyAdminPin(){
+            if(hlDashboardPinBusy||!supabaseClient)return;
+            const button=document.getElementById('admin-pin-submit');
+            if(button?.disabled)return;
+            hlDashboardPinBusy=true;if(button)button.disabled=true;
+            try{
+                if(hlDashboardPinState?.configured===false){
+                    const current=await refreshDashboardPinStatus();
+                    if(current?.configured===false){await continueOwnerAdminLogin();return;}
+                    if(!current)return;
+                }
+                const pin=document.getElementById('admin-pin-input')?.value||'';
+                const {data,error}=await supabaseClient.rpc('verify_dashboard_pin',{p_pin:pin});
+                if(error||!data){showToast('تعذر التحقق من الحماية.','error');return;}
+                hlDashboardPinState=data;
+                if(data.allowed===true){document.getElementById('admin-pin-input').value='';await continueOwnerAdminLogin();return;}
+                document.getElementById('admin-pin-input').value='';
+                if(data.configured===false){await refreshDashboardPinStatus();return;}
+                hlRenderAttemptState('dashboard',data,'dashboard-pin-attempt-status','admin-pin-submit');
+                showToast(data.retry_after_seconds>0?'تم إيقاف المحاولات لمدة 5 دقائق.':'رمز المرور غير صحيح.','error');
+            }finally{
+                hlDashboardPinBusy=false;
+                if(button&&!hlDashboardPinState?.retry_after_seconds)button.disabled=false;
+            }
+        }
+        async function setHuwaydaDashboardPin(){
+            if(!supabaseClient)return;
+            const pin=prompt('أدخل رمز دخول جديداً (4–6 أرقام):','');if(pin===null)return;
+            if(!/^\d{4,6}$/.test(pin))return showToast('الرمز يجب أن يكون 4–6 أرقام.','error');
+            if(prompt('أعد إدخال الرمز للتأكيد:','')!==pin)return showToast('الرمزان غير متطابقين.','error');
+            const {data,error}=await supabaseClient.rpc('set_dashboard_pin',{p_pin:pin});
+            if(error||data!==true)return showToast('تعذر حفظ الرمز. سجّل الدخول بحساب مالك المتجر.','error');
+            showToast('تم تعيين رمز دخول مشفّر مع حماية التخمين.');
+            await renderDeletePinStatus();
         }
         function closeOwnerAdminAuth(){const modal=document.getElementById('owner-admin-auth-modal');modal?.classList.add('hidden');modal?.classList.remove('flex');}
         async function signInOwnerAdmin(){
@@ -3226,8 +3297,10 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             if(status)status.textContent='جاري التحقق من حساب الإدارة...';
             const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
             if(error){if(status)status.textContent='تعذر تسجيل الدخول. تحقق من بيانات حساب الإدارة.';return;}
+            const ownerCheck=await supabaseClient.rpc('hl_owner');
+            if(ownerCheck.error||ownerCheck.data!==true){await supabaseClient.auth.signOut();if(status)status.textContent='هذا الحساب لا يملك صلاحية الإدارة.';return;}
             try{localStorage.setItem('huwayda_owner_admin_email',email)}catch(_){}
-            document.getElementById('owner-admin-password').value='';closeOwnerAdminAuth();openAdminPanel();showToast('تم تسجيل الدخول. سيبقى حساب الإدارة مسجلاً على هذا الجهاز ما دامت جلسة Supabase صالحة.');
+            document.getElementById('owner-admin-password').value='';closeOwnerAdminAuth();openAdminPanel();if(hlDashboardPinState?.configured===false)switchAdminTab('security');showToast('تم تسجيل الدخول. سيبقى حساب الإدارة مسجلاً على هذا الجهاز ما دامت جلسة Supabase صالحة.');
         }
 
         let adminBodyLockState = null;
@@ -3270,19 +3343,32 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             const allowed={inventory:!!staff.permissions?.inventory,products:!!staff.permissions?.products,categories:!!staff.permissions?.categories,'hero-reels':!!staff.permissions?.content,orders:!!staff.permissions?.orders};
             allTabs.forEach(k=>{const b=document.getElementById('admin-tab-btn-'+k);if(b)b.classList.toggle('hidden',!allowed[k]);});
         }
-        function openStaffLogin(){closeAdminAuth();const modal=document.getElementById('staff-login-modal');modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('staff-login-number')?.focus();}
-        function closeStaffLogin(){const modal=document.getElementById('staff-login-modal');modal.classList.add('hidden');modal.classList.remove('flex');}
+        async function refreshHuwaydaStaffLock(){
+            const seq=++hlStaffStatusSeq,number=Number(document.getElementById('staff-login-number')?.value),status=document.getElementById('staff-login-status'),button=document.getElementById('staff-login-submit');
+            clearInterval(hlAttemptTimers.staff);
+            if(button)button.disabled=true;
+            if(!Number.isInteger(number)||number<9300||!supabaseClient){if(status)status.textContent='أدخل رقم الموظف.';return null;}
+            const {data,error}=await supabaseClient.rpc('staff_login_lock_status',{p_staff_number:number});
+            if(seq!==hlStaffStatusSeq)return null;
+            if(error||!data){if(status)status.textContent='تعذر الاتصال بخدمة الحماية.';return null;}
+            hlRenderAttemptState('staff',data,'staff-login-status','staff-login-submit');return data;
+        }
+        function openStaffLogin(){closeAdminAuth();const modal=document.getElementById('staff-login-modal');modal.classList.remove('hidden');modal.classList.add('flex');document.getElementById('staff-login-number')?.focus();refreshHuwaydaStaffLock();}
+        function closeStaffLogin(){const modal=document.getElementById('staff-login-modal');modal.classList.add('hidden');modal.classList.remove('flex');clearInterval(hlAttemptTimers.staff);}
         async function loginHuwaydaStaff(){
-            const number=Number(document.getElementById('staff-login-number')?.value),code=document.getElementById('staff-login-code')?.value||'',status=document.getElementById('staff-login-status');
+            if(hlStaffLoginBusy)return;const number=Number(document.getElementById('staff-login-number')?.value),code=document.getElementById('staff-login-code')?.value||'',status=document.getElementById('staff-login-status'),button=document.getElementById('staff-login-submit');
             if(!Number.isInteger(number)||number<9300||!/^\d{4}$/.test(code)){if(status)status.textContent='تحقق من رقم الموظف والرمز المكوّن من 4 أرقام.';return;}
-            if(status)status.textContent='جاري التحقق...';
-            const {data,error}=await supabaseClient.rpc('staff_login',{p_staff_number:number,p_code:code});
-            if(error||!data?.length){if(status)status.textContent='بيانات الدخول غير صحيحة أو انتهت صلاحية الموظف. بعد محاولات متكررة يتم إيقاف المحاولة مؤقتاً.';return;}
-            const staff=data[0];sessionStorage.setItem('huwayda_staff_session',JSON.stringify(staff));
-            document.getElementById('staff-login-code').value='';closeStaffLogin();openAdminPanel();applyHuwaydaStaffPermissions();
-            const first=staff.permissions?.inventory?'inventory':staff.permissions?.products?'products':staff.permissions?.categories?'categories':staff.permissions?.content?'hero-reels':staff.permissions?.orders?'orders':null;
-            if(first)switchAdminTab(first);else showToast('لا توجد صلاحيات مفعّلة لهذا الموظف.','warning');
-            showToast('أهلاً '+staff.staff_name+' — ID '+staff.staff_number);
+            if(button?.disabled)return;hlStaffLoginBusy=true;if(button)button.disabled=true;
+            try{
+                if(status)status.textContent='جاري التحقق...';
+                const {data,error}=await supabaseClient.rpc('staff_login',{p_staff_number:number,p_code:code});
+                if(error||!data?.length){document.getElementById('staff-login-code').value='';await refreshHuwaydaStaffLock();return;}
+                const staff=data[0];sessionStorage.setItem('huwayda_staff_session',JSON.stringify(staff));
+                document.getElementById('staff-login-code').value='';closeStaffLogin();openAdminPanel();applyHuwaydaStaffPermissions();
+                const first=staff.permissions?.inventory?'inventory':staff.permissions?.products?'products':staff.permissions?.categories?'categories':staff.permissions?.content?'hero-reels':staff.permissions?.orders?'orders':null;
+                if(first)switchAdminTab(first);else showToast('لا توجد صلاحيات مفعّلة لهذا الموظف.','warning');
+                showToast('أهلاً '+staff.staff_name+' — ID '+staff.staff_number);
+            }finally{hlStaffLoginBusy=false;}
         }
         async function logoutHuwaydaOwnerAdmin(){
             if(!supabaseClient)return;
@@ -3916,7 +4002,9 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             const el=document.getElementById('delete-pin-status');if(!el)return;
             if(!supabaseClient){el.textContent='تعذر الاتصال بقاعدة البيانات.';return;}
             const {data}=await supabaseClient.auth.getSession();
-            el.textContent=data?.session?'رمز الحذف الإضافي يُدار عبر قاعدة البيانات.':'سجّل الدخول بحساب الإدارة أولاً.';
+            el.textContent=data?.session?'رمز الحذف يُدار عبر قاعدة البيانات: 3 محاولات ثم حظر 5 دقائق.':'سجّل الدخول بحساب الإدارة أولاً.';
+            const ds=document.getElementById('dashboard-pin-config-status');
+            if(ds){const {data:state,error}=await supabaseClient.rpc('dashboard_pin_status');ds.textContent=error?'تعذر قراءة حالة الرمز.':state?.configured?'رمز دخول اللوحة مفعّل.':'عيّن رمز دخول جديداً. لا تستخدم الرمز القديم.';}
         }
         async function setProductDeletePin(){
             if(!supabaseClient)return showToast('تعذر الاتصال بقاعدة البيانات.','error');
@@ -3937,7 +4025,11 @@ body.cute-theme #admin-panel-view .hl-cute-live-preview{
             if(!/^\d{4}$/.test(pin))return showToast('الرمز غير صحيح.','error');
             const {data:valid,error}=await supabaseClient.rpc('verify_product_delete_pin',{p_pin:pin});
             if(error)return showToast('تعذر التحقق من الرمز: '+error.message,'error');
-            if(valid!==true)return showToast('رمز الحذف غير صحيح.','error');
+            if(valid!==true){
+                const {data:lock}=await supabaseClient.rpc('product_delete_pin_lock_status');
+                const seconds=Number(lock?.retry_after_seconds)||0;
+                return showToast(seconds>0?'تم إيقاف محاولات رمز الحذف. متبقي '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'رمز الحذف غير صحيح. المحاولات المتبقية: '+(lock?.remaining_attempts??'—'),'error');
+            }
             if(!confirm('تم التحقق. هل أنت متأكد من حذف المنتج «'+(product.title||'')+'» نهائياً؟'))return;
             appState.products = appState.products.filter(p => p.id !== prodId);
             saveState();
